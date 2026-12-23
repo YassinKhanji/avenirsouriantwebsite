@@ -2,7 +2,7 @@
 
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { useState, useRef, useMemo } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TransitionLink } from '@/components/TransitionLink';
 import {
@@ -22,6 +22,7 @@ import {
   I18N_DICTIONARIES,
   type FormLang,
 } from '@/lib/registrationI18n';
+import { localize } from '@/lib/registrationMessages';
 
 /* ── Types ── */
 export type RegistrationPathway = 'parent' | 'adult';
@@ -67,21 +68,17 @@ const emptyStudent = (id: string): StudentEntry => ({
   educationOther: '',
 });
 
-/* ── Animation Variants ── */
-const slideVariants = {
-  enter: (direction: number) => ({
-    x: direction > 0 ? 60 : -60,
-    opacity: 0,
-  }),
-  center: {
-    x: 0,
-    opacity: 1,
-  },
-  exit: (direction: number) => ({
-    x: direction > 0 ? -60 : 60,
-    opacity: 0,
-  }),
-};
+/* ── One step fades into the next ── */
+const slideVariants = { enter: { opacity: 0 }, center: { opacity: 1 }, exit: { opacity: 0 } };
+
+/** The form keeps its texts in English; this shows them in the visitor's language. */
+function useLocal() {
+  const { language } = useLanguage();
+  return (text: string) => localize(text, language as FormLang);
+}
+
+const fieldClass = (error?: string) =>
+  `w-full min-h-12 rounded-md border bg-white px-4 py-3 text-base text-ink placeholder:text-muted ${error ? 'border-danger' : 'border-field'}`;
 
 /* ── Standalone Form Components ── */
 const InputField = ({
@@ -108,30 +105,32 @@ const InputField = ({
   dir?: string;
   disabled?: boolean;
   helperText?: string;
-}) => (
-  <div>
-    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-      {label} {required && <span className="text-secondary">*</span>}
-    </label>
-    <input
-      type={type}
-      name={name}
-      value={value}
-      onChange={onChange}
-      placeholder={placeholder}
-      dir={dir}
-      disabled={disabled}
-      className={`w-full px-4 py-3 rounded-xl border text-base ${
-        error ? 'border-red-400 ring-2 ring-red-100' : 'border-gray-300'
-      } ${
-        disabled ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-gray-50 text-gray-900'
-      } focus:ring-2 focus:ring-secondary/30 focus:border-secondary outline-none transition-all`}
-      required={required}
-    />
-    {helperText && !error && <p className="mt-1 text-xs text-gray-500">{helperText}</p>}
-    {error && <p className="mt-1 text-sm text-red-500 font-medium">{error}</p>}
-  </div>
-);
+}) => {
+  const tr = useLocal();
+  return (
+    <div>
+      <label htmlFor={name} className="mb-2 block font-medium text-ink">
+        {tr(label)} {required && <span aria-hidden className="text-primary">*</span>}
+      </label>
+      <input
+        id={name}
+        type={type}
+        name={name}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder && tr(placeholder)}
+        autoComplete={type === 'email' ? 'email' : type === 'tel' ? 'tel' : undefined}
+        dir={dir}
+        disabled={disabled}
+        aria-invalid={!!error}
+        aria-describedby={error || helperText ? `${name}-note` : undefined}
+        className={fieldClass(error)}
+        required={required}
+      />
+      {(error || helperText) && <p id={`${name}-note`} className={error ? 'field-error' : 'mt-1.5 text-[0.95rem] text-muted'}>{tr(error || helperText!)}</p>}
+    </div>
+  );
+};
 
 const RadioOption = ({
   name,
@@ -150,26 +149,12 @@ const RadioOption = ({
   description?: string;
   disabled?: boolean;
 }) => (
-  <label
-    className={`flex items-start gap-3 p-3.5 rounded-xl border transition-all cursor-pointer ${
-      checked
-        ? 'border-secondary bg-secondary/5 ring-2 ring-secondary/20 shadow-xs'
-        : 'border-gray-200 bg-white hover:border-gray-300'
-    } ${disabled ? 'opacity-40 cursor-not-allowed' : ''}`}
-  >
-    <input
-      type="radio"
-      name={name}
-      value={value}
-      checked={checked}
-      onChange={onChange}
-      disabled={disabled}
-      className="w-4 h-4 mt-0.5 accent-[#ff9f43] shrink-0 cursor-pointer"
-    />
-    <div className="min-w-0">
-      <span className="text-gray-900 font-semibold text-sm sm:text-base block">{label}</span>
-      {description && <p className="text-xs text-gray-500 mt-0.5 leading-relaxed">{description}</p>}
-    </div>
+  <label className={`flex min-h-12 items-start gap-3 rounded-md border bg-white p-3.5 transition-colors ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary'} ${checked ? 'border-primary bg-tint' : 'border-field'}`}>
+    <input type="radio" name={name} value={value} checked={checked} onChange={onChange} disabled={disabled} className="mt-1 size-4 shrink-0 accent-primary" />
+    <span className="min-w-0">
+      <span className="block font-medium text-ink">{label}</span>
+      {description && <span className="mt-0.5 block text-[0.95rem] leading-relaxed text-body">{description}</span>}
+    </span>
   </label>
 );
 
@@ -191,49 +176,36 @@ const SelectField = ({
   required?: boolean;
   error?: string;
   helperText?: string;
-}) => (
-  <div>
-    <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-      {label} {required && <span className="text-secondary">*</span>}
-    </label>
-    <div className="relative">
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`w-full px-4 py-3 pr-10 rounded-xl border text-base ${
-          error ? 'border-red-400 ring-2 ring-red-100' : 'border-gray-300'
-        } focus:ring-2 focus:ring-secondary/30 focus:border-secondary outline-none transition-all bg-gray-50 text-gray-900 appearance-none cursor-pointer`}
-        required={required}
-      >
-        <option value="">{placeholder || 'Select...'}</option>
-        {options.map((opt) => {
-          const optValue = typeof opt === 'string' ? opt : opt.value;
-          const optLabel = typeof opt === 'string' ? opt : opt.label;
-          return (
-            <option key={optValue} value={optValue}>
-              {optLabel}
-            </option>
-          );
-        })}
-      </select>
-      <div className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-gray-400">
-        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-        </svg>
+}) => {
+  const tr = useLocal();
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className="mb-2 block font-medium text-ink">
+        {label} {required && <span aria-hidden className="text-primary">*</span>}
+      </label>
+      <div className="relative">
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} required={required} className={`${fieldClass(error)} cursor-pointer appearance-none pe-11`}>
+          <option value="">{placeholder || '…'}</option>
+          {options.map((opt) => {
+            const o = typeof opt === 'string' ? { value: opt, label: opt } : opt;
+            return <option key={o.value} value={o.value}>{tr(o.label)}</option>;
+          })}
+        </select>
+        <svg aria-hidden className="pointer-events-none absolute end-4 top-1/2 size-4 -translate-y-1/2 text-primary" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" /></svg>
       </div>
+      {helperText && !error && <p className="mt-1.5 text-[0.95rem] text-muted">{tr(helperText)}</p>}
+      {error && <p className="field-error">{tr(error)}</p>}
     </div>
-    {helperText && !error && <p className="mt-1 text-xs text-gray-500">{helperText}</p>}
-    {error && <p className="mt-1 text-sm text-red-500 font-medium">{error}</p>}
-  </div>
-);
-
-
+  );
+};
 
 export default function RegisterNow() {
   const { language } = useLanguage();
   const uiLang: FormLang = (language as FormLang) || 'en';
   const t = useMemo(() => I18N_DICTIONARIES[uiLang] || I18N_DICTIONARIES.en, [uiLang]);
   const isRTL = uiLang === 'ar';
+  const tr = (text: string) => localize(text, uiLang);
 
   const [currentStep, setCurrentStep] = useState(1);
   const [direction, setDirection] = useState(1);
@@ -283,6 +255,18 @@ export default function RegisterNow() {
 
   const formCardRef = useRef<HTMLDivElement>(null);
 
+  // Start from the language the visitor is reading; they can still choose another.
+  useEffect(() => {
+    const preferredLanguage = uiLang === 'fr' ? 'French' : uiLang === 'ar' ? 'Arabic' : 'English';
+    setParentInfo((p) => ({ ...p, preferredLanguage }));
+    setAdultInfo((a) => ({ ...a, preferredLanguage }));
+  }, [uiLang]);
+
+  // Bring the first message into view, so nobody wonders why nothing happened.
+  useEffect(() => {
+    if (Object.keys(errors).length) document.querySelector('.field-error')?.scrollIntoView({ block: 'center' });
+  }, [errors]);
+
   // Derived adult age check
   const adultAge = useMemo(() => calculateAge(adultInfo.dateOfBirth), [adultInfo.dateOfBirth]);
   const isAdultUnder18 = pathway === 'adult' && adultAge !== null && adultAge < 18;
@@ -302,7 +286,7 @@ export default function RegisterNow() {
     setCurrentStep(step);
     setErrors({});
     setTimeout(() => {
-      formCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      formCardRef.current?.scrollIntoView({ block: 'start' });
     }, 60);
   };
 
@@ -542,78 +526,30 @@ export default function RegisterNow() {
     <>
       <Header />
       <main className="flex-1" dir={isRTL ? 'rtl' : 'ltr'}>
-        {/* Hero Section */}
-        <section
-          className="relative py-12 sm:py-16 text-center bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/images/register_hero_bg.png')" }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-b from-white/75 via-white/65 to-white/85 z-0"></div>
-          <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-
-
-
-
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-heading mb-3 sm:mb-4 text-gray-900 drop-shadow-xs">
-              {t.heroTitle}
-            </h1>
-            <p className="text-sm sm:text-base md:text-lg text-gray-700 font-medium max-w-2xl mx-auto drop-shadow-xs">
-              {t.heroSubtitle}
-            </p>
+        <section className="bg-tint">
+          <div className="mx-auto w-full max-w-3xl px-5 pb-10 pt-12 sm:pb-14 sm:pt-16">
+            <h1 className="display">{t.heroTitle}</h1>
+            <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-body">{t.heroSubtitle}</p>
           </div>
         </section>
 
         {/* Multi-Step Registration Form Container */}
-        <section className="py-8 sm:py-14 bg-gradient-to-b from-secondary-light/40 to-white min-h-[60vh]">
-          <div className="max-w-2xl lg:max-w-3xl mx-auto px-3 sm:px-6">
+        <section>
+          <div className="mx-auto w-full max-w-3xl px-5 pb-24 pt-10">
             <div
               ref={formCardRef}
-              className="bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-gray-100 p-5 sm:p-8 md:p-10"
+              className="scroll-mt-28"
             >
-              {/* Stepper Progress Bar */}
-              <div className="flex items-center justify-between mb-8 sm:mb-10 w-full max-w-xl mx-auto px-1">
-                {stepsList.map((step, i) => {
-                  const isActive = currentStep === step.number;
-                  const isCompleted = currentStep > step.number;
-
-                  return (
-                    <div key={step.number} className="flex items-center flex-1 last:flex-none">
-                      <div className="flex flex-col items-center flex-shrink-0">
-                        <div
-                          className={`w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[11px] sm:text-sm font-bold transition-all duration-300 ${
-                            isCompleted
-                              ? 'bg-secondary text-gray-900'
-                              : isActive
-                              ? 'bg-secondary text-gray-900 ring-2 sm:ring-4 ring-secondary/20'
-                              : 'bg-gray-200 text-gray-500'
-                          }`}
-                        >
-                          {isCompleted ? (
-                            <svg className="w-3.5 h-3.5 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                            </svg>
-                          ) : (
-                            step.number
-                          )}
-                        </div>
-                        <span
-                          className={`mt-1 text-[10px] sm:text-xs font-semibold transition-colors text-center tracking-tight sm:tracking-normal ${
-                            isActive || isCompleted ? 'text-secondary font-bold' : 'text-gray-400'
-                          }`}
-                        >
-                          {step.label}
-                        </span>
-                      </div>
-                      {i < stepsList.length - 1 && (
-                        <div
-                          className={`flex-1 h-0.5 mx-1 sm:mx-3 mb-4 transition-colors duration-300 ${
-                            currentStep > step.number ? 'bg-secondary' : 'bg-gray-200'
-                          }`}
-                        />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+              {/* Where you are: four steps, named */}
+              <ol className="grid grid-cols-4 gap-2">
+                {stepsList.map((step) => (
+                  <li key={step.number} aria-current={currentStep === step.number ? 'step' : undefined} className={`border-t-4 pt-2 leading-snug ${currentStep >= step.number ? 'border-primary' : 'border-line'} ${currentStep === step.number ? 'font-medium text-ink' : 'text-muted'}`}>
+                    <span className="max-sm:sr-only">{step.number}. {step.label}</span>
+                  </li>
+                ))}
+              </ol>
+              <p aria-hidden className="font-medium text-ink sm:hidden">{currentStep}/{stepsList.length} {stepsList[currentStep - 1].label}</p>
+              <div className="h-10 sm:h-12" />
 
               <AnimatePresence mode="wait" custom={direction}>
                 {/* ═══════════════ STEP 1: REGISTRATION TYPE & CONTACT ═══════════════ */}
@@ -628,15 +564,12 @@ export default function RegisterNow() {
                     transition={{ duration: 0.25, ease: 'easeInOut' }}
                   >
                     {/* SECTION 1 – REGISTRATION TYPE */}
-                    <div className="mb-8 pb-6 border-b border-gray-100">
+                    <div className="mb-8 pb-6 border-b border-line">
                       <div className="mb-4">
-                        <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-1">
-                          SECTION 1
-                        </span>
-                        <h2 className="text-2xl sm:text-3xl font-bold font-heading text-gray-900">
+                        <h2 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
                           {t.section1Title}
                         </h2>
-                        <p className="text-gray-600 text-sm mt-1">{t.whoAreYouRegistering} <span className="text-secondary">*</span></p>
+                        <p className="text-body text-[0.95rem] mt-1">{t.whoAreYouRegistering} <span className="text-primary">*</span></p>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -675,13 +608,10 @@ export default function RegisterNow() {
                         className="space-y-5"
                       >
                         <div className="mb-2">
-                          <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-1">
-                            SECTION 2A
-                          </span>
-                          <h3 className="text-xl sm:text-2xl font-bold font-heading text-gray-900">
+                          <h3 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
                             {t.parentSectionTitle}
                           </h3>
-                          <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
+                          <p className="text-muted text-base mt-0.5">
                             {t.parentSectionDesc}
                           </p>
                         </div>
@@ -692,17 +622,14 @@ export default function RegisterNow() {
                           name="parentFullName"
                           value={parentInfo.fullName}
                           onChange={(e) => setParentInfo({ ...parentInfo, fullName: e.target.value })}
-                          placeholder="e.g. Sarah Mansour"
-                          required
+                                                    required
                           error={errors.parentFullName}
                         />
 
                         {/* Relationship to Student */}
                         <div>
-                          <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            {t.relationshipLabel} <span className="text-secondary">*</span>
-                          </label>
-                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                          <p className="mb-2 font-medium text-ink">{t.relationshipLabel} <span aria-hidden className="text-primary">*</span></p>
+                          <div role="radiogroup" aria-label={t.relationshipLabel} className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                             {[
                               { key: 'Mother', label: t.mother },
                               { key: 'Father', label: t.father },
@@ -726,7 +653,7 @@ export default function RegisterNow() {
                             ))}
                           </div>
                           {errors.relationship && (
-                            <p className="mt-1.5 text-sm text-red-500 font-medium">{errors.relationship}</p>
+                            <p className="field-error">{tr(errors.relationship)}</p>
                           )}
                           {parentInfo.relationship === 'Other' && (
                             <div className="mt-3">
@@ -773,10 +700,8 @@ export default function RegisterNow() {
 
                         {/* Preferred Language */}
                         <div>
-                          <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            {t.preferredLanguageLabel} <span className="text-secondary">*</span>
-                          </label>
-                          <div className="grid grid-cols-3 gap-2.5">
+                          <p className="mb-2 font-medium text-ink">{t.preferredLanguageLabel} <span aria-hidden className="text-primary">*</span></p>
+                          <div role="radiogroup" aria-label={t.preferredLanguageLabel} className="grid gap-2.5 min-[30rem]:grid-cols-3">
                             {COMMUNICATION_LANGUAGES.map((lang) => (
                               <RadioOption
                                 key={lang}
@@ -789,7 +714,7 @@ export default function RegisterNow() {
                             ))}
                           </div>
                           {errors.preferredLanguage && (
-                            <p className="mt-1 text-sm text-red-500 font-medium">{errors.preferredLanguage}</p>
+                            <p className="field-error">{tr(errors.preferredLanguage)}</p>
                           )}
                         </div>
                       </motion.div>
@@ -805,13 +730,10 @@ export default function RegisterNow() {
                         className="space-y-5"
                       >
                         <div className="mb-2">
-                          <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-1">
-                            SECTION 2B
-                          </span>
-                          <h3 className="text-xl sm:text-2xl font-bold font-heading text-gray-900">
+                          <h3 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
                             {t.adultSectionTitle}
                           </h3>
-                          <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
+                          <p className="text-muted text-base mt-0.5">
                             {t.adultSectionDesc}
                           </p>
                         </div>
@@ -822,8 +744,7 @@ export default function RegisterNow() {
                           name="adultFullName"
                           value={adultInfo.fullName}
                           onChange={(e) => setAdultInfo({ ...adultInfo, fullName: e.target.value })}
-                          placeholder="e.g. Yassin Khanji"
-                          required
+                                                    required
                           error={errors.adultFullName}
                         />
 
@@ -852,49 +773,30 @@ export default function RegisterNow() {
                             error={errors.adultDob}
                             helperText={
                               adultAge !== null
-                                ? `Current age: ${adultAge} ${t.ageYearsOld}`
-                                : 'Must be 18 years of age or older to self-register.'
+                                ? `${adultAge} ${t.ageYearsOld}`
+                                : 'You must be 18 or older to register yourself.'
                             }
                           />
 
                           {/* Mandatory 18+ Warning Banner if under 18 */}
                           {isAdultUnder18 && (
-                            <motion.div
-                              initial={{ opacity: 0, y: -5 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              className="mt-3 p-4 bg-amber-50 border-2 border-amber-300 rounded-xl text-amber-900 text-sm flex items-start gap-3 shadow-xs"
-                            >
-                              <span className="text-xl shrink-0 mt-0.5">⚠️</span>
-                              <div>
-                                <p className="font-bold text-amber-950 mb-1">Under 18 Age Requirement</p>
-                                <p className="text-xs sm:text-sm leading-relaxed">
-                                  {t.adultUnder18Error}
-                                </p>
-                                <button
-                                  type="button"
-                                  onClick={() => setPathway('parent')}
-                                  className="mt-2.5 px-4 py-1.5 bg-amber-600 text-white rounded-lg text-xs font-bold hover:bg-amber-700 transition-colors shadow-xs cursor-pointer"
-                                >
-                                  Switch to Parent / Guardian Registration
-                                </button>
-                              </div>
-                            </motion.div>
+                            <button type="button" onClick={() => setPathway('parent')} className="btn btn-green mt-3">
+                              {tr('Register as a parent or guardian')}
+                            </button>
                           )}
                         </div>
 
                         {/* Gender */}
                         <div>
-                          <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            {t.genderLabel} <span className="text-secondary">*</span>
-                          </label>
-                          <div className="grid grid-cols-2 gap-3">
+                          <p className="mb-2 font-medium text-ink">{t.genderLabel} <span aria-hidden className="text-primary">*</span></p>
+                          <div role="radiogroup" aria-label={t.genderLabel} className="grid grid-cols-2 gap-3">
                             <RadioOption
                               name="adultGender"
                               value="Female"
                               checked={adultInfo.gender === 'Female'}
                               onChange={() => setAdultInfo({ ...adultInfo, gender: 'Female' })}
                               label={t.female}
-                              description="Assigned session: Friday"
+                              description={tr('Thursday')}
                             />
                             <RadioOption
                               name="adultGender"
@@ -902,11 +804,11 @@ export default function RegisterNow() {
                               checked={adultInfo.gender === 'Male'}
                               onChange={() => setAdultInfo({ ...adultInfo, gender: 'Male' })}
                               label={t.male}
-                              description="Assigned session: Sunday"
+                              description={tr('Sunday')}
                             />
                           </div>
                           {errors.adultGender && (
-                            <p className="mt-1 text-sm text-red-500 font-medium">{errors.adultGender}</p>
+                            <p className="field-error">{tr(errors.adultGender)}</p>
                           )}
                         </div>
 
@@ -938,10 +840,8 @@ export default function RegisterNow() {
 
                         {/* Preferred Language */}
                         <div>
-                          <label className="block text-sm font-semibold text-gray-700 mb-2">
-                            {t.preferredLanguageLabel} <span className="text-secondary">*</span>
-                          </label>
-                          <div className="grid grid-cols-3 gap-2.5">
+                          <p className="mb-2 font-medium text-ink">{t.preferredLanguageLabel} <span aria-hidden className="text-primary">*</span></p>
+                          <div role="radiogroup" aria-label={t.preferredLanguageLabel} className="grid gap-2.5 min-[30rem]:grid-cols-3">
                             {COMMUNICATION_LANGUAGES.map((lang) => (
                               <RadioOption
                                 key={lang}
@@ -954,23 +854,21 @@ export default function RegisterNow() {
                             ))}
                           </div>
                           {errors.adultPreferredLanguage && (
-                            <p className="mt-1 text-sm text-red-500 font-medium">
-                              {errors.adultPreferredLanguage}
-                            </p>
+                            <p className="field-error">{tr(errors.adultPreferredLanguage)}</p>
                           )}
                         </div>
                       </motion.div>
                     )}
 
                     {/* Step 1 Next Button */}
-                    <div className="mt-8 pt-4 border-t border-gray-100 flex justify-end">
+                    <div className="mt-8 pt-4 border-t border-line flex justify-end">
                       <button
                         type="button"
                         onClick={() => {
                           if (validateStep1()) goToStep(2);
                         }}
                         disabled={isAdultUnder18}
-                        className="w-full sm:w-auto px-8 py-3.5 bg-secondary text-gray-900 rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 transition-all hover:scale-[1.02] shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="btn btn-sun gap-2 max-sm:w-full disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {t.nextBtn}
                         <svg className={`w-5 h-5 ${isRTL ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -995,28 +893,25 @@ export default function RegisterNow() {
                     {/* PATH A: Parent / Guardian Student(s) & Courses */}
                     {pathway === 'parent' ? (
                       <div className="space-y-6">
-                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-4">
+                        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
                           <div>
-                            <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-0.5">
-                              SECTIONS 3A & 4A
-                            </span>
-                            <h2 className="text-2xl sm:text-3xl font-bold font-heading text-gray-900">
-                              Student Information & Course Selection
+                            <h2 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
+                              {tr('Student and course')}
                             </h2>
                           </div>
 
                           {/* Student Tabs if multiple */}
                           {students.length > 1 && (
-                            <div className="flex flex-wrap gap-1.5 bg-gray-100 p-1 rounded-xl">
+                            <div className="flex flex-wrap gap-1.5 bg-tint p-1 rounded-md">
                               {students.map((st, idx) => (
                                 <button
                                   key={st.id}
                                   type="button"
                                   onClick={() => setCurrentStudentTab(idx)}
-                                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                                  className={`px-3 py-1.5 rounded-md text-[0.95rem] font-medium transition-all cursor-pointer ${
                                     currentStudentTab === idx
-                                      ? 'bg-white text-secondary shadow-xs'
-                                      : 'text-gray-600 hover:text-gray-900'
+                                      ? 'bg-white text-primary'
+                                      : 'text-body hover:text-ink'
                                   }`}
                                 >
                                   {st.fullName ? st.fullName.split(' ')[0] : `${t.studentNumber} ${idx + 1}`}
@@ -1037,8 +932,8 @@ export default function RegisterNow() {
                           return (
                             <div key={student.id} className="space-y-6">
                               <div className="flex items-center justify-between">
-                                <h3 className="font-bold text-gray-800 text-base sm:text-lg flex items-center gap-2">
-                                  <span className="w-6 h-6 rounded-full bg-secondary/15 text-secondary text-xs flex items-center justify-center font-extrabold">
+                                <h3 className="font-medium text-body text-base sm:text-lg flex items-center gap-2">
+                                  <span className="w-6 h-6 rounded-full bg-tint text-primary text-[0.95rem] flex items-center justify-center font-medium">
                                     {sIdx + 1}
                                   </span>
                                   {student.fullName ? student.fullName : `${t.studentNumber} ${sIdx + 1}`}
@@ -1047,9 +942,9 @@ export default function RegisterNow() {
                                   <button
                                     type="button"
                                     onClick={() => handleRemoveStudent(sIdx)}
-                                    className="text-xs font-semibold text-red-500 hover:text-red-700 hover:bg-red-50 px-2.5 py-1 rounded-lg transition-colors cursor-pointer"
+                                    className="min-h-11 cursor-pointer px-2 text-danger underline underline-offset-4"
                                   >
-                                    ✕ {t.removeStudentBtn}
+                                    {t.removeStudentBtn}
                                   </button>
                                 )}
                               </div>
@@ -1060,8 +955,7 @@ export default function RegisterNow() {
                                 name={`${prefix}fullName`}
                                 value={student.fullName}
                                 onChange={(e) => updateStudentField(sIdx, 'fullName', e.target.value)}
-                                placeholder="e.g. Zayd Mansour"
-                                required
+                                                                required
                                 error={errors[`${prefix}fullName`]}
                               />
 
@@ -1077,16 +971,14 @@ export default function RegisterNow() {
                                   error={errors[`${prefix}dateOfBirth`]}
                                   helperText={
                                     studentAge !== null
-                                      ? `Age: ${studentAge} ${t.ageYearsOld} (used for course eligibility)`
-                                      : 'Date of birth is used to determine course eligibility.'
+                                      ? `${studentAge} ${t.ageYearsOld}`
+                                      : 'We use it to show the courses for that age.'
                                   }
                                 />
 
                                 <div>
-                                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                                    {t.genderLabel} <span className="text-secondary">*</span>
-                                  </label>
-                                  <div className="grid grid-cols-2 gap-2.5">
+                                  <p className="mb-2 font-medium text-ink">{t.genderLabel} <span aria-hidden className="text-primary">*</span></p>
+                                  <div role="radiogroup" aria-label={t.genderLabel} className="grid grid-cols-2 gap-2.5">
                                     <RadioOption
                                       name={`${prefix}gender`}
                                       value="Female"
@@ -1103,20 +995,23 @@ export default function RegisterNow() {
                                     />
                                   </div>
                                   {errors[`${prefix}gender`] && (
-                                    <p className="mt-1 text-sm text-red-500 font-medium">{errors[`${prefix}gender`]}</p>
+                                    <p className="field-error">{tr(errors[`${prefix}gender`])}</p>
                                   )}
                                 </div>
                               </div>
 
                               {/* SECTION 4A – COURSE SELECTION */}
                               <div className="pt-2">
-                                <label className="block text-sm font-semibold text-gray-800 mb-1">
-                                  {t.selectCourseTitle} <span className="text-secondary">*</span>
-                                </label>
-                                <p className="text-xs text-gray-500 mb-3">{t.selectCourseSubtitle}</p>
+                                <p className="mb-2 font-medium text-ink">{t.selectCourseTitle} <span aria-hidden className="text-primary">*</span></p>
+                                <p className="text-[0.95rem] text-muted mb-3">{t.selectCourseSubtitle}</p>
 
-                                <div className="space-y-2.5">
-                                  {FALL_2026_COURSES.filter((c) => c.isActive && c.isChildEligible).map((course) => {
+                                <div role="radiogroup" aria-label={t.selectCourseTitle} className="space-y-2.5">
+                                  {[...FALL_2026_COURSES.filter((c) => c.isActive && c.isChildEligible)]
+                                    .sort((a, b) => {
+                                      const fits = (c: CourseDefinition) => Number(checkCourseEligibility(c, { age: studentAge, gender: student.gender, pathway: 'parent' }).eligible);
+                                      return fits(b) - fits(a);
+                                    })
+                                    .map((course) => {
                                     const elig = checkCourseEligibility(course, {
                                       age: studentAge,
                                       gender: student.gender,
@@ -1136,12 +1031,12 @@ export default function RegisterNow() {
                                             updateStudentField(sIdx, 'educationOther', '');
                                           }
                                         }}
-                                        className={`p-3.5 sm:p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                                        className={`p-3.5 sm:p-4 rounded-md border transition-colors cursor-pointer ${
                                           isSelected
-                                            ? 'border-secondary bg-secondary/5 ring-2 ring-secondary/20 shadow-xs'
+                                            ? 'border-primary bg-tint'
                                             : elig.eligible
-                                            ? 'border-gray-200 bg-white hover:border-gray-300'
-                                            : 'border-gray-100 bg-gray-50/70 opacity-60 cursor-not-allowed'
+                                            ? 'border-line bg-white hover:border-primary'
+                                            : 'border-line bg-white opacity-60 cursor-not-allowed'
                                         }`}
                                       >
                                         <div className="flex items-start justify-between gap-3">
@@ -1158,10 +1053,10 @@ export default function RegisterNow() {
                                                   updateStudentField(sIdx, 'educationValue', '');
                                                 }
                                               }}
-                                              className="w-4 h-4 mt-1 accent-[#ff9f43] shrink-0"
+                                              className="w-4 h-4 mt-1 accent-primary shrink-0"
                                             />
                                             <div className="min-w-0">
-                                              <p className="font-bold text-gray-900 text-sm sm:text-base leading-snug">
+                                              <p className="font-medium text-ink text-[0.95rem] leading-snug">
                                                 {uiLang === 'ar' && course.nameAr
                                                   ? course.nameAr
                                                   : uiLang === 'fr' && course.nameFr
@@ -1169,40 +1064,17 @@ export default function RegisterNow() {
                                                   : course.name}
                                               </p>
                                               {course.description && (
-                                                <p className="text-xs text-gray-500 mt-0.5">{uiLang === 'ar' && course.descriptionAr ? course.descriptionAr : uiLang === 'fr' && course.descriptionFr ? course.descriptionFr : course.description}</p>
+                                                <p className="text-[0.95rem] text-muted mt-0.5">{uiLang === 'ar' && course.descriptionAr ? course.descriptionAr : uiLang === 'fr' && course.descriptionFr ? course.descriptionFr : course.description}</p>
                                               )}
-                                              {/* Auto Session Badge for 16+ */}
-                                              {course.is16Plus && student.gender && (
-                                                <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50 border border-blue-200 text-blue-900 text-xs font-semibold">
-                                                  <span>🗓️</span>
-                                                  <span>
-                                                    {t.assignedSessionLabel}: <strong>{assignedSession}</strong>
-                                                  </span>
-                                                  <span className="text-[11px] text-blue-600 font-normal">
-                                                    ({student.gender === 'Female' ? t.femaleSessionNote : t.maleSessionNote})
-                                                  </span>
-                                                </div>
-                                              )}
+                                              {assignedSession && <p className="mt-1.5 font-medium text-primary">{tr(assignedSession)}</p>}
                                             </div>
                                           </div>
 
-                                          {/* Eligibility Badge */}
-                                          <div className="shrink-0 text-right">
-                                            <span
-                                              className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                                                elig.eligible
-                                                  ? 'bg-emerald-100 text-emerald-800'
-                                                  : 'bg-rose-100 text-rose-800'
-                                              }`}
-                                            >
-                                              {elig.eligible ? t.eligibleBadge : t.ineligibleBadge}
-                                            </span>
-                                          </div>
                                         </div>
 
                                         {!elig.eligible && elig.reason && (
-                                          <p className="mt-2 text-xs text-rose-600 font-medium pl-7">
-                                            ⚠️ {elig.reason}
+                                          <p className="mt-2 ps-7 text-[0.95rem] text-body">
+                                            {tr(elig.reason)}
                                           </p>
                                         )}
                                       </div>
@@ -1210,9 +1082,7 @@ export default function RegisterNow() {
                                   })}
                                 </div>
                                 {errors[`${prefix}courseId`] && (
-                                  <p className="mt-2 text-sm text-red-500 font-medium">
-                                    {errors[`${prefix}courseId`]}
-                                  </p>
+                                  <p className="field-error">{tr(errors[`${prefix}courseId`])}</p>
                                 )}
                               </div>
 
@@ -1237,7 +1107,6 @@ export default function RegisterNow() {
                                         placeholder={t.selectOption}
                                         required
                                         error={errors[`${prefix}educationValue`]}
-                                        helperText="Applicable for 16+ courses."
                                       />
                                       {student.educationValue === 'Other' && (
                                         <div className="mt-3">
@@ -1273,20 +1142,18 @@ export default function RegisterNow() {
                         })}
 
                         {/* SECTION 5A – ADD ANOTHER STUDENT */}
-                        <div className="pt-6 border-t border-gray-100">
-                          <label className="block text-sm font-semibold text-gray-800 mb-2">
-                            {t.addAnotherTitle} <span className="text-secondary">*</span>
-                          </label>
-                          <div className="flex flex-wrap items-center gap-3">
+                        <div className="pt-6 border-t border-line">
+                          <p className="mb-2 font-medium text-ink">{t.addAnotherTitle}</p>
+                          <div role="radiogroup" aria-label={t.addAnotherTitle} className="flex flex-wrap items-center gap-3">
                             <button
                               type="button"
                               onClick={handleAddStudent}
-                              className="px-4 py-2.5 bg-secondary/15 hover:bg-secondary/25 text-secondary border border-secondary/30 rounded-xl text-sm font-bold transition-all hover:scale-[1.02] cursor-pointer inline-flex items-center gap-1.5 shadow-xs"
+                              className="btn btn-line"
                             >
-                              <span>➕</span> {t.addAnotherStudentBtn}
+                              {t.addAnotherStudentBtn}
                             </button>
-                            <span className="text-xs text-gray-500">
-                              (Register all your children under your same parent contact information)
+                            <span className="text-[0.95rem] text-muted">
+                              {tr('You can register all your children at once.')}
                             </span>
                           </div>
                         </div>
@@ -1294,16 +1161,10 @@ export default function RegisterNow() {
                     ) : (
                       /* PATH B: Adult Education & Course Selection */
                       <div className="space-y-6">
-                        <div className="border-b border-gray-100 pb-4">
-                          <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-0.5">
-                            SECTIONS 3B & 4B
-                          </span>
-                          <h2 className="text-2xl sm:text-3xl font-bold font-heading text-gray-900">
-                            Education & Course Selection
+                        <div className="border-b border-line pb-4">
+                          <h2 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
+                            {tr('Your studies and your course')}
                           </h2>
-                          <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
-                            Select your education background and confirmed course cohort.
-                          </p>
                         </div>
 
                         {/* SECTION 3B – EDUCATION */}
@@ -1341,14 +1202,12 @@ export default function RegisterNow() {
 
                         {/* SECTION 4B – COURSE SELECTION */}
                         <div>
-                          <label className="block text-sm font-semibold text-gray-800 mb-1">
-                            {t.selectCourseTitle} <span className="text-secondary">*</span>
-                          </label>
-                          <p className="text-xs text-gray-500 mb-3">
-                            Adult/Self-registering students are eligible for our 16+ courses:
+                          <p className="mb-2 font-medium text-ink">{t.selectCourseTitle} <span aria-hidden className="text-primary">*</span></p>
+                          <p className="text-[0.95rem] text-muted mb-3">
+                            {tr('These courses are open to adults:')}
                           </p>
 
-                          <div className="space-y-2.5">
+                          <div role="radiogroup" aria-label={t.selectCourseTitle} className="space-y-2.5">
                             {FALL_2026_COURSES.filter((c) => c.isActive && c.isAdultEligible).map((course) => {
                               const isSelected = adultInfo.courseId === course.id;
                               const assignedSession = getAssignedSession(course, adultInfo.gender);
@@ -1357,10 +1216,10 @@ export default function RegisterNow() {
                                 <div
                                   key={course.id}
                                   onClick={() => setAdultInfo({ ...adultInfo, courseId: course.id })}
-                                  className={`p-4 rounded-xl border-2 transition-all cursor-pointer ${
+                                  className={`p-4 rounded-md border transition-colors cursor-pointer ${
                                     isSelected
-                                      ? 'border-secondary bg-secondary/5 ring-2 ring-secondary/20 shadow-xs'
-                                      : 'border-gray-200 bg-white hover:border-gray-300'
+                                      ? 'border-primary bg-tint'
+                                      : 'border-line bg-white hover:border-primary'
                                   }`}
                                 >
                                   <div className="flex items-start justify-between gap-3">
@@ -1371,52 +1230,40 @@ export default function RegisterNow() {
                                         value={course.id}
                                         checked={isSelected}
                                         onChange={() => setAdultInfo({ ...adultInfo, courseId: course.id })}
-                                        className="w-4 h-4 mt-1 accent-[#ff9f43] shrink-0"
+                                        className="w-4 h-4 mt-1 accent-primary shrink-0"
                                       />
                                       <div className="min-w-0">
-                                        <p className="font-bold text-gray-900 text-sm sm:text-base leading-snug">
+                                        <p className="font-medium text-ink text-[0.95rem] leading-snug">
                                           {uiLang === 'ar' && course.nameAr
                                             ? course.nameAr
                                             : uiLang === 'fr' && course.nameFr
                                             ? course.nameFr
                                             : course.name}
                                         </p>
-                                        <p className="text-xs text-gray-500 mt-0.5">{uiLang === 'ar' && course.descriptionAr ? course.descriptionAr : uiLang === 'fr' && course.descriptionFr ? course.descriptionFr : course.description}</p>
+                                        <p className="text-[0.95rem] text-muted mt-0.5">{uiLang === 'ar' && course.descriptionAr ? course.descriptionAr : uiLang === 'fr' && course.descriptionFr ? course.descriptionFr : course.description}</p>
 
-                                        {/* Automatic Gender Session Badge */}
-                                        <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-900 text-xs font-semibold">
-                                          <span>🗓️</span>
-                                          <span>
-                                            {t.assignedSessionLabel}: <strong>{assignedSession}</strong>
-                                          </span>
-                                          <span className="text-[11px] text-blue-600 font-normal">
-                                            ({adultInfo.gender === 'Female' ? t.femaleSessionNote : t.maleSessionNote})
-                                          </span>
-                                        </div>
+                                        {assignedSession && <p className="mt-1.5 font-medium text-primary">{tr(assignedSession)}</p>}
                                       </div>
                                     </div>
 
-                                    <span className="shrink-0 inline-block px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                                      {t.eligibleBadge}
-                                    </span>
                                   </div>
                                 </div>
                               );
                             })}
                           </div>
                           {errors.adultCourseId && (
-                            <p className="mt-2 text-sm text-red-500 font-medium">{errors.adultCourseId}</p>
+                            <p className="field-error">{tr(errors.adultCourseId)}</p>
                           )}
                         </div>
                       </div>
                     )}
 
                     {/* Step 2 Navigation Buttons */}
-                    <div className="mt-8 pt-4 border-t border-gray-100 flex flex-col sm:flex-row justify-between gap-3">
+                    <div className="mt-8 pt-4 border-t border-line flex flex-col sm:flex-row justify-between gap-3">
                       <button
                         type="button"
                         onClick={() => goToStep(1)}
-                        className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all cursor-pointer flex items-center justify-center gap-2"
+                        className="btn btn-line gap-2"
                       >
                         <svg className={`w-5 h-5 ${isRTL ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -1429,7 +1276,7 @@ export default function RegisterNow() {
                         onClick={() => {
                           if (validateStep2()) goToStep(3);
                         }}
-                        className="px-8 py-3.5 bg-secondary text-gray-900 rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 transition-all hover:scale-[1.02] shadow-md cursor-pointer flex items-center justify-center gap-2"
+                        className="btn btn-sun gap-2 max-sm:w-full disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {t.nextBtn}
                         <svg className={`w-5 h-5 ${isRTL ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1452,24 +1299,19 @@ export default function RegisterNow() {
                     transition={{ duration: 0.25, ease: 'easeInOut' }}
                     className="space-y-6"
                   >
-                    <div className="border-b border-gray-100 pb-4">
-                      <span className="text-xs font-bold text-secondary uppercase tracking-wider block mb-0.5">
-                        SECTIONS 5 & 6
-                      </span>
-                      <h2 className="text-2xl sm:text-3xl font-bold font-heading text-gray-900">
+                    <div className="border-b border-line pb-4">
+                      <h2 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
                         {t.paymentSectionTitle}
                       </h2>
-                      <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
-                        Review your registration summary and select your preferred payment method.
+                      <p className="text-muted text-base mt-0.5">
+                        {tr('Check your answers and choose how you prefer to pay.')}
                       </p>
                     </div>
 
                     {/* SECTION 5 – PAYMENT METHOD */}
-                    <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 sm:p-5">
-                      <label className="block text-sm font-semibold text-gray-900 mb-2">
-                        {t.paymentMethodLabel} <span className="text-secondary">*</span>
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="bg-tint border border-line rounded-md p-4 sm:p-5">
+                      <p className="mb-2 font-medium text-ink">{t.paymentMethodLabel} <span aria-hidden className="text-primary">*</span></p>
+                      <div role="radiogroup" aria-label={t.paymentMethodLabel} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {PAYMENT_METHODS.map((pm) => (
                           <RadioOption
                             key={pm}
@@ -1485,7 +1327,7 @@ export default function RegisterNow() {
                         ))}
                       </div>
                       {errors.paymentMethod && (
-                        <p className="mt-1.5 text-sm text-red-500 font-medium">{errors.paymentMethod}</p>
+                        <p className="field-error">{tr(errors.paymentMethod)}</p>
                       )}
 
                       {paymentMethod === 'Other' && (
@@ -1504,78 +1346,74 @@ export default function RegisterNow() {
                     </div>
 
                     {/* SUMMARY REVIEW CARD */}
-                    <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 space-y-4 shadow-xs">
-                      <div className="flex items-center justify-between border-b border-gray-100 pb-3">
-                        <h3 className="font-bold text-gray-900 text-sm sm:text-base flex items-center gap-2">
-                          <span>📋</span> Registration Summary
+                    <div className="bg-white border border-line rounded-md p-4 sm:p-6 space-y-4">
+                      <div className="flex items-center justify-between border-b border-line pb-3">
+                        <h3 className="font-medium text-ink text-[0.95rem] flex items-center gap-2">
+                          {tr('Your registration')}
                         </h3>
-                        <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                          {pathway === 'parent' ? 'Parent / Guardian' : 'Adult Student'}
-                        </span>
                       </div>
 
                       {/* Contact Overview */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-base">
                         <div>
-                          <span className="text-gray-500 block">Registrant Name:</span>
-                          <span className="font-bold text-gray-900">
+                          <span className="text-muted block">{tr('Name')}</span>
+                          <span className="font-medium text-ink">
                             {pathway === 'parent' ? parentInfo.fullName : adultInfo.fullName}
                           </span>
                         </div>
                         <div>
-                          <span className="text-gray-500 block">Email:</span>
-                          <span className="font-semibold text-gray-800 break-all">
+                          <span className="text-muted block">{tr('Email')}</span>
+                          <span className="font-medium text-body break-all">
                             {pathway === 'parent' ? parentInfo.email : adultInfo.email}
                           </span>
                         </div>
                         <div>
-                          <span className="text-gray-500 block">Phone:</span>
-                          <span className="font-semibold text-gray-800">
+                          <span className="text-muted block">{tr('Phone')}</span>
+                          <span className="font-medium text-body">
                             {pathway === 'parent' ? parentInfo.phone : adultInfo.phone}
                           </span>
                         </div>
                         <div>
-                          <span className="text-gray-500 block">Preferred Language:</span>
-                          <span className="font-semibold text-gray-800">
-                            {pathway === 'parent' ? parentInfo.preferredLanguage : adultInfo.preferredLanguage}
+                          <span className="text-muted block">{tr('Language')}</span>
+                          <span className="font-medium text-body">
+                            {tr(pathway === 'parent' ? parentInfo.preferredLanguage : adultInfo.preferredLanguage)}
                           </span>
                         </div>
                       </div>
 
                       {/* Students Overview */}
-                      <div className="border-t border-gray-100 pt-3">
-                        <span className="text-xs font-bold text-gray-700 block mb-2">Registered Students & Courses:</span>
+                      <div className="border-t border-line pt-3">
+                        <span className="text-[0.95rem] font-medium text-body block mb-2">{t.studentSummary}</span>
                         <div className="space-y-2">
                           {pathway === 'parent' ? (
                             students.map((st, i) => {
                               const course = getCourseById(st.courseId);
                               const assignedSession = course ? getAssignedSession(course, st.gender) : undefined;
                               return (
-                                <div key={st.id} className="bg-gray-50 rounded-xl p-3 text-xs text-gray-700 space-y-0.5 border border-gray-200/60">
-                                  <p className="font-bold text-gray-900 text-sm">
-                                    {i + 1}. {st.fullName} ({st.gender}, DOB: {st.dateOfBirth})
+                                <div key={st.id} className="bg-tint rounded-md p-3 text-[0.95rem] text-body space-y-0.5 border border-line">
+                                  <p className="font-medium text-ink text-[0.95rem]">
+                                    {st.fullName}, <span dir="ltr">{st.dateOfBirth}</span>
                                   </p>
-                                  <p className="text-secondary font-semibold">
-                                    Course: {course?.name || 'None'}
-                                    {assignedSession ? ` — Session: ${assignedSession}` : ''}
+                                  <p className="text-primary font-medium">
+                                    {uiLang === 'ar' ? course?.nameAr : uiLang === 'fr' ? course?.nameFr : course?.name}{assignedSession && <span className="block font-normal text-body">{tr(assignedSession)}</span>}
                                   </p>
-                                  <p className="text-gray-500">
-                                    {course?.is16Plus ? 'Education Level' : 'School Grade'}: {st.educationValue}
+                                  <p className="text-muted">
+                                    {tr(st.educationValue)}
                                     {st.educationOther ? ` (${st.educationOther})` : ''}
                                   </p>
                                 </div>
                               );
                             })
                           ) : (
-                            <div className="bg-gray-50 rounded-xl p-3 text-xs text-gray-700 space-y-0.5 border border-gray-200/60">
-                              <p className="font-bold text-gray-900 text-sm">
-                                1. {adultInfo.fullName} ({adultInfo.gender}, DOB: {adultInfo.dateOfBirth})
+                            <div className="bg-tint rounded-md p-3 text-[0.95rem] text-body space-y-0.5 border border-line">
+                              <p className="font-medium text-ink text-[0.95rem]">
+                                {adultInfo.fullName}, <span dir="ltr">{adultInfo.dateOfBirth}</span>
                               </p>
-                              <p className="text-secondary font-semibold">
-                                Course: {getCourseById(adultInfo.courseId)?.name || 'Foundation Arabic 16+'} — Session: {getAssignedSession(getCourseById(adultInfo.courseId)!, adultInfo.gender)}
+                              <p className="text-primary font-medium">
+                                {uiLang === 'ar' ? getCourseById(adultInfo.courseId)?.nameAr : uiLang === 'fr' ? getCourseById(adultInfo.courseId)?.nameFr : getCourseById(adultInfo.courseId)?.name}<span className="block font-normal text-body">{tr(getAssignedSession(getCourseById(adultInfo.courseId)!, adultInfo.gender) || '')}</span>
                               </p>
-                              <p className="text-gray-500">
-                                Education: {adultInfo.educationLevel}
+                              <p className="text-muted">
+                                {tr(adultInfo.educationLevel)}
                                 {adultInfo.educationOther ? ` (${adultInfo.educationOther})` : ''}
                               </p>
                             </div>
@@ -1585,36 +1423,34 @@ export default function RegisterNow() {
                     </div>
 
                     {/* SECTION 6 – REGISTRATION CONFIRMATION */}
-                    <div className="bg-secondary/5 border-2 border-secondary/30 rounded-2xl p-4 sm:p-5">
+                    <div className="bg-tint rounded-md p-4 sm:p-5">
                       <label className="flex items-start gap-3 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={confirmationAgreed}
                           onChange={(e) => setConfirmationAgreed(e.target.checked)}
-                          className="w-5 h-5 mt-0.5 accent-[#ff9f43] shrink-0 cursor-pointer rounded"
+                          className="w-5 h-5 mt-0.5 accent-primary shrink-0 cursor-pointer rounded"
                         />
-                        <div className="text-xs sm:text-sm font-semibold text-gray-900 leading-snug">
+                        <div className="text-base font-medium text-ink leading-snug">
                           {pathway === 'parent' ? t.parentConfirmAgreement : t.adultConfirmAgreement}{' '}
-                          <span className="text-secondary">*</span>
+                          <span className="text-primary">*</span>
                         </div>
                       </label>
                       {errors.confirmationAgreed && (
-                        <p className="mt-2 text-sm text-red-500 font-medium pl-8">{errors.confirmationAgreed}</p>
+                        <p className="field-error">{tr(errors.confirmationAgreed)}</p>
                       )}
                     </div>
 
                     {submitError && (
-                      <div className="mt-5 p-4 bg-red-50 border border-red-200 rounded-xl">
-                        <p className="text-red-600 text-sm font-medium">{submitError}</p>
-                      </div>
+                      <p role="alert" className="field-error">{tr(submitError)}</p>
                     )}
 
                     {/* Step 3 Navigation Buttons */}
-                    <div className="mt-8 pt-4 border-t border-gray-100 flex flex-col sm:flex-row justify-between gap-3">
+                    <div className="mt-8 pt-4 border-t border-line flex flex-col sm:flex-row justify-between gap-3">
                       <button
                         type="button"
                         onClick={() => goToStep(2)}
-                        className="px-6 py-3 border-2 border-gray-300 text-gray-700 rounded-xl font-semibold hover:bg-gray-50 transition-all cursor-pointer flex items-center justify-center gap-2"
+                        className="btn btn-line gap-2"
                       >
                         <svg className={`w-5 h-5 ${isRTL ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -1626,7 +1462,7 @@ export default function RegisterNow() {
                         type="button"
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="px-10 py-3.5 bg-secondary text-gray-900 rounded-xl font-bold text-lg hover:bg-opacity-90 transition-all hover:scale-[1.02] shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                        className="btn btn-sun gap-2 max-sm:w-full disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {isSubmitting ? (
                           <>
@@ -1661,36 +1497,19 @@ export default function RegisterNow() {
                     transition={{ duration: 0.25, ease: 'easeInOut' }}
                   >
                     <div className="py-6 text-center">
-                      <motion.div
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.1 }}
-                        className="w-20 h-20 bg-secondary/15 rounded-full flex items-center justify-center mx-auto mb-5 ring-8 ring-secondary/5"
-                      >
-                        <motion.svg
-                          initial={{ pathLength: 0 }}
-                          animate={{ pathLength: 1 }}
-                          transition={{ duration: 0.6, delay: 0.3 }}
-                          className="w-10 h-10 text-secondary"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-                        </motion.svg>
-                      </motion.div>
+                      <span aria-hidden className="mx-auto mb-6 block size-6 rotate-45 bg-secondary" />
 
-                      <h2 className="text-2xl sm:text-3xl font-bold font-heading text-gray-900 mb-2">
+                      <h2 className="font-heading text-[2rem] font-semibold leading-tight text-ink mb-2">
                         {t.regReceivedTitle}
                       </h2>
-                      <p className="text-gray-700 text-sm sm:text-base mb-3 max-w-lg mx-auto font-medium leading-relaxed">
+                      <p className="text-body text-[0.95rem] mb-3 max-w-lg mx-auto font-medium leading-relaxed">
                         {t.thankYouMessage}
                       </p>
 
                       {/* Official Disclaimer Banner as specified */}
-                      <div className="my-5 p-4 max-w-xl mx-auto bg-amber-50/90 border border-amber-300 rounded-2xl text-amber-950 text-xs sm:text-sm text-left shadow-xs">
+                      <div className="my-5 p-4 max-w-xl mx-auto bg-secondary-light text-ink border-s-4 border-secondary text-base text-start">
                         <div className="flex items-start gap-2.5">
-                          <span className="text-base shrink-0 mt-0.5">ℹ️</span>
+                          
                           <p className="leading-relaxed">
                             {t.disclaimerNotice}
                           </p>
@@ -1698,47 +1517,44 @@ export default function RegisterNow() {
                       </div>
 
                       {/* Prominent Attendee & Student Details Card */}
-                      <div className="my-6 max-w-xl mx-auto bg-white border border-gray-200/90 rounded-2xl p-4 sm:p-6 text-left shadow-xs space-y-4">
-                        <div className="flex flex-wrap items-center justify-between border-b border-gray-100 pb-3 gap-1">
-                          <h3 className="font-bold text-gray-900 text-sm sm:text-base flex items-center gap-2">
-                            <span>👤</span> {t.attendeeSummary}
+                      <div className="my-6 max-w-xl mx-auto bg-white border border-line rounded-md p-4 sm:p-6 text-start space-y-4">
+                        <div className="flex flex-wrap items-center justify-between border-b border-line pb-3 gap-1">
+                          <h3 className="font-medium text-ink text-[0.95rem] flex items-center gap-2">
+                            {t.attendeeSummary}
                           </h3>
-                          <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">
-                            {pathway === 'parent' ? 'Parent / Guardian' : 'Adult Student'}
-                          </span>
                         </div>
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[0.95rem]">
                           <div>
-                            <span className="text-xs text-gray-500 block">Name</span>
-                            <span className="font-bold text-gray-900 text-sm sm:text-base">
+                            <span className="text-[0.95rem] text-muted block">{tr('Name')}</span>
+                            <span className="font-medium text-ink text-[0.95rem]">
                               {pathway === 'parent' ? parentInfo.fullName : adultInfo.fullName}
                             </span>
                           </div>
                           <div>
-                            <span className="text-xs text-gray-500 block">Email</span>
-                            <span className="font-semibold text-gray-800 break-all text-xs sm:text-sm">
+                            <span className="text-[0.95rem] text-muted block">{tr('Email')}</span>
+                            <span className="font-medium text-body break-all text-base">
                               {pathway === 'parent' ? parentInfo.email : adultInfo.email}
                             </span>
                           </div>
                           <div>
-                            <span className="text-xs text-gray-500 block">Phone</span>
-                            <span className="font-semibold text-gray-800 text-xs sm:text-sm">
+                            <span className="text-[0.95rem] text-muted block">{tr('Phone')}</span>
+                            <span className="font-medium text-body text-base">
                               {pathway === 'parent' ? parentInfo.phone : adultInfo.phone}
                             </span>
                           </div>
                           <div>
-                            <span className="text-xs text-gray-500 block">Payment Method</span>
-                            <span className="font-semibold text-gray-800 text-xs sm:text-sm">
-                              {paymentMethod}{paymentMethodOther ? ` (${paymentMethodOther})` : ''}
+                            <span className="text-[0.95rem] text-muted block">{tr('Payment')}</span>
+                            <span className="font-medium text-body text-base">
+                              {tr(paymentMethod)}{paymentMethodOther ? ` (${paymentMethodOther})` : ''}
                             </span>
                           </div>
                         </div>
 
                         {/* Registered Students Details */}
-                        <div className="border-t border-gray-100 pt-3">
-                          <h4 className="font-bold text-gray-900 text-xs sm:text-sm mb-2.5 flex items-center gap-1.5">
-                            <span>🎓</span> {t.studentSummary}
+                        <div className="border-t border-line pt-3">
+                          <h4 className="font-medium text-ink text-base mb-2.5 flex items-center gap-1.5">
+                            {t.studentSummary}
                           </h4>
                           <div className="space-y-3">
                             {pathway === 'parent' ? (
@@ -1746,36 +1562,31 @@ export default function RegisterNow() {
                                 const course = getCourseById(st.courseId);
                                 const assignedSession = course ? getAssignedSession(course, st.gender) : undefined;
                                 return (
-                                  <div key={idx} className="bg-gray-50 rounded-xl p-3 sm:p-3.5 border border-gray-200/60 text-xs space-y-1">
+                                  <div key={idx} className="bg-tint rounded-md p-3 sm:p-3.5 border border-line text-[0.95rem] space-y-1">
                                     <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                      <span className="font-bold text-gray-900 text-sm">{st.fullName}</span>
-                                      <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                                        DOB: {st.dateOfBirth}
-                                      </span>
+                                      <span className="font-medium text-ink text-[0.95rem]">{st.fullName}</span>
+                                      <span dir="ltr">{st.dateOfBirth}</span>
                                     </div>
-                                    <p className="text-secondary font-semibold">
-                                      Course: {course?.name || 'Selected'}
-                                      {assignedSession ? ` — Session: ${assignedSession}` : ''}
+                                    <p className="text-primary font-medium">
+                                      {uiLang === 'ar' ? course?.nameAr : uiLang === 'fr' ? course?.nameFr : course?.name}{assignedSession && <span className="block font-normal text-body">{tr(assignedSession)}</span>}
                                     </p>
-                                    <p className="text-gray-600">
-                                      Education: {st.educationValue}{st.educationOther ? ` (${st.educationOther})` : ''}
+                                    <p className="text-body">
+                                      {tr(st.educationValue)}{st.educationOther ? ` (${st.educationOther})` : ''}
                                     </p>
                                   </div>
                                 );
                               })
                             ) : (
-                              <div className="bg-gray-50 rounded-xl p-3 sm:p-3.5 border border-gray-200/60 text-xs space-y-1">
+                              <div className="bg-tint rounded-md p-3 sm:p-3.5 border border-line text-[0.95rem] space-y-1">
                                 <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                  <span className="font-bold text-gray-900 text-sm">{adultInfo.fullName}</span>
-                                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">
-                                    DOB: {adultInfo.dateOfBirth}
-                                  </span>
+                                  <span className="font-medium text-ink text-[0.95rem]">{adultInfo.fullName}</span>
+                                  <span dir="ltr">{adultInfo.dateOfBirth}</span>
                                 </div>
-                                <p className="text-secondary font-semibold">
-                                  Course: {getCourseById(adultInfo.courseId)?.name || 'Foundation Arabic 16+'} — Session: {getAssignedSession(getCourseById(adultInfo.courseId)!, adultInfo.gender)}
+                                <p className="text-primary font-medium">
+                                  {uiLang === 'ar' ? getCourseById(adultInfo.courseId)?.nameAr : uiLang === 'fr' ? getCourseById(adultInfo.courseId)?.nameFr : getCourseById(adultInfo.courseId)?.name}<span className="block font-normal text-body">{tr(getAssignedSession(getCourseById(adultInfo.courseId)!, adultInfo.gender) || '')}</span>
                                 </p>
-                                <p className="text-gray-600">
-                                  Education: {adultInfo.educationLevel}{adultInfo.educationOther ? ` (${adultInfo.educationOther})` : ''}
+                                <p className="text-body">
+                                  {tr(adultInfo.educationLevel)}{adultInfo.educationOther ? ` (${adultInfo.educationOther})` : ''}
                                 </p>
                               </div>
                             )}
@@ -1789,15 +1600,15 @@ export default function RegisterNow() {
                       <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
                         <TransitionLink
                           href="/"
-                          className="px-6 py-2.5 bg-gray-900 text-white rounded-xl font-semibold text-sm hover:bg-gray-800 transition-all text-center"
+                          className="btn btn-green"
                         >
-                          Return to Home
+                          {tr('Back to the home page')}
                         </TransitionLink>
                         <TransitionLink
                           href="/programs"
-                          className="px-6 py-2.5 border-2 border-gray-300 text-gray-700 rounded-xl font-semibold text-sm hover:bg-gray-50 transition-all text-center"
+                          className="btn btn-line gap-2"
                         >
-                          Browse Programs
+                          {tr('See the programs')}
                         </TransitionLink>
                       </div>
                     </div>

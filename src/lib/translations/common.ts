@@ -5,6 +5,8 @@ export interface CommonTranslations {
   nav: {
     home: string;
     programs: string;
+    centre: string;
+    menu: string;
     contact: string;
     register: string;
     registerNow: string;
@@ -51,6 +53,8 @@ export const COMMON_TRANSLATIONS: Record<Language, CommonTranslations> = {
     nav: {
       home: 'Home',
       programs: 'Programs',
+      centre: 'The centre',
+      menu: 'Menu',
       contact: 'Contact',
       register: 'Register',
       registerNow: 'Register Now',
@@ -96,6 +100,8 @@ export const COMMON_TRANSLATIONS: Record<Language, CommonTranslations> = {
     nav: {
       home: 'Accueil',
       programs: 'Programmes',
+      centre: 'Le centre',
+      menu: 'Menu',
       contact: 'Contact',
       register: 'S’inscrire',
       registerNow: 'S’inscrire maintenant',
@@ -141,9 +147,11 @@ export const COMMON_TRANSLATIONS: Record<Language, CommonTranslations> = {
     nav: {
       home: 'الرئيسية',
       programs: 'البرامج',
+      centre: 'المركز',
+      menu: 'القائمة',
       contact: 'تواصل معنا',
-      register: 'سجل الان',
-      registerNow: 'سجل الان',
+      register: 'سجّل الآن',
+      registerNow: 'سجّل الآن',
     },
     footer: {
       tagline: 'انضم إلى المستقبل الباسم وامنح طفلك فرصة التميز اللغوي وخوض تجربة تعليمية ممتعة.',

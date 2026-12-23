@@ -1,177 +1,62 @@
 'use client';
 
-import { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { motion, useScroll, useMotionValueEvent, AnimatePresence } from 'framer-motion';
-import { TransitionLink } from './TransitionLink';
+import { useEffect, useRef, useState } from 'react';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { COMMON_TRANSLATIONS } from '@/lib/translations/common';
 
 export default function Header() {
-  const [isHidden, setIsHidden] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const { scrollY } = useScroll();
   const pathname = usePathname();
-  const [hoveredTab, setHoveredTab] = useState<string | null>(null);
-
   const { language } = useLanguage();
   const t = COMMON_TRANSLATIONS[language];
-
-  const normalizePath = (p: string) => p.replace(/\/$/, '') || '/';
-
-  // Smart Header Logic
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const previous = scrollY.getPrevious() || 0;
-    if (latest > previous && latest > 150) {
-      setIsHidden(true); // Scrolling down -> hide header
-    } else {
-      setIsHidden(false); // Scrolling up -> show header
-    }
-  });
-
-  const navLinks = [
-    { label: t.nav.home, path: '/' },
-    { label: t.nav.programs, path: '/programs' },
-    { label: t.nav.contact, path: '/register' },
-    { label: t.nav.register, path: '/register-now', isRegister: true },
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const links = [
+    { label: t.nav.programs, href: '/programs/' },
+    { label: t.nav.centre, href: '/#centre' },
+    { label: t.nav.contact, href: '/register/' },
   ];
 
-  // Helper to determine if a link uses orange (secondary) styling
-  const isOrangeTab = (link: { isRegister?: boolean }) => !!link.isRegister;
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: KeyboardEvent) => { if (e.key === 'Escape') { setOpen(false); toggle.current?.focus(); } };
+    addEventListener('keydown', close);
+    return () => removeEventListener('keydown', close);
+  }, [open]);
 
+  const current = (href: string) => (pathname.startsWith(href) ? 'page' : undefined);
   return (
-    <motion.header
-      variants={{
-        visible: { y: 0 },
-        hidden: { y: "-100%" },
-      }}
-      animate={isHidden ? "hidden" : "visible"}
-      transition={{ duration: 0.35, ease: "easeInOut" }}
-      className="sticky top-0 z-50 bg-white shadow-sm w-full font-heading"
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center py-2">
-          <div className="flex justify-start">
-            <TransitionLink href="/" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center gap-2 sm:gap-3">
-              <Image 
-                src="/images/logo.png" 
-                alt="Avenir Souriant Logo" 
-                width={100} 
-                height={28} 
-                className="w-16 sm:w-20 md:w-28 object-contain"
-                priority
-              />
-              <span className="font-heading font-bold text-xl sm:text-2xl text-primary hidden sm:block mt-1">
-                {t.brandName}
-              </span>
-            </TransitionLink>
-          </div>
-          
-          <div className="hidden md:flex items-center gap-6 lg:gap-8">
-            <nav className="flex items-center gap-8 lg:gap-12" onMouseLeave={() => setHoveredTab(null)}>
-              {navLinks.map((link) => {
-                const isActive = normalizePath(pathname) === normalizePath(link.path);
-                const orange = isOrangeTab(link);
-                const activeColorClass = orange ? 'text-secondary font-bold' : 'text-primary font-bold';
-                const hoverColorClass = orange ? 'hover:text-secondary' : 'hover:text-primary';
-                const underlineColorClass = orange ? 'bg-secondary' : 'bg-primary';
-
-                return (
-                  <div 
-                    key={link.path} 
-                    className="relative py-2"
-                    onMouseEnter={() => setHoveredTab(link.path)}
-                  >
-                    <TransitionLink 
-                      href={link.path} 
-                      className={`text-lg font-medium transition-colors ${isActive ? activeColorClass : `text-gray-900 ${hoverColorClass}`}`}
-                    >
-                      {link.label}
-                    </TransitionLink>
-                    
-                    {/* Hover Underline Animation */}
-                    {hoveredTab === link.path && (
-                      <motion.div
-                        layoutId="nav-hover"
-                        className={`absolute left-0 right-0 -bottom-1 h-0.5 ${underlineColorClass}`}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                      />
-                    )}
-                    {/* Active Underline */}
-                    {isActive && hoveredTab !== link.path && (
-                      <div className={`absolute left-0 right-0 -bottom-1 h-0.5 ${underlineColorClass} opacity-50`} />
-                    )}
-                  </div>
-                );
-              })}
-            </nav>
-            <LanguageSwitcher />
-          </div>
-          
-          {/* Mobile menu button */}
-          <div className="md:hidden flex items-center gap-2 sm:gap-3">
-            <LanguageSwitcher />
-            <button 
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="text-gray-900 hover:text-primary focus:outline-none p-1.5 sm:p-2 rounded-lg cursor-pointer"
-              aria-label="Toggle mobile menu"
-            >
-              <svg className="w-7 h-7 sm:w-8 sm:h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                {isMobileMenuOpen ? (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                ) : (
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                )}
-              </svg>
-            </button>
-          </div>
-        </div>
+    <header className="sticky top-0 z-50 border-b border-line bg-white">
+      <div className="wrap flex h-[4.75rem] items-center gap-6 sm:h-[5.5rem]">
+        <Link href="/" className="flex shrink-0 items-center gap-3" onClick={() => setOpen(false)}>
+          <Image src="/images/logo.png" alt="" width={667} height={392} className="h-11 w-auto sm:h-14" priority />
+          <span className="font-heading text-[1.45rem] font-semibold leading-none text-ink max-[26rem]:sr-only sm:text-[1.7rem]">{t.brandName}</span>
+        </Link>
+        <nav aria-label={t.nav.menu} className="ms-auto hidden items-center gap-8 lg:flex">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} aria-current={current(l.href)} className="py-3 text-ink underline-offset-8 hover:underline aria-[current]:text-primary aria-[current]:underline aria-[current]:decoration-2">{l.label}</Link>
+          ))}
+        </nav>
+        <LanguageSwitcher className="hidden lg:flex" />
+        <Link href="/register-now/" className="btn btn-sun btn-small ms-auto lg:ms-0">{t.nav.register}</Link>
+        <button ref={toggle} type="button" aria-expanded={open} aria-controls="menu" aria-label={t.nav.menu} onClick={() => setOpen(!open)} className="-me-2 grid size-12 cursor-pointer place-items-center text-ink lg:hidden">
+          <svg aria-hidden viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d={open ? 'M6 6l12 12M18 6L6 18' : 'M4 8h16M4 16h16'} /></svg>
+        </button>
       </div>
-
-      {/* Mobile Navigation Menu */}
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white border-t border-gray-200 overflow-hidden"
-          >
-            <div className="px-6 pt-4 pb-6 space-y-6 shadow-inner flex flex-col items-center">
-              {navLinks.map((link) => {
-                const isActive = normalizePath(pathname) === normalizePath(link.path);
-                const orange = isOrangeTab(link);
-                const activeColorClass = orange ? 'text-secondary font-bold' : 'text-primary font-bold';
-                const hoverColorClass = orange ? 'hover:text-secondary' : 'hover:text-primary';
-
-                return (
-                  <div key={link.path} className="block w-full text-center" onClick={() => setIsMobileMenuOpen(false)}>
-                    <TransitionLink 
-                      href={link.path} 
-                      className={`block text-2xl font-medium py-2 transition-colors ${isActive ? activeColorClass : `text-gray-900 ${hoverColorClass}`}`}
-                    >
-                      {link.label}
-                    </TransitionLink>
-                  </div>
-                );
-              })}
-              
-              {/* Accessible LanguageSwitcher in mobile menu */}
-              <div className="pt-4 border-t border-gray-200 w-full flex flex-col items-center gap-2">
-                <span className="text-xs text-gray-500 font-semibold uppercase tracking-wider">
-                  {language === 'ar' ? 'اختر اللغة' : language === 'fr' ? 'Choisir la langue' : 'Select Language'}
-                </span>
-                <LanguageSwitcher />
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.header>
+      <div id="menu" hidden={!open} className="border-t border-line bg-white lg:!hidden">
+        <nav aria-label={t.nav.menu} className="wrap pb-6 pt-2">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} aria-current={current(l.href)} onClick={() => setOpen(false)} className="block border-b border-line py-4 font-heading text-[1.6rem] leading-none text-ink aria-[current]:text-primary">{l.label}</Link>
+          ))}
+          <div className="mt-4 flex items-center justify-between">
+            <a href="tel:+15145815305" dir="ltr" className="py-3 font-medium text-primary">(514) 581-5305</a>
+            <LanguageSwitcher />
+          </div>
+        </nav>
+      </div>
+    </header>
   );
 }

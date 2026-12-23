@@ -1,24 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Raleway, Fredoka } from "next/font/google";
+import { Markazi_Text, Readex_Pro } from "next/font/google";
 import "./globals.css";
-import { TransitionProvider } from '@/contexts/TransitionContext';
 import { LanguageProvider } from '@/contexts/LanguageContext';
-import { ContactPopup } from '@/components/ContactPopup';
 
-const raleway = Raleway({
-  variable: "--font-raleway",
-  subsets: ["latin"],
-});
-
-const fredoka = Fredoka({
-  variable: "--font-fredoka",
-  subsets: ["latin"],
-});
+// Both families were drawn for Latin and Arabic together, so the three languages of the site look like one voice.
+const markazi = Markazi_Text({ variable: "--font-markazi", subsets: ["latin", "latin-ext", "arabic"] });
+const readex = Readex_Pro({ variable: "--font-readex", subsets: ["latin", "latin-ext", "arabic"] });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#1abc9c",
+  themeColor: "#ffffff",
 };
 
 export const metadata: Metadata = {
@@ -117,12 +109,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchema) }}
         />
       </head>
-      <body className={`${raleway.variable} ${fredoka.variable} font-sans antialiased text-gray-800 bg-white min-h-screen flex flex-col`}>
+      <body className={`${markazi.variable} ${readex.variable} font-sans antialiased text-body bg-white min-h-screen flex flex-col`}>
         <LanguageProvider>
-          <TransitionProvider>
-            {children}
-          </TransitionProvider>
-          <ContactPopup />
+          {children}
         </LanguageProvider>
       </body>
     </html>

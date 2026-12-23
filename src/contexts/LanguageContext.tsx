@@ -40,8 +40,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      // Fallback: Default to English
-      applyDocumentLanguage('en');
+      // First visit: the first of the browser's languages that the site speaks, or English
+      const first = navigator.languages.map((l) => l.slice(0, 2)).find((l) => ['en', 'fr', 'ar'].includes(l)) as Language | undefined;
+      setLanguageState(first ?? 'en');
+      applyDocumentLanguage(first ?? 'en');
     } catch {
       applyDocumentLanguage('en');
     }
