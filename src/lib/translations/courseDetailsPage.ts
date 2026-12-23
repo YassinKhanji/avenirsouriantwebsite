@@ -1,123 +1,46 @@
 import type { Language } from '@/contexts/LanguageContext';
 
 export interface CourseDetailsPageTranslations {
-  backBtn: string;
-  quickInfo: {
-    schedule: string;
-    ageGroup: string;
-    tuition: string;
-    location: string;
-  };
-  sections: {
-    overview: string;
-    objective: string;
-    whoIsItFor: string;
-    highlights: string;
-    scheduleAndLocation: string;
-    instructor: string;
-    facilities: string;
-    readMore: string;
-    readLess: string;
-  };
-  registerCard: {
-    title: string;
-    subtitle: string;
-    button: string;
-    questions: string;
-  };
-  stickyBar: {
-    button: string;
-  };
+  all: string;
+  facts: string;
+  who: string;
+  when: string;
+  price: string;
+  where: string;
+  register: string;
+  questions: string;
+  lastSession: string;
+  more: string;
+  groups: string;
+  plans: string;
+  month: string;
+  term: string;
+  year: string;
+  helps: string;
+  weeks: string;
+  learn: string;
+  tools: string;
+  teachers: string;
+  details: string;
 }
 
 export const COURSE_DETAILS_PAGE_TRANSLATIONS: Record<Language, CourseDetailsPageTranslations> = {
   en: {
-    backBtn: '← Back to All Programs',
-    quickInfo: {
-      schedule: 'Schedule',
-      ageGroup: 'Age Group',
-      tuition: 'Tuition',
-      location: 'Location',
-    },
-    sections: {
-      overview: 'Program Overview',
-      objective: 'Core Objectives',
-      whoIsItFor: 'Who Is This Program For?',
-      highlights: 'What You Will Gain',
-      scheduleAndLocation: 'Schedule & Location',
-      instructor: 'Lead Educator',
-      facilities: 'Tools & Learning Materials',
-      readMore: 'Read Full Overview ↓',
-      readLess: 'Show Less ↑',
-    },
-    registerCard: {
-      title: 'Ready to Join?',
-      subtitle: 'Secure your spot today. Limited cohort capacity ensures personalized attention.',
-      button: 'Register Now',
-      questions: 'Have questions? Call us directly:',
-    },
-    stickyBar: {
-      button: 'Register Now',
-    },
+    all: 'All programs', facts: 'At a glance', who: 'For', when: 'When', price: 'Price', where: 'Where', register: 'Register', questions: 'Questions? Call',
+    lastSession: 'New dates are coming. The dates further down are from the session that has just ended. Register now and we will write to you when the next one is set.',
+    more: 'Read more about this program', groups: 'The groups', plans: 'Three ways to join', month: '1 month', term: '1 term', year: 'School year',
+    helps: 'What we help parents with', weeks: 'The program, step by step', learn: 'What you will learn', tools: 'Tools and materials', teachers: 'Who teaches', details: 'All the details',
   },
-
   fr: {
-    backBtn: '← Retour à tous les programmes',
-    quickInfo: {
-      schedule: 'Horaire',
-      ageGroup: 'Groupe d’âge',
-      tuition: 'Tarif',
-      location: 'Emplacement',
-    },
-    sections: {
-      overview: 'Présentation du programme',
-      objective: 'Objectifs pédagogiques',
-      whoIsItFor: 'À qui s’adresse ce programme ?',
-      highlights: 'Ce que votre enfant développera',
-      scheduleAndLocation: 'Horaire et centre de formation',
-      instructor: 'Éducateur responsable',
-      facilities: 'Matériel et outils fournis',
-      readMore: 'Lire la suite ↓',
-      readLess: 'Réduire ↑',
-    },
-    registerCard: {
-      title: 'Prêt à vous inscrire ?',
-      subtitle: 'Réservez votre place dès aujourd’hui. Places limitées pour garantir un encadrement personnalisé.',
-      button: 'S’inscrire maintenant',
-      questions: 'Des questions ? Appelez-nous directement :',
-    },
-    stickyBar: {
-      button: 'S’inscrire maintenant',
-    },
+    all: 'Tous les programmes', facts: 'En bref', who: 'Pour', when: 'Quand', price: 'Prix', where: 'Où', register: 'S’inscrire', questions: 'Des questions ? Appelez le',
+    lastSession: 'De nouvelles dates arrivent. Les dates indiquées plus bas sont celles de la session qui vient de se terminer. Inscrivez-vous dès maintenant et nous vous écrirons dès que la prochaine sera fixée.',
+    more: 'En savoir plus sur ce programme', groups: 'Les groupes', plans: 'Trois formules', month: '1 mois', term: '1 session', year: 'Année scolaire',
+    helps: 'Ce que nous facilitons aux parents', weeks: 'Le programme, étape par étape', learn: 'Ce que vous apprendrez', tools: 'Outils et matériel', teachers: 'Qui enseigne', details: 'Tous les détails',
   },
-
   ar: {
-    backBtn: '← العودة إلى جميع البرامج',
-    quickInfo: {
-      schedule: 'المواعيد',
-      ageGroup: 'الفئة العمرية',
-      tuition: 'الرسوم',
-      location: 'المقر',
-    },
-    sections: {
-      overview: 'نظرة عامة على البرنامج',
-      objective: 'الأهداف التعليمية والمهارية',
-      whoIsItFor: 'الفئات المستهدفة بالبرنامج',
-      highlights: 'ما سيكتسبه الطالب',
-      scheduleAndLocation: 'المواعيد ومقر التدريب',
-      instructor: 'المعلم والمدرب المشرف',
-      facilities: 'الأدوات والمواد التعليمية الموفرة',
-      readMore: 'قراءة كامل الوصف ↓',
-      readLess: 'عرض أقل ↑',
-    },
-    registerCard: {
-      title: 'هل ترغب بالانضمام؟',
-      subtitle: 'احجز مقعدك الآن. نحرص على أعداد محدودة في كل مجموعة لضمان الاهتمام الفردي الأمثل.',
-      button: 'سجل الان',
-      questions: 'هل لديك استفسار؟ اتصل بنا مباشرة:',
-    },
-    stickyBar: {
-      button: 'سجل الان',
-    },
+    all: 'جميع البرامج', facts: 'باختصار', who: 'لمن', when: 'متى', price: 'السعر', where: 'أين', register: 'سجّل', questions: 'لديك سؤال؟ اتصل على',
+    lastSession: 'مواعيد جديدة قريباً. التواريخ المذكورة أدناه تخص الدورة التي انتهت للتو. سجّل الآن وسنراسلك عند تحديد موعد الدورة القادمة.',
+    more: 'اقرأ المزيد عن هذا البرنامج', groups: 'المجموعات', plans: 'ثلاث صيغ للاشتراك', month: 'شهر واحد', term: 'فصل واحد', year: 'السنة الدراسية',
+    helps: 'بماذا نساعد أولياء الأمور', weeks: 'البرنامج خطوة بخطوة', learn: 'ماذا ستتعلّم', tools: 'الأدوات والمواد', teachers: 'من يدرّس', details: 'كل التفاصيل',
   },
 };

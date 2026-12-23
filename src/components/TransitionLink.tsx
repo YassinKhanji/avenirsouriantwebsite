@@ -1,50 +1,7 @@
-'use client';
+import Link, { type LinkProps } from 'next/link';
+import type { MouseEventHandler, ReactNode } from 'react';
 
-import Link, { LinkProps } from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import { ReactNode } from 'react';
-import { useTransition } from '@/contexts/TransitionContext';
-
-interface TransitionLinkProps extends LinkProps {
-  children: ReactNode;
-  className?: string;
-  href: string;
-  onClick?: (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => void;
+/** An ordinary link. (It used to cover the screen with a logo for over a second at every click.) */
+export function TransitionLink({ children, ...props }: LinkProps & { children: ReactNode; className?: string; href: string; onClick?: MouseEventHandler<HTMLAnchorElement> }) {
+  return <Link {...props}>{children}</Link>;
 }
-
-export function TransitionLink({ children, href, className, onClick, ...props }: TransitionLinkProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const { startTransition } = useTransition();
-
-  const handleTransition = async (e: React.MouseEvent<HTMLAnchorElement, MouseEvent>) => {
-    if (onClick) {
-      onClick(e);
-    }
-
-    if (pathname === href) {
-      // If we are already on this page, do not trigger a transition
-      return;
-    }
-
-    // Check if it's an external link or special protocol
-    if (href.startsWith('http') || href.startsWith('mailto:') || href.startsWith('tel:')) {
-      return;
-    }
-
-    e.preventDefault();
-    
-    // Trigger transition overlay
-    await startTransition();
-    
-    // Navigate
-    router.push(href);
-  };
-
-  return (
-    <Link {...props} href={href} onClick={handleTransition} className={className}>
-      {children}
-    </Link>
-  );
-}
-

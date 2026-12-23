@@ -1,311 +1,262 @@
 import type { Language } from '@/contexts/LanguageContext';
 
+/** Ages shown as choices above the list of programs. */
+export type AgeGroup = 'all' | 'kids' | 'tweens' | 'teens' | 'adults';
+
+export interface ProgramRow {
+  slug: string;
+  ages: Exclude<AgeGroup, 'all'>[];
+  who: string;
+  name: string;
+  what: string;
+  when: string[];
+  price: string;
+  priceNote: string;
+  /** Between two sessions: the dates of the last one are over and new ones are on their way. */
+  soon?: boolean;
+}
+
 export interface HomeTranslations {
-  hero: {
-    slide1: {
-      headingPart1: string;
-      headingHighlight1: string;
-      headingPart2: string;
-      headingHighlight2: string;
-      subtitle: string;
-      cta1: string;
-      cta2: string;
-    };
-    slide2: {
-      headingPart1: string;
-      headingHighlight1: string;
-      headingPart2: string;
-      headingHighlight2: string;
-      cta: string;
-      or: string;
-    };
-    slide3: {
-      heading: string;
-      subtitle: string;
-      cta1: string;
-      cta2: string;
-    };
-  };
-  welcome: {
+  hero: { title: string; body: string; find: string; call: string; wordLabel: string; caption: string };
+  programs: {
     title: string;
     body: string;
-    points: string[];
-    ctaPrograms: string;
-    ctaRegister: string;
+    ageLabel: string;
+    ages: Record<AgeGroup, string>;
+    arabic: string;
+    beyond: string;
+    soon: string;
+    details: string;
+    rows: { arabic: ProgramRow[]; beyond: ProgramRow[] };
+    none: string;
   };
-  programsSection: {
-    title: string;
-    subtitle: string;
-    viewMore: string;
-  };
-  location: {
-    title: string;
-    subtitle: string;
-  };
-  testimonials: {
-    title: string;
-    items: {
-      name: string;
-      quote: string;
-    }[];
-  };
-  statsSection: {
-    title: string;
-    body: string;
-    cta: string;
-    stats: {
-      val: string;
-      label: string;
-    }[];
-  };
-  ctaBanner: {
-    title: string;
-    body: string;
-    button: string;
-  };
+  method: { title: string; body: string; steps: { title: string; body: string }[] };
+  centre: { title: string; body: string; photo: string; address: string; map: string; stats: { val: string; label: string }[] };
+  parents: { title: string; items: { name: string; quote: string }[] };
+  questions: { title: string; items: { q: string; a: string }[] };
+  closing: { title: string; body: string; register: string; or: string };
 }
 
 export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
   en: {
     hero: {
-      slide1: {
-        headingPart1: 'Engaging',
-        headingHighlight1: 'Programs',
-        headingPart2: 'for Every',
-        headingHighlight2: 'Person',
-        subtitle: 'From Arabic language mastery to STEM & Robotics, our programs are designed to spark curiosity, build confidence, and make learning an adventure.',
-        cta1: 'View Programs',
-        cta2: 'Register Now',
+      title: 'Arabic, taught in person in Saint\u2060-\u2060Laurent',
+      body: 'Classes for children from age 6 and for adults, grouped by age and level. A session costs $15, and you pay only for the ones you attend.',
+      find: 'Find a class',
+      call: 'or call',
+      wordLabel: 'The Arabic word for “learn”, drawn on a calligraphy lesson sheet',
+      caption: 'This word means “learn”. In calligraphy, letters are measured in dots: here the tallest one stands five dots high.',
+    },
+    programs: {
+      title: 'Programs',
+      body: 'Every class takes place at our centre, 1325 Rue Cartier.',
+      ageLabel: 'Show programs for',
+      ages: { all: 'Everyone', kids: 'Ages 6 to 8', tweens: 'Ages 9 to 13', teens: 'Ages 14 and 15', adults: 'Ages 16 and over' },
+      arabic: 'Arabic',
+      beyond: 'Beyond Arabic',
+      soon: 'New dates soon',
+      details: 'See the program',
+      none: 'There is no program in this group for that age.',
+      rows: {
+        arabic: [
+          { slug: 'arabic-youth-program', ages: ['kids', 'tweens', 'teens'], who: 'Ages 6 to 14', name: 'Arabic for children and teens', what: 'Letters, vowels, reading and conversation, in four groups by age and level.', when: ['Monday to Friday, 8:00 AM to 4:00 PM', 'Ages 8 to 14 also on Fridays, 7:30 AM to 6:00 PM'], price: '$15', priceNote: 'per session' },
+          { slug: 'arabic-for-non-speakers', ages: ['adults'], who: 'Ages 16 and over', name: 'Arabic for beginners', what: 'From the first letter to reading Arabic texts and Quranic script on your own.', when: ['Men: Sundays, 6:00 to 8:00 PM', 'Women: Thursdays, 6:00 to 8:00 PM'], price: '$15', priceNote: 'per session' },
+        ],
+        beyond: [
+          { slug: 'homeschooling-support', ages: ['tweens', 'teens', 'adults'], who: 'Grades 7 to 12', name: 'Homeschooling support', what: 'Workshops, tutoring and help with the evaluation portfolio.', when: ['Monday to Friday, 9:00 AM to 1:00 PM'], price: '$149', priceNote: 'per month and up' },
+          { slug: 'cybersecurity-for-teens', ages: ['teens', 'adults'], who: 'Ages 14 and over', name: 'Cybersecurity fundamentals', what: 'Six weeks of hands-on labs on networks, Linux and online safety. No experience needed.', when: ['Six Thursday evenings'], price: '$150', priceNote: 'for the course', soon: true },
+          { slug: 'chess-for-beginners', ages: ['tweens', 'teens'], who: 'Boys, ages 9 to 14', name: 'Chess for beginners', what: 'Eight weeks of lessons and puzzles, ending with a friendly tournament.', when: ['Eight Sunday mornings'], price: '$120', priceNote: 'for the course', soon: true },
+        ],
       },
-      slide2: {
-        headingPart1: 'Discover the',
-        headingHighlight1: 'Joy',
-        headingPart2: 'of Learning',
-        headingHighlight2: 'Arabic',
-        cta: 'Register Now',
-        or: 'or',
-      },
-      slide3: {
-        heading: 'Join the Avenir Souriant Family Today',
-        subtitle: "Enroll your child in Montréal's most exciting Arabic learning center. Limited spots available — register now!",
-        cta1: 'Register Now',
-        cta2: 'View Programs',
-      },
     },
-    welcome: {
-      title: 'Welcome to Avenir Souriant',
-      body: "Avenir Souriant is the Arabic learning center that flipped the script. No more boring drills, no more dreading class. We made Arabic their favorite subject — and the kids will tell you themselves. Based in Montréal, we're building the next generation of confident Arabic speakers, one smiling face at a time.",
-      points: [
-        'Innovative & Interactive Learning',
-        'Arabic for Speakers and Non-Speakers',
-        'Diverse Activities: Robotics, Soccer, & Stitching',
-      ],
-      ctaPrograms: 'View Programs',
-      ctaRegister: 'Register Now',
-    },
-    programsSection: {
-      title: 'Our Programs',
-      subtitle: 'Explore our comprehensive array of educational programs and engaging extracurricular activities tailored to inspire your child.',
-      viewMore: 'View More Programs',
-    },
-    location: {
-      title: 'Visit Our Center',
-      subtitle: 'Come see our modern facilities where we inspire the next generation of confident Arabic speakers.',
-    },
-    testimonials: {
-      title: 'What Clients Say',
-      items: [
-        {
-          name: 'Nour Al-Sabah',
-          quote: 'My kids used to dread Arabic classes, but Avenir Souriant completely flipped the script. They come home excited to learn!',
-        },
-        {
-          name: 'Kareem Hassan',
-          quote: 'The blend of language learning with robotics and soccer is incredible. It keeps my son engaged and active all weekend.',
-        },
-        {
-          name: 'Layla M.',
-          quote: "An amazing center! The teachers are passionate, the environment is safe, and my daughter's confidence has skyrocketed.",
-        },
+    method: {
+      title: 'How you learn to read',
+      body: 'Each step uses only what the last one taught, so nobody has to guess.',
+      steps: [
+        { title: 'A letter', body: 'Its shape and its sound.' },
+        { title: 'Its vowels', body: 'The small marks that turn b into ba, bi and bu.' },
+        { title: 'A word', body: 'Letters join. This one is “door”.' },
+        { title: 'A sentence', body: '“The door is big.” Now you are reading.' },
       ],
     },
-    statsSection: {
-      title: 'A New Era of Education',
-      body: 'We believe that learning should be an adventure. Our certified instructors combine language immersion with fun activities like sports and robotics to ensure every child loves coming to class.',
-      cta: 'View Programs',
+    centre: {
+      title: 'The centre',
+      body: 'Our classrooms are in Saint-Laurent, Montréal. Come and see where your child will learn, and meet the people who teach here.',
+      photo: 'A bright classroom at Avenir Souriant with white desks, a whiteboard and a projector',
+      address: 'Address',
+      map: 'Open in Google Maps',
       stats: [
-        { val: '5', label: 'Interactive Programs' },
-        { val: '98%', label: 'Engagement' },
-        { val: '7', label: 'Expert Instructors' },
-        { val: '37', label: 'Happy Students' },
+        { val: '37', label: 'students' },
+        { val: '7', label: 'instructors' },
+        { val: '5', label: 'programs' },
+        { val: '98%', label: 'engagement' },
       ],
     },
-    ctaBanner: {
-      title: 'Ready to Join Avenir Souriant?',
-      body: 'Give your child the gift of language, creativity, and coding. Join the Avenir Souriant family and watch them build confidence, make friends, and discover the joy of learning Arabic through hands-on activities, robotics, and sports.',
-      button: 'Register Now',
+    parents: {
+      title: 'What parents say',
+      items: [
+        { name: 'Nour Al-Sabah', quote: 'My kids used to dread Arabic classes, but Avenir Souriant completely flipped the script. They come home excited to learn!' },
+        { name: 'Kareem Hassan', quote: 'The blend of language learning with robotics and soccer is incredible. It keeps my son engaged and active all weekend.' },
+        { name: 'Layla M.', quote: "An amazing center! The teachers are passionate, the environment is safe, and my daughter's confidence has skyrocketed." },
+      ],
     },
+    questions: {
+      title: 'Before you register',
+      items: [
+        { q: 'What if we miss a class?', a: 'You are not charged for it. In the Arabic programs you pay by the session, and only for the sessions you attend.' },
+        { q: 'Nobody at home speaks Arabic. Is that a problem?', a: 'No. Both Arabic programs are made for people who do not speak it, and the beginner groups start from the first letter.' },
+        { q: 'Is there a discount for families?', a: 'Yes, 10% for brothers, sisters and other members of the same family. Ten Arabic sessions together cost $150.' },
+        { q: 'Can I have private lessons?', a: 'Yes, one-on-one Arabic lessons are available from age 16. Call us to arrange a time.' },
+      ],
+    },
+    closing: { title: 'Save a place', body: 'Fill in the form in a few minutes, and we will get back to you to confirm the group and the start date.', register: 'Register', or: 'Prefer to talk first? Call' },
   },
 
   fr: {
     hero: {
-      slide1: {
-        headingPart1: 'Des programmes',
-        headingHighlight1: 'Stimulants',
-        headingPart2: 'pour chaque',
-        headingHighlight2: 'Enfant',
-        subtitle: "De la maîtrise de la langue arabe aux STIM et à la robotique, nos cours sont conçus pour éveiller la curiosité, renforcer la confiance et faire de chaque leçon une véritable aventure.",
-        cta1: 'Voir les programmes',
-        cta2: "S'inscrire maintenant",
-      },
-      slide2: {
-        headingPart1: 'Découvrez le',
-        headingHighlight1: 'Plaisir',
-        headingPart2: "d'apprendre",
-        headingHighlight2: "l'Arabe",
-        cta: "S'inscrire",
-        or: 'ou',
-      },
-      slide3: {
-        heading: "Rejoignez la famille de l'Avenir Souriant dès aujourd'hui",
-        subtitle: "Inscrivez votre enfant dans le centre d'apprentissage de l'arabe le plus stimulant et chaleureux de Montréal. Places limitées — réservez dès maintenant !",
-        cta1: "S'inscrire maintenant",
-        cta2: 'Voir les programmes',
+      title: 'L’arabe, enseigné en personne à Saint\u2060-\u2060Laurent',
+      body: 'Des cours pour les enfants dès 6 ans et pour les adultes, en groupes selon l’âge et le niveau. La séance coûte 15 $, et vous ne payez que celles auxquelles vous assistez.',
+      find: 'Trouver un cours',
+      call: 'ou appelez le',
+      wordLabel: 'Le mot arabe pour « apprends », tracé sur une feuille de calligraphie',
+      caption: 'Ce mot veut dire « apprends ». En calligraphie, les lettres se mesurent en points : ici, la plus haute en compte cinq.',
+    },
+    programs: {
+      title: 'Programmes',
+      body: 'Tous les cours ont lieu à notre centre, au 1325, rue Cartier.',
+      ageLabel: 'Voir les programmes pour',
+      ages: { all: 'Tout le monde', kids: '6 à 8 ans', tweens: '9 à 13 ans', teens: '14 et 15 ans', adults: '16 ans et plus' },
+      arabic: 'Arabe',
+      beyond: 'Et aussi',
+      soon: 'Nouvelles dates bientôt',
+      details: 'Voir le programme',
+      none: 'Aucun programme de ce groupe pour cet âge.',
+      rows: {
+        arabic: [
+          { slug: 'arabic-youth-program', ages: ['kids', 'tweens', 'teens'], who: '6 à 14 ans', name: 'L’arabe pour les enfants et les ados', what: 'Lettres, voyelles, lecture et conversation, en quatre groupes selon l’âge et le niveau.', when: ['Lundi au vendredi, 8 h à 16 h', '8 à 14 ans : aussi le vendredi, 7 h 30 à 18 h'], price: '15 $', priceNote: 'par séance' },
+          { slug: 'arabic-for-non-speakers', ages: ['adults'], who: '16 ans et plus', name: 'L’arabe pour débutants', what: 'De la première lettre à la lecture autonome de textes arabes et de l’écriture coranique.', when: ['Hommes : dimanche, 18 h à 20 h', 'Femmes : jeudi, 18 h à 20 h'], price: '15 $', priceNote: 'par séance' },
+        ],
+        beyond: [
+          { slug: 'homeschooling-support', ages: ['tweens', 'teens', 'adults'], who: 'Secondaire', name: 'Soutien à l’école à la maison', what: 'Ateliers, tutorat et aide pour le portfolio d’évaluation.', when: ['Lundi au vendredi, 9 h à 13 h'], price: '149 $', priceNote: 'par mois et plus' },
+          { slug: 'cybersecurity-for-teens', ages: ['teens', 'adults'], who: '14 ans et plus', name: 'Bases de la cybersécurité', what: 'Six semaines de pratique : réseaux, Linux et sécurité en ligne. Aucune expérience requise.', when: ['Six jeudis soir'], price: '150 $', priceNote: 'pour le cours', soon: true },
+          { slug: 'chess-for-beginners', ages: ['tweens', 'teens'], who: 'Garçons, 9 à 14 ans', name: 'Échecs pour débutants', what: 'Huit semaines de leçons et de problèmes, avec un tournoi amical à la fin.', when: ['Huit dimanches matin'], price: '120 $', priceNote: 'pour le cours', soon: true },
+        ],
       },
     },
-    welcome: {
-      title: "Bienvenue à l'Avenir Souriant",
-      body: "L'Avenir Souriant est le centre d'apprentissage qui transforme l'enseignement de l'arabe à Montréal. Fini les cours monotones et l'hésitation. Nous avons fait de l'arabe leur matière préférée — et les enfants vous le confirmeront d'eux-mêmes ! Nous formons une génération épanouie de locuteurs arabophones confiants, un sourire à la fois.",
-      points: [
-        'Pédagogie innovante et apprentissage interactif',
-        'Programmes adaptés pour arabophones et non-arabophones',
-        'Activités stimulantes : robotique, programmation, soccer et ateliers créatifs',
+    method: {
+      title: 'Comment on apprend à lire',
+      body: 'Chaque étape n’utilise que ce que la précédente a montré : personne n’a à deviner.',
+      steps: [
+        { title: 'Une lettre', body: 'Sa forme et son son.' },
+        { title: 'Ses voyelles', body: 'Les petits signes qui font de b un ba, un bi ou un bou.' },
+        { title: 'Un mot', body: 'Les lettres se lient. Celui-ci veut dire « porte ».' },
+        { title: 'Une phrase', body: '« La porte est grande. » Vous lisez.' },
       ],
-      ctaPrograms: 'Voir les programmes',
-      ctaRegister: "S'inscrire",
     },
-    programsSection: {
-      title: 'Nos Programmes',
-      subtitle: "Explorez notre éventail complet de cours éducatifs et d'activités parascolaires conçus pour développer le plein potentiel de votre enfant.",
-      viewMore: 'Voir tous les programmes',
+    centre: {
+      title: 'Le centre',
+      body: 'Nos salles de classe sont à Saint-Laurent, à Montréal. Venez voir où votre enfant apprendra et rencontrer celles et ceux qui y enseignent.',
+      photo: 'Une salle de classe lumineuse d’Avenir Souriant, avec des tables blanches, un tableau et un projecteur',
+      address: 'Adresse',
+      map: 'Ouvrir dans Google Maps',
+      stats: [
+        { val: '37', label: 'élèves' },
+        { val: '7', label: 'enseignants' },
+        { val: '5', label: 'programmes' },
+        { val: '98 %', label: 'de satisfaction' },
+      ],
     },
-    location: {
-      title: 'Visitez notre centre',
-      subtitle: 'Venez découvrir nos locaux modernes à Saint-Laurent où nous inspirons la prochaine génération de jeunes bilingues.',
-    },
-    testimonials: {
+    parents: {
       title: 'Ce que disent les parents',
       items: [
-        {
-          name: 'Nour Al-Sabah',
-          quote: "Mes enfants redoutaient les cours d'arabe traditionnels, mais l'Avenir Souriant a complètement changé la donne. Ils reviennent à la maison ravis et motivés !",
-        },
-        {
-          name: 'Kareem Hassan',
-          quote: "L'alliance de l'arabe avec la robotique et le soccer est formidable. Mon fils reste concentré, enthousiaste et actif tout le week-end.",
-        },
-        {
-          name: 'Layla M.',
-          quote: "Un centre exceptionnel ! Les enseignants sont passionnés, l'ambiance est sécuritaire et bienveillante, et la confiance de ma fille s'est envolée.",
-        },
+        { name: 'Nour Al-Sabah', quote: "Mes enfants redoutaient les cours d'arabe traditionnels, mais l'Avenir Souriant a complètement changé la donne. Ils reviennent à la maison ravis et motivés !" },
+        { name: 'Kareem Hassan', quote: "L'alliance de l'arabe avec la robotique et le soccer est formidable. Mon fils reste concentré, enthousiaste et actif tout le week-end." },
+        { name: 'Layla M.', quote: "Un centre exceptionnel ! Les enseignants sont passionnés, l'ambiance est sécuritaire et bienveillante, et la confiance de ma fille s'est envolée." },
       ],
     },
-    statsSection: {
-      title: "Une nouvelle ère de l'éducation",
-      body: "Nous croyons fermement que l'apprentissage doit être une expérience passionnante. Nos éducateurs qualifiés combinent immersion linguistique et activités stimulantes pour que chaque jeune vienne en classe avec enthousiasme.",
-      cta: 'Voir les programmes',
-      stats: [
-        { val: '5', label: 'Programmes interactifs' },
-        { val: '98%', label: 'Taux de satisfaction' },
-        { val: '7', label: 'Éducateurs experts' },
-        { val: '37', label: 'Élèves épanouis' },
+    questions: {
+      title: 'Avant de vous inscrire',
+      items: [
+        { q: 'Et si nous manquons un cours ?', a: 'Il ne vous est pas facturé. Les programmes d’arabe se paient à la séance, et seulement pour les séances suivies.' },
+        { q: 'Personne ne parle arabe à la maison. Est-ce un problème ?', a: 'Non. Nos deux programmes d’arabe sont conçus pour les personnes qui ne le parlent pas, et les groupes débutants commencent à la première lettre.' },
+        { q: 'Y a-t-il un rabais pour les familles ?', a: 'Oui, 10 % pour les frères, les sœurs et les autres membres d’une même famille. Dix séances d’arabe coûtent 150 $.' },
+        { q: 'Peut-on suivre des cours particuliers ?', a: 'Oui, des cours d’arabe individuels sont offerts dès 16 ans. Appelez-nous pour convenir d’un horaire.' },
       ],
     },
-    ctaBanner: {
-      title: "Prêt à rejoindre l'Avenir Souriant ?",
-      body: "Offrez à votre enfant le précieux bagage de la langue, de la pensée logique et de la créativité. Rejoignez la communauté de l'Avenir Souriant et voyez-le s'épanouir, nouer de belles amitiés et aimer l'arabe grâce à nos ateliers interactifs.",
-      button: "S'inscrire maintenant",
-    },
+    closing: { title: 'Réservez une place', body: 'Remplissez le formulaire en quelques minutes : nous vous répondrons pour confirmer le groupe et la date de début.', register: 'S’inscrire', or: 'Vous préférez en parler d’abord ? Appelez le' },
   },
 
   ar: {
     hero: {
-      slide1: {
-        headingPart1: 'برامج تعليمية',
-        headingHighlight1: 'تفاعلية',
-        headingPart2: 'تلهم كل',
-        headingHighlight2: 'طالب',
-        subtitle: 'من إتقان مهارات اللغة العربية إلى الروبوتات والبرمجة، صُممت برامجنا لإيقاظ الشغف وبناء الثقة وجعل التعلم مغامرة ممتعة ومجزية.',
-        cta1: 'استكشف البرامج',
-        cta2: 'سجل الان',
+      title: 'العربية، نعلّمها حضورياً في سان لوران',
+      body: 'دروس للأطفال من عمر 6 سنوات وللكبار، في مجموعات بحسب العمر والمستوى. سعر الحصة 15 دولاراً، ولا تدفع إلا ثمن الحصص التي تحضرها.',
+      find: 'ابحث عن صف',
+      call: 'أو اتصل على',
+      wordLabel: 'كلمة «تعلّم» مرسومة على ورقة درس في الخط',
+      caption: 'في فن الخط تُقاس الحروف بالنقاط: طول أعلى حرف هنا خمس نقاط.',
+    },
+    programs: {
+      title: 'البرامج',
+      body: 'تُقام جميع الدروس في مركزنا، 1325 شارع كارتييه.',
+      ageLabel: 'اعرض البرامج لـ',
+      ages: { all: 'الجميع', kids: 'من 6 إلى 8 سنوات', tweens: 'من 9 إلى 13 سنة', teens: '14 و15 سنة', adults: '16 سنة فما فوق' },
+      arabic: 'العربية',
+      beyond: 'برامج أخرى',
+      soon: 'مواعيد جديدة قريباً',
+      details: 'تفاصيل البرنامج',
+      none: 'لا يوجد برنامج لهذا العمر في هذه المجموعة.',
+      rows: {
+        arabic: [
+          { slug: 'arabic-youth-program', ages: ['kids', 'tweens', 'teens'], who: 'من 6 إلى 14 سنة', name: 'العربية للأطفال واليافعين', what: 'الحروف والحركات والقراءة والمحادثة، في أربع مجموعات بحسب العمر والمستوى.', when: ['من الاثنين إلى الجمعة، 8:00 ص – 4:00 م', 'من 8 إلى 14 سنة: الجمعة أيضاً، 7:30 ص – 6:00 م'], price: '$15', priceNote: 'للحصة' },
+          { slug: 'arabic-for-non-speakers', ages: ['adults'], who: '16 سنة فما فوق', name: 'العربية للمبتدئين', what: 'من الحرف الأول إلى قراءة النصوص العربية والرسم القرآني باستقلالية.', when: ['الرجال: الأحد، 6:00 – 8:00 م', 'النساء: الخميس، 6:00 – 8:00 م'], price: '$15', priceNote: 'للحصة' },
+        ],
+        beyond: [
+          { slug: 'homeschooling-support', ages: ['tweens', 'teens', 'adults'], who: 'الصفوف 7 إلى 12', name: 'دعم التعليم المنزلي', what: 'ورش عمل ودروس تقوية ومساعدة في ملف التقييم.', when: ['من الاثنين إلى الجمعة، 9:00 ص – 1:00 م'], price: '$149', priceNote: 'في الشهر فما فوق' },
+          { slug: 'cybersecurity-for-teens', ages: ['teens', 'adults'], who: '14 سنة فما فوق', name: 'أساسيات الأمن السيبراني', what: 'ستة أسابيع من التطبيق العملي: الشبكات ولينكس والسلامة على الإنترنت. لا حاجة إلى خبرة.', when: ['ستة أيام خميس مساءً'], price: '$150', priceNote: 'للدورة', soon: true },
+          { slug: 'chess-for-beginners', ages: ['tweens', 'teens'], who: 'الفتيان، من 9 إلى 14 سنة', name: 'الشطرنج للمبتدئين', what: 'ثمانية أسابيع من الدروس والتمارين، تنتهي ببطولة ودية.', when: ['ثمانية أيام أحد صباحاً'], price: '$120', priceNote: 'للدورة', soon: true },
+        ],
       },
-      slide2: {
-        headingPart1: 'اكتشف',
-        headingHighlight1: 'متعة',
-        headingPart2: 'تعلّم اللغة',
-        headingHighlight2: 'العربية',
-        cta: 'سجل الان',
-        or: 'أو اتصل بنا مباشرة',
-      },
-      slide3: {
-        heading: 'انضم إلى عائلة المستقبل الباسم اليوم',
-        subtitle: 'سجّل طفلك في المركز الأكثر تفاعلاً وإلهاماً لتعليم اللغة العربية في مونتريال. المقاعد محدودة — سجّل الآن!',
-        cta1: 'سجل الان',
-        cta2: 'استكشف البرامج',
-      },
     },
-    welcome: {
-      title: 'مرحباً بكم في المستقبل الباسم',
-      body: 'المستقبل الباسم هو المركز الرائد في مونتريال الذي حوّل تجربة تعلم اللغة العربية من واجب ثقيل إلى شغف ومغامرة يومية. لا مزيد من التلقين الجاف أو الملل؛ جعلنا العربية المادة الأحب للأطفال بشهادتهم وفرحتهم! نبني جيلاً واثقاً من هويته ومتمكناً من لغته، بابتسامة وفخر.',
-      points: [
-        'منهجية تفاعلية حديثة تركز على الفهم والتطبيق',
-        'مسارات مخصصة للناطقين باللغة العربية ولغير الناطقين بها',
-        'أنشطة إثرائية متنوعة: روبوتات، شطرنج، رياضة، وفنون إبداعية',
-      ],
-      ctaPrograms: 'استكشف البرامج',
-      ctaRegister: 'سجل الان',
-    },
-    programsSection: {
-      title: 'برامجنا التعليمية',
-      subtitle: 'تعرّف على باقة برامجنا الأكاديمية والأنشطة الإثرائية المصممة بعناية لإلهام طفلك وتطوير قدراته الشاملة.',
-      viewMore: 'عرض جميع البرامج',
-    },
-    location: {
-      title: 'تفضل بزيارة مركزنا',
-      subtitle: 'ندعوكم لزيارة مرافقنا التعليمية الحديثة في سان لوران، والتعرف على بيئتنا الإيجابية والملهمة.',
-    },
-    testimonials: {
-      title: 'ماذا يقول أولياء الأمور عنا',
-      items: [
-        {
-          name: 'نور الصباح',
-          quote: 'كان أطفالي يترددون في دروس العربية التقليدية، لكن المستقبل الباسم أحدث فرقاً شاسعاً. أصبحوا يعودون إلى المنزل في غاية الحماس للتحدث بها!',
-        },
-        {
-          name: 'كريم حسن',
-          quote: 'الدمج بين تعلم اللغة والروبوتات والأنشطة الرياضية فكرة عبقرية. حافظت على نشاط ابني واهتمامه طوال عطلة نهاية الأسبوع.',
-        },
-        {
-          name: 'ليلى م.',
-          quote: 'مركز ممتاز بكل المعايير! المعلمون في قمة العطاء، والبيئة محفزة وآمنة، وثقة ابنتي بنفسها وبالتحدث بالعربية زادت بشكل ملحوظ.',
-        },
+    method: {
+      title: 'كيف نتعلّم القراءة',
+      body: 'كل خطوة تعتمد فقط على ما سبقها، فلا يحتاج أحد إلى التخمين.',
+      steps: [
+        { title: 'حرف', body: 'شكله وصوته.' },
+        { title: 'حركاته', body: 'العلامات الصغيرة التي تغيّر صوت الحرف.' },
+        { title: 'كلمة', body: 'تتصل الحروف فتصير كلمة.' },
+        { title: 'جملة', body: 'وها أنت تقرأ.' },
       ],
     },
-    statsSection: {
-      title: 'آفاق جديدة في التعليم والتمكين',
-      body: 'نؤمن في المستقبل الباسم بأن التعلم الفعّال ينبع من الشغف والتفاعل. يجمع خبراؤنا بين الانغماس اللغوي والأنشطة الترفيهية الهادفة لضمان حب كل طفل لحضور الصفوف وتفوقه.',
-      cta: 'استكشف البرامج',
+    centre: {
+      title: 'المركز',
+      body: 'صفوفنا في سان لوران بمونتريال. تفضّلوا بزيارتنا لتروا أين سيتعلّم طفلكم وتتعرّفوا على من يدرّس هنا.',
+      photo: 'صف مضيء في المستقبل الباسم فيه طاولات بيضاء وسبورة وجهاز عرض',
+      address: 'العنوان',
+      map: 'افتح في خرائط Google',
       stats: [
-        { val: '5', label: 'برامج تفاعلية متخصصة' },
+        { val: '37', label: 'طالباً وطالبة' },
+        { val: '7', label: 'معلّمين' },
+        { val: '5', label: 'برامج' },
         { val: '98%', label: 'نسبة الرضا والتفاعل' },
-        { val: '7', label: 'معلمين وموجهين متخصصين' },
-        { val: '37', label: 'طالباً وطالبة في بيئة محفزة' },
       ],
     },
-    ctaBanner: {
-      title: 'هل أنت مستعد للانضمام إلى المستقبل الباسم؟',
-      body: 'امنح طفلك فرصة الانطلاق في مسيرة لغوية ومعرفية متكاملة. انضم إلى أسرتنا وشاهد طفلك يكتسب الثقة، ويبني صداقات طيبة، ويكتشف جمال العربية عبر أنشطة عملية وروبوتات وشطرنج ورياضة.',
-      button: 'سجل الان',
+    parents: {
+      title: 'ماذا يقول أولياء الأمور',
+      items: [
+        { name: 'نور الصباح', quote: 'كان أطفالي يترددون في دروس العربية التقليدية، لكن المستقبل الباسم أحدث فرقاً شاسعاً. أصبحوا يعودون إلى المنزل في غاية الحماس للتحدث بها!' },
+        { name: 'كريم حسن', quote: 'الدمج بين تعلم اللغة والروبوتات والأنشطة الرياضية فكرة عبقرية. حافظت على نشاط ابني واهتمامه طوال عطلة نهاية الأسبوع.' },
+        { name: 'ليلى م.', quote: 'مركز ممتاز بكل المعايير! المعلمون في قمة العطاء، والبيئة محفزة وآمنة، وثقة ابنتي بنفسها وبالتحدث بالعربية زادت بشكل ملحوظ.' },
+      ],
     },
+    questions: {
+      title: 'قبل التسجيل',
+      items: [
+        { q: 'ماذا لو فاتتنا حصة؟', a: 'لا تدفع ثمنها. الدفع في برامج العربية بالحصة، وللحصص التي تحضرها فقط.' },
+        { q: 'لا أحد في البيت يتكلم العربية. هل هذه مشكلة؟', a: 'لا. برنامجا العربية مصمَّمان لغير الناطقين بها، ومجموعات المبتدئين تبدأ من الحرف الأول.' },
+        { q: 'هل هناك خصم للعائلات؟', a: 'نعم، 10% للإخوة وأفراد العائلة الواحدة. وعشر حصص عربية بـ 150 دولاراً.' },
+        { q: 'هل يمكن أخذ دروس خاصة؟', a: 'نعم، تتوفر دروس عربية فردية من عمر 16 سنة. اتصل بنا لترتيب الموعد.' },
+      ],
+    },
+    closing: { title: 'احجز مكاناً', body: 'املأ النموذج في دقائق، وسنتواصل معك لتأكيد المجموعة وتاريخ البدء.', register: 'سجّل', or: 'تفضّل التحدث أولاً؟ اتصل على' },
   },
 };
