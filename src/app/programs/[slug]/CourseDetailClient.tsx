@@ -135,7 +135,7 @@ export default function CourseDetailClient({ course: initialCourse }: CourseDeta
                   {course.category}
                 </span>
                 {course.active && (
-                  <span className="bg-secondary text-white text-[10px] sm:text-xs font-bold uppercase tracking-widest px-3 sm:px-4 py-1 sm:py-1.5 rounded-full shadow-sm animate-pulse">
+                  <span className="bg-secondary text-gray-900 text-[10px] sm:text-xs font-bold uppercase tracking-widest px-3 sm:px-4 py-1 sm:py-1.5 rounded-full shadow-sm animate-pulse">
                     {enrollingBadge}
                   </span>
                 )}
@@ -163,7 +163,7 @@ export default function CourseDetailClient({ course: initialCourse }: CourseDeta
 
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
                 <TransitionLink href="/register-now" className="w-full sm:w-auto">
-                  <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3.5 bg-secondary hover:bg-secondary/90 text-white font-bold text-base sm:text-lg rounded-full transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] cursor-pointer text-center whitespace-nowrap">
+                  <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 sm:px-8 py-2.5 sm:py-3.5 bg-secondary hover:bg-secondary/90 text-gray-900 font-bold text-base sm:text-lg rounded-full transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] cursor-pointer text-center whitespace-nowrap">
                     <span>{common.nav.registerNow}</span>
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180 shrink-0">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -378,7 +378,7 @@ export default function CourseDetailClient({ course: initialCourse }: CourseDeta
                         <p className="text-gray-600 text-sm mt-0.5">{t.registerCard.subtitle}</p>
                       </div>
                       <TransitionLink href="/register-now" className="shrink-0">
-                        <button className="inline-flex items-center gap-2 px-6 py-3 bg-secondary text-white font-bold text-sm sm:text-base rounded-full hover:bg-secondary/90 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-md whitespace-nowrap">
+                        <button className="inline-flex items-center gap-2 px-6 py-3 bg-secondary text-gray-900 font-bold text-sm sm:text-base rounded-full hover:bg-secondary/90 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer shadow-md whitespace-nowrap">
                           {common.nav.registerNow}
                           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4 rtl:rotate-180">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -434,7 +434,7 @@ export default function CourseDetailClient({ course: initialCourse }: CourseDeta
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                           {course.durationOptions.map((dur, i) => (
                             <div key={i} className="bg-white p-4 rounded-2xl border border-gray-300 text-center shadow-sm">
-                              <span className="inline-block bg-secondary text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
+                              <span className="inline-block bg-secondary text-gray-900 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
                                 {dur.duration}
                               </span>
                               <h4 className="font-bold text-gray-900 text-sm font-heading">{dur.label}</h4>
@@ -461,7 +461,7 @@ export default function CourseDetailClient({ course: initialCourse }: CourseDeta
                                   {tier.level}
                                 </span>
                                 {tier.isPopular && (
-                                  <span className="bg-secondary text-white text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                                  <span className="bg-secondary text-gray-900 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full">
                                     {popularBadge}
                                   </span>
                                 )}
@@ -564,7 +564,7 @@ export default function CourseDetailClient({ course: initialCourse }: CourseDeta
                 {/* ═══ Register Now Button (Before Program Description) ═══ */}
                 <div className="pt-2 pb-4">
                   <TransitionLink href="/register-now" className="inline-block w-full sm:w-auto">
-                    <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3 sm:py-3.5 bg-secondary hover:bg-secondary/90 text-white font-bold text-base sm:text-lg rounded-full transition-all duration-300 shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
+                    <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3 sm:py-3.5 bg-secondary hover:bg-secondary/90 text-gray-900 font-bold text-base sm:text-lg rounded-full transition-all duration-300 shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
                       <span>{common.nav.registerNow}</span>
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180">
                         <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -717,7 +717,7 @@ export default function CourseDetailClient({ course: initialCourse }: CourseDeta
 
                   <div className="flex flex-wrap items-center gap-4">
                     <TransitionLink href="/register-now">
-                      <button className="inline-flex items-center gap-2 px-8 py-4 bg-secondary hover:bg-secondary/90 text-white font-bold text-base md:text-lg rounded-full transition-all duration-300 shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
+                      <button className="inline-flex items-center gap-2 px-8 py-4 bg-secondary hover:bg-secondary/90 text-gray-900 font-bold text-base md:text-lg rounded-full transition-all duration-300 shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
                         {common.nav.registerNow}
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -775,7 +775,7 @@ export default function CourseDetailClient({ course: initialCourse }: CourseDeta
 
                     {/* Register Button */}
                     <TransitionLink href="/register-now" className="block">
-                      <button className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-secondary hover:bg-secondary/90 text-white font-bold text-base rounded-full transition-all duration-300 shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
+                      <button className="w-full inline-flex items-center justify-center gap-2 px-6 py-4 bg-secondary hover:bg-secondary/90 text-gray-900 font-bold text-base rounded-full transition-all duration-300 shadow-md hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] cursor-pointer">
                         {common.nav.registerNow}
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -877,7 +877,7 @@ export default function CourseDetailClient({ course: initialCourse }: CourseDeta
                 </p>
               </div>
               <TransitionLink href="/register-now" className="shrink-0">
-                <button className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary text-white font-bold text-sm rounded-full hover:bg-secondary/90 transition-all duration-300 active:scale-95 cursor-pointer shadow-md">
+                <button className="inline-flex items-center gap-2 px-5 py-2.5 bg-secondary text-gray-900 font-bold text-sm rounded-full hover:bg-secondary/90 transition-all duration-300 active:scale-95 cursor-pointer shadow-md">
                   {common.nav.registerNow}
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4 rtl:rotate-180">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />

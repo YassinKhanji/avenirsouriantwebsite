@@ -581,9 +581,9 @@ export default function RegisterNow() {
                         <div
                           className={`w-7 h-7 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-[11px] sm:text-sm font-bold transition-all duration-300 ${
                             isCompleted
-                              ? 'bg-secondary text-white'
+                              ? 'bg-secondary text-gray-900'
                               : isActive
-                              ? 'bg-secondary text-white ring-2 sm:ring-4 ring-secondary/20'
+                              ? 'bg-secondary text-gray-900 ring-2 sm:ring-4 ring-secondary/20'
                               : 'bg-gray-200 text-gray-500'
                           }`}
                         >
@@ -970,7 +970,7 @@ export default function RegisterNow() {
                           if (validateStep1()) goToStep(2);
                         }}
                         disabled={isAdultUnder18}
-                        className="w-full sm:w-auto px-8 py-3.5 bg-secondary text-white rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 transition-all hover:scale-[1.02] shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="w-full sm:w-auto px-8 py-3.5 bg-secondary text-gray-900 rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 transition-all hover:scale-[1.02] shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {t.nextBtn}
                         <svg className={`w-5 h-5 ${isRTL ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1429,7 +1429,7 @@ export default function RegisterNow() {
                         onClick={() => {
                           if (validateStep2()) goToStep(3);
                         }}
-                        className="px-8 py-3.5 bg-secondary text-white rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 transition-all hover:scale-[1.02] shadow-md cursor-pointer flex items-center justify-center gap-2"
+                        className="px-8 py-3.5 bg-secondary text-gray-900 rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 transition-all hover:scale-[1.02] shadow-md cursor-pointer flex items-center justify-center gap-2"
                       >
                         {t.nextBtn}
                         <svg className={`w-5 h-5 ${isRTL ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1626,7 +1626,7 @@ export default function RegisterNow() {
                         type="button"
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="px-10 py-3.5 bg-secondary text-white rounded-xl font-bold text-lg hover:bg-opacity-90 transition-all hover:scale-[1.02] shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
+                        className="px-10 py-3.5 bg-secondary text-gray-900 rounded-xl font-bold text-lg hover:bg-opacity-90 transition-all hover:scale-[1.02] shadow-md cursor-pointer flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100"
                       >
                         {isSubmitting ? (
                           <>

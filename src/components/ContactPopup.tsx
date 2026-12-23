@@ -21,58 +21,15 @@ export function ContactPopup() {
   const { language } = useLanguage();
   const t = COMMON_TRANSLATIONS[language].popup;
 
+  // The form opens only when the visitor asks for it, and closes with Escape.
   useEffect(() => {
-    // Check if popup was already shown in this session
-    if (sessionStorage.getItem('contactPopupShown')) {
-      return;
-    }
-
-    const showPopup = () => {
-      setIsOpen(true);
-      sessionStorage.setItem('contactPopupShown', 'true');
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose();
     };
-
-    // --- TIME TRIGGER: 15 SECONDS TOTAL ---
-    let startTime = sessionStorage.getItem('siteStartTime');
-    if (!startTime) {
-      startTime = Date.now().toString();
-      sessionStorage.setItem('siteStartTime', startTime);
-    }
-
-    const timeElapsed = Date.now() - parseInt(startTime, 10);
-    const timeRemaining = Math.max(15000 - timeElapsed, 0);
-
-    const timeTimer = setTimeout(() => {
-      if (!sessionStorage.getItem('contactPopupShown')) {
-        showPopup();
-      }
-    }, timeRemaining);
-
-    // --- SCROLL TRIGGER: 3RD SECTION OF HOME PAGE ---
-    const handleScroll = () => {
-      if (pathname === '/' && !sessionStorage.getItem('contactPopupShown')) {
-        const thirdSection = document.getElementById('third-section');
-        if (thirdSection) {
-          const rect = thirdSection.getBoundingClientRect();
-          // Trigger when the 3rd section is in view
-          if (rect.top < window.innerHeight && rect.bottom >= 0) {
-            showPopup();
-            window.removeEventListener('scroll', handleScroll);
-          }
-        }
-      }
-    };
-
-    if (pathname === '/') {
-      window.addEventListener('scroll', handleScroll, { passive: true });
-      handleScroll();
-    }
-
-    return () => {
-      clearTimeout(timeTimer);
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [pathname]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -118,12 +75,24 @@ export function ContactPopup() {
     }
   };
 
-  const handleClose = () => {
+  function handleClose() {
     setIsOpen(false);
     setIsSubmitted(false);
-  };
+  }
 
-  if (!isOpen) return null;
+  if (!isOpen) {
+    // These pages already are a form.
+    if (/^\/register(-now)?\/?$/.test(pathname)) return null;
+    return (
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        className="fixed bottom-4 end-4 z-40 px-5 py-3 rounded-full bg-gray-900 text-white font-bold text-sm shadow-lg hover:bg-gray-700 transition-colors cursor-pointer"
+      >
+        {t.title}
+      </button>
+    );
+  }
 
   return (
     <div 
@@ -131,6 +100,9 @@ export function ContactPopup() {
       onClick={handleClose}
     >
       <div 
+        role="dialog"
+        aria-modal="true"
+        aria-label={t.title}
         className="bg-white rounded-2xl sm:rounded-3xl shadow-2xl max-w-lg w-full p-5 sm:p-8 relative animate-in zoom-in-95 duration-300 max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
@@ -156,6 +128,7 @@ export function ContactPopup() {
                 <label className="block text-xs sm:text-sm font-semibold text-gray-700 mb-1">{t.fullName}</label>
                 <input
                   type="text"
+                  autoFocus
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
@@ -205,7 +178,7 @@ export function ContactPopup() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full px-6 py-4 bg-secondary text-white rounded-xl font-bold text-lg hover:bg-opacity-90 transition-transform hover:scale-[1.02] shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
+                className="w-full px-6 py-4 bg-secondary text-gray-900 rounded-xl font-bold text-lg hover:bg-opacity-90 transition-transform hover:scale-[1.02] shadow-md cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
               >
                 {isSubmitting ? (
                   <>
