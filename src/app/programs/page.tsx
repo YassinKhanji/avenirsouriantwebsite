@@ -42,11 +42,11 @@ export default function Services() {
         {/* Quick Register Banner */}
         <div className="bg-secondary py-4 px-4">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-            <p className="text-white font-semibold text-base sm:text-lg text-center sm:text-left rtl:sm:text-right">
+            <p className="text-gray-900 font-semibold text-base sm:text-lg text-center sm:text-left rtl:sm:text-right">
               {t.banner.text}
             </p>
             <TransitionLink href="/register-now" className="shrink-0">
-              <button className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-secondary font-bold text-sm sm:text-base rounded-full hover:bg-secondary-light hover:text-white border-2 border-white transition-all duration-300 cursor-pointer shadow-sm active:scale-[0.98]">
+              <button className="inline-flex items-center gap-2 px-6 py-2.5 bg-white text-gray-900 font-bold text-sm sm:text-base rounded-full hover:bg-secondary-light border-2 border-white transition-all duration-300 cursor-pointer shadow-sm active:scale-[0.98]">
                 {t.banner.button}
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4 rtl:rotate-180">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -137,7 +137,7 @@ export default function Services() {
                       </TransitionLink>
                       {service.active && (
                         <TransitionLink href="/register-now" className="w-full">
-                          <button className="w-full py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl bg-secondary text-white font-bold text-sm sm:text-base hover:bg-secondary/90 transition-all duration-300 cursor-pointer shadow-sm active:scale-[0.98] text-center inline-flex items-center justify-center gap-2">
+                          <button className="w-full py-3 sm:py-3.5 px-4 sm:px-6 rounded-2xl bg-secondary text-gray-900 font-bold text-sm sm:text-base hover:bg-secondary/90 transition-all duration-300 cursor-pointer shadow-sm active:scale-[0.98] text-center inline-flex items-center justify-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-4 h-4 shrink-0 rtl:rotate-180">
                               <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
                             </svg>
@@ -164,7 +164,7 @@ export default function Services() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <TransitionLink href="/register-now">
-                <button className="inline-flex items-center gap-2 px-8 sm:px-10 py-3.5 sm:py-4 bg-secondary text-white font-bold text-base sm:text-lg rounded-full hover:bg-secondary/90 shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer">
+                <button className="inline-flex items-center gap-2 px-8 sm:px-10 py-3.5 sm:py-4 bg-secondary text-gray-900 font-bold text-base sm:text-lg rounded-full hover:bg-secondary/90 shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer">
                   {t.bottomCta.registerBtn}
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5 rtl:rotate-180">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />

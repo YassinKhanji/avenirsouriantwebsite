@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // The Arabic class landing page is one plain HTML file, without the site's header or popup.
+  async rewrites() {
+    return [{ source: '/learn-arabic/', destination: '/learn-arabic/index.html' }];
+  },
   turbopack: {
     root: path.resolve(__dirname),
   },

@@ -213,7 +213,7 @@ export default function Home() {
                   >
                     <TransitionLink
                       href={slide.cta.href}
-                      className="inline-block w-full sm:w-auto px-8 py-3.5 sm:px-10 sm:py-4 bg-secondary text-white rounded-full font-bold text-base sm:text-lg md:text-xl hover:bg-opacity-90 mb-0 shadow-lg transition-transform hover:scale-105 active:scale-95 text-center"
+                      className="inline-block w-full sm:w-auto px-8 py-3.5 sm:px-10 sm:py-4 bg-secondary text-gray-900 rounded-full font-bold text-base sm:text-lg md:text-xl hover:bg-opacity-90 mb-0 shadow-lg transition-transform hover:scale-105 active:scale-95 text-center"
                     >
                       {slide.cta.label}
                     </TransitionLink>
@@ -294,7 +294,7 @@ export default function Home() {
                   ))}
                 </ul>
                 <div className="flex flex-col sm:flex-row gap-3">
-                  <TransitionLink href="/programs" className="inline-block w-full sm:w-auto text-center px-8 py-3.5 bg-secondary text-white rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 shadow-sm transition-all hover:scale-105 active:scale-95">
+                  <TransitionLink href="/programs" className="inline-block w-full sm:w-auto text-center px-8 py-3.5 bg-secondary text-gray-900 rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 shadow-sm transition-all hover:scale-105 active:scale-95">
                     {t.welcome.ctaPrograms}
                   </TransitionLink>
                   <TransitionLink href="/register-now" className="inline-block w-full sm:w-auto text-center px-8 py-3.5 bg-primary text-white rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 shadow-sm transition-all hover:scale-105 active:scale-95">
@@ -420,7 +420,7 @@ export default function Home() {
                         </TransitionLink>
                         {program.active && (
                           <TransitionLink href="/register-now" className="w-full">
-                            <button className="w-full py-3 px-4 sm:px-6 rounded-2xl bg-secondary text-white font-bold text-sm md:text-base hover:bg-secondary/90 transition-all duration-300 cursor-pointer shadow-sm active:scale-[0.98] text-center">
+                            <button className="w-full py-3 px-4 sm:px-6 rounded-2xl bg-secondary text-gray-900 font-bold text-sm md:text-base hover:bg-secondary/90 transition-all duration-300 cursor-pointer shadow-sm active:scale-[0.98] text-center">
                               {common.nav.registerNow}
                             </button>
                           </TransitionLink>
@@ -436,7 +436,7 @@ export default function Home() {
             <div className="mt-10 sm:mt-14 text-center">
               <TransitionLink 
                 href="/programs"
-                className="inline-block w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-secondary text-white rounded-full font-bold text-base sm:text-lg hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-md cursor-pointer text-center"
+                className="inline-block w-full sm:w-auto px-8 sm:px-10 py-3.5 sm:py-4 bg-secondary text-gray-900 rounded-full font-bold text-base sm:text-lg hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-md cursor-pointer text-center"
               >
                 {t.programsSection.viewMore}
               </TransitionLink>
@@ -530,7 +530,7 @@ export default function Home() {
                 <p className="text-gray-600 mb-6 sm:mb-8 text-base sm:text-lg leading-relaxed">
                   {t.statsSection.body}
                 </p>
-                <TransitionLink href="/programs" className="inline-block w-full sm:w-auto text-center px-8 py-3.5 bg-secondary text-white rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 shadow-sm transition-all hover:scale-105 active:scale-95">
+                <TransitionLink href="/programs" className="inline-block w-full sm:w-auto text-center px-8 py-3.5 bg-secondary text-gray-900 rounded-xl font-bold text-base sm:text-lg hover:bg-opacity-90 shadow-sm transition-all hover:scale-105 active:scale-95">
                   {t.statsSection.cta}
                 </TransitionLink>
               </div>
@@ -567,7 +567,7 @@ export default function Home() {
                 </p>
                 <TransitionLink 
                   href="/register-now" 
-                  className="inline-block w-full sm:w-auto text-center px-8 sm:px-10 py-3.5 sm:py-4 bg-secondary text-white rounded-full font-bold text-base sm:text-lg hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-md cursor-pointer"
+                  className="inline-block w-full sm:w-auto text-center px-8 sm:px-10 py-3.5 sm:py-4 bg-secondary text-gray-900 rounded-full font-bold text-base sm:text-lg hover:bg-opacity-90 transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-md cursor-pointer"
                 >
                   {t.ctaBanner.button}
                 </TransitionLink>
