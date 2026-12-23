@@ -1,6 +1,5 @@
 import path from 'path';
 import fs from 'fs';
-import nodemailer from 'nodemailer';
 import {
   generateConfirmationEmail,
   generateAdminRegistrationEmail,
@@ -9,31 +8,10 @@ import {
   type ContactBody,
 } from '@/lib/emailTemplates';
 import { generateICS } from '@/lib/icsGenerator';
+import { getRecipients, getTransporter } from '@/lib/mailer';
 import { bookSlot, resolveAppointmentMeetingLink } from '@/lib/appointments';
 
 type RequestBody = RegistrationBody | ContactBody;
-
-function getTransporter() {
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS ? process.env.SMTP_PASS.replace(/\s+/g, '') : '';
-
-  if (!user || !pass) {
-    throw new Error(
-      'SMTP credentials are missing. Please configure SMTP_USER and SMTP_PASS in your environment variables (or Vercel project settings).'
-    );
-  }
-
-  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
-  const port = process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 465;
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: { user, pass },
-    connectionTimeout: 10000,
-  });
-}
 
 function getLogoAttachments() {
   const logoPath = path.join(process.cwd(), 'public', 'images', 'logo.png');
@@ -65,11 +43,7 @@ export async function POST(request: Request) {
       }
 
       const htmlContent = generateAdminContactEmail(body);
-      const recipient = process.env.CONTACT_EMAIL || 'administration@avenirsouriant.com';
-      const ccRecipient =
-        process.env.SMTP_USER && process.env.SMTP_USER.toLowerCase() !== recipient.toLowerCase()
-          ? process.env.SMTP_USER
-          : undefined;
+      const { to: recipient, cc: ccRecipient } = getRecipients();
 
       await transporter.sendMail({
         from: `"Avenir Souriant Website" <${process.env.SMTP_USER || 'avenirsouriant313@gmail.com'}>`,
@@ -140,11 +114,7 @@ export async function POST(request: Request) {
         }
       }
 
-      const recipient = process.env.CONTACT_EMAIL || 'administration@avenirsouriant.com';
-      const ccRecipient =
-        process.env.SMTP_USER && process.env.SMTP_USER.toLowerCase() !== recipient.toLowerCase()
-          ? process.env.SMTP_USER
-          : undefined;
+      const { to: recipient, cc: ccRecipient } = getRecipients();
 
       const subjectName = isAdultSelf
         ? (body.students[0]?.fullName || 'Adult Student')
