@@ -89,7 +89,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         { val: '37', label: 'students' },
         { val: '7', label: 'instructors' },
         { val: '5', label: 'programs' },
-        { val: '98%', label: 'engagement' },
+        { val: '98%', label: 'satisfaction' },
       ],
     },
     parents: {
@@ -237,7 +237,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         { val: '37', label: 'طالباً وطالبة' },
         { val: '7', label: 'معلّمين' },
         { val: '5', label: 'برامج' },
-        { val: '98%', label: 'نسبة الرضا والتفاعل' },
+        { val: '98%', label: 'نسبة الرضا' },
       ],
     },
     parents: {
