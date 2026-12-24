@@ -30,7 +30,7 @@ const rest = (e: PointerEvent<HTMLElement>) => { e.currentTarget.style.setProper
 /** The two Arabic courses come with the app. */
 export const WITH_APP = ['arabic-youth-program', 'arabic-for-non-speakers'];
 
-function Card({ row, soon, app, Name }: { row: ProgramRow; soon: string; app: string; Name: 'h2' | 'h3' }) {
+function Card({ row, Name }: { row: ProgramRow; Name: 'h2' | 'h3' }) {
   const paper = PAPER[row.slug] ?? PLAIN;
   return (
     <article className="course" data-dark={paper.dark || undefined} style={{ ['--paper' as string]: paper.color }} onPointerMove={lean} onPointerLeave={rest}>
@@ -45,9 +45,9 @@ function Card({ row, soon, app, Name }: { row: ProgramRow; soon: string; app: st
         <Name><Link href={`/programs/${row.slug}/`}>{row.name}</Link></Name>
       </div>
       <div className="course-foot">
-        <p className="course-when">{row.soon ? <b>{soon}</b> : row.when.map((w) => <span key={w}>{w}</span>)}</p>
         <p className="course-price"><b dir="ltr">{row.price}</b> {row.priceNote}</p>
-        {WITH_APP.includes(row.slug) && <p className="course-app">{app}</p>}
+        <p className="course-when"><span>{row.card.days}</span><span data-soon={row.soon}>{row.card.hours}</span></p>
+        <p className="course-plus">{row.card.plus}</p>
       </div>
     </article>
   );
@@ -109,7 +109,7 @@ export function CourseCards({ fly = false, heading = 'h3' }: { fly?: boolean; he
       <ul ref={grid} className="courses" aria-live={fly ? undefined : 'polite'}>
         {shown.map((r) => (
           <ViewTransition key={r.slug} name={`place-${r.slug}`} default="none" update="place" enter="place" exit="place">
-            <li><Card row={r} soon={t.soon} app={HOME_TRANSLATIONS[language].app.card} Name={heading} /></li>
+            <li><Card row={r} Name={heading} /></li>
           </ViewTransition>
         ))}
         {(fly || shown.length % 3 !== 0) && <li className="talk" data-fourth={fly || undefined}><p>{HOME_TRANSLATIONS[language].closing.or}</p><a href="tel:+15145815305" dir="ltr">(514) 581-5305</a></li>}

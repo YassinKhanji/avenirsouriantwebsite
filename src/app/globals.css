@@ -105,12 +105,16 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .course-words :is(h2, h3) { margin-top: 0.2rem; font-size: clamp(1.55rem, 1.3rem + 0.5vw, 1.75rem); line-height: 1.14; font-weight: 600; letter-spacing: -0.018em; max-width: 9.6em; text-wrap: pretty; }
   [dir="rtl"] .course-words :is(h2, h3) { letter-spacing: 0; line-height: 1.45; }
   .course-words a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .course-foot { z-index: 1; display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin: 0 0.75rem 0.75rem; padding: 0.9rem 1.1rem; border-radius: 0.75rem; background: var(--color-paper); color: var(--color-ink); font-size: 0.95rem; line-height: 1.4; }
-  .course-when span { display: block; text-wrap: balance; }
-  .course-foot { flex-wrap: wrap; } .course-when { flex: 1 1 9rem; }
-  .course-app { flex-basis: 100%; border-top: 1px solid var(--color-line); padding-top: 0.6rem; font-weight: 600; color: var(--color-primary); }
-  .course-price { flex: none; text-align: end; max-width: 8.5rem; }
-  .course-price b { display: block; font-size: 1.5rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
+  /* every card has the same rows: price, days, hours, what comes with it */
+  .course-foot { z-index: 1; display: grid; align-content: start; margin: 0 0.75rem 0.75rem; padding: 0.95rem 1.1rem 0.85rem; border-radius: 0.75rem; background: var(--color-paper); color: var(--color-ink); font-size: 0.98rem; line-height: 1.45; }
+  .course-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.45rem; }
+  .course-price b { font-size: 1.6rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
+  .course-when { margin-top: 0.6rem; }
+  @media (max-width: 26rem) { .course-words { padding-top: 1.2rem; } }
+  @media (max-width: 22.4rem) { .course-foot { font-size: 0.88rem; } .course-words :is(h2, h3) { font-size: 1.36rem; } }
+  .course-when span { display: block; }
+  .course-when [data-soon] { font-weight: 600; }
+  .course-plus { margin-top: 0.7rem; border-top: 1px solid var(--color-line); padding-top: 0.6rem; font-weight: 600; color: var(--color-primary); }
   .course[data-dark] .course-words, .course-top[data-dark] :is(.display, .lead, a) { color: #fff; }
 
   /* ب becomes a sentence */
