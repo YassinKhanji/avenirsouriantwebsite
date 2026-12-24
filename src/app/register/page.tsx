@@ -64,7 +64,7 @@ export default function Contact() {
               <a href="https://maps.google.com/?q=1325+Rue+Cartier,+Saint-Laurent,+QC+H4L+2N6" target="_blank" rel="noopener noreferrer" className={link}>{centre.map}</a>
             </address>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/images/classroom_hero.jpg" alt={centre.photo} width={1024} height={768} loading="lazy" className="photo-real mt-9 max-w-[34rem]" />
+            <img src="/images/real/entrance.webp" alt={centre.door} width={1052} height={800} loading="lazy" className="photo-real mt-9 max-w-[34rem]" />
           </div>
 
           {state === 'sent' ? (

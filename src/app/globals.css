@@ -154,7 +154,9 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .centre { position: relative; background: var(--color-secondary); color: var(--color-ink); scroll-margin-top: 4rem; }
   .centre-grid { display: grid; gap: 2.5rem 4.5rem; align-items: center; padding-block: 3rem 8rem; }
   .centre-window { position: relative; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 999px 999px 1rem 1rem; }
-  @media (min-width: 64rem) { .centre-grid { grid-template-columns: 1.1fr 0.9fr; padding-block: 4rem 11rem; } }
+  .centre-door, .centre-room { position: relative; overflow: hidden; border-radius: 1.25rem; aspect-ratio: 4 / 3; }
+  @media (min-width: 64rem) { .centre-door, .centre-room { aspect-ratio: auto; height: 27rem; } .centre-grid { row-gap: 1.75rem; } .centre-words { padding-inline-start: 2rem; } }
+  @media (min-width: 64rem) { .centre-grid { column-gap: 1.75rem; grid-template-columns: 1.1fr 0.9fr; padding-block: 4rem 11rem; } }
 
   .parents { padding-block: 3rem 7rem; }
   .questions { margin-top: 6rem; display: grid; gap: 2rem 4rem; }
@@ -202,6 +204,8 @@ body:has(.course-top[data-dark]) .site-head:not([data-paper], [data-open]) .btn-
     .dusk { view-timeline: --dusk; }
     .dusk .sky-words { animation: arrive linear both; animation-timeline: --dusk; animation-range: entry 0% entry 100%; }
     @keyframes arrive { 0%, 55% { opacity: 0; } 100% { opacity: 1; } }
+    .centre-door, .centre-room { animation: unfold linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
+    @keyframes unfold { from { clip-path: inset(100% 0 0 0 round 1.25rem); } to { clip-path: inset(0 0 0 0 round 1.25rem); } }
     .closing-logo { animation: day linear both; animation-timeline: view(); animation-range: entry 20% cover 48%; }
     @keyframes day { from { --day: 0; } to { --day: 1; } }
   }

@@ -54,7 +54,7 @@ export default function Home() {
             <div className="centre-window">
               <Image src="/images/classroom_hero.jpg" alt={t.centre.photo} fill sizes="(min-width: 64rem) 54vw, 100vw" className="object-cover" />
             </div>
-            <div>
+            <div className="centre-words">
               <h2 className="title">{t.centre.title}</h2>
               <p className="lead mt-4">{t.centre.body}</p>
               <address className="mt-6 not-italic leading-relaxed text-ink">
@@ -70,6 +70,8 @@ export default function Home() {
                 ))}
               </dl>
             </div>
+            <figure className="centre-room"><Image src="/images/real/classroom-2.webp" alt={t.centre.room} fill sizes="(min-width: 64rem) 54vw, 100vw" className="object-cover" /></figure>
+            <figure className="centre-door"><Image src="/images/real/entrance.webp" alt={t.centre.door} fill sizes="(min-width: 64rem) 36vw, 100vw" className="object-cover" /></figure>
           </div>
         </section>
 
