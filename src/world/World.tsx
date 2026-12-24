@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { LivingLogo } from '@/components/LivingLogo';
 import type { World as Scene } from './scene';
 
 const ramp = (a: number, b: number, v: number) => Math.max(0, Math.min(1, (v - a) / (b - a)));
@@ -33,7 +34,7 @@ export function World() {
     const resize = () => { scene?.resize(words()); if (still) frame = requestAnimationFrame(draw); };
     import('./scene').then(({ startWorld }) => {
       if (gone) return;
-      try { scene = startWorld(el); } catch { return; } // no WebGL: the sky and the words are enough
+      try { scene = startWorld(el); } catch { el.parentElement!.dataset.still = ''; return; } // no WebGL: the drawn logo takes its place
       watch.observe(document.querySelector('.sky-words')!);
       born = performance.now();
       el.dataset.ready = '';
@@ -44,5 +45,5 @@ export function World() {
     addEventListener('resize', resize);
     return () => { gone = true; watch.disconnect(); cancelAnimationFrame(frame); scene?.stop(); removeEventListener('scroll', resize); removeEventListener('pointermove', point); removeEventListener('resize', resize); };
   }, []);
-  return <div aria-hidden className="world"><canvas ref={canvas} /></div>;
+  return <div aria-hidden className="world"><canvas ref={canvas} /><LivingLogo className="world-still" /></div>;
 }

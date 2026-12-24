@@ -67,6 +67,9 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .world { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
   .world canvas { width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; }
   .world canvas[data-ready] { opacity: 1; }
+  .world-still { position: absolute; inset: auto 0 0; margin-inline: auto; height: 46%; width: auto; max-width: 92%; visibility: hidden; }
+  .world[data-still] .world-still { visibility: visible; }
+  @media (scripting: none) { .world-still { visibility: visible; } }
   .sky { height: 135svh; margin-top: -4.5rem; }
   .sky-words { padding-top: calc(4.5rem + min(5svh, 3rem)); text-align: center; }
   .sky .display { max-width: 15ch; margin-inline: auto; }
