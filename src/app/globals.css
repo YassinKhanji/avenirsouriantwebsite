@@ -91,6 +91,8 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .courses > li { will-change: transform; }
   @media (min-width: 40rem) { .courses { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; } }
   @media (min-width: 64rem) { .courses { grid-template-columns: repeat(3, 1fr); } }
+  .courses > .talk[data-fourth] { display: none; }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .courses > .talk[data-fourth] { display: grid; } }
   .courses > .talk { display: grid; align-content: center; justify-items: start; gap: 0.35rem; min-height: 14rem; border-radius: 1.25rem; padding: 1.6rem; background: var(--color-tint); font-size: 1.15rem; }
   .talk a { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.03em; color: var(--color-ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
   .course { --mx: 0; --my: 0; position: relative; display: grid; grid-template-rows: auto 1fr; height: 100%; overflow: hidden; border-radius: 1.25rem; background: var(--paper); color: var(--color-ink); transform: perspective(1000px) rotateY(calc(var(--mx) * 4deg)) rotateX(calc(var(--my) * -4deg)); transition: transform 0.5s var(--ease), box-shadow 0.5s; }
@@ -146,7 +148,7 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
 
   /* a real photograph: it opens from the arch of the sun to the whole width of the window */
   .photo-band { position: relative; height: min(100svh, 62vw); min-height: 30rem; background: var(--color-paper); }
-  .photo-band img { width: 100%; height: 100%; object-fit: cover; object-position: 30% 40%; }
+  .photo-band img { width: 100%; height: 100%; object-fit: cover; object-position: 90% 50%; }
   .photo-real { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 1.25rem; }
 
   /* the real classroom, seen through the arch of the rising sun */

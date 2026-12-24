@@ -15,6 +15,9 @@ export const PAPER: Record<string, { color: string; top: string; dark?: boolean 
   'chess-for-beginners': { color: '#e6dfce', top: '#dfd7c4' },
 };
 
+/** The paper of a course that has none of its own yet. */
+export const PLAIN = { color: '#c7d4c9', top: '#b9cbbf', dark: undefined };
+
 /** The card leans towards the pointer, and its picture a little more than its words. */
 function lean(e: PointerEvent<HTMLElement>) {
   if (e.pointerType !== 'mouse') return;
@@ -28,7 +31,7 @@ const rest = (e: PointerEvent<HTMLElement>) => { e.currentTarget.style.setProper
 export const WITH_APP = ['arabic-youth-program', 'arabic-for-non-speakers'];
 
 function Card({ row, soon, app, Name }: { row: ProgramRow; soon: string; app: string; Name: 'h2' | 'h3' }) {
-  const paper = PAPER[row.slug];
+  const paper = PAPER[row.slug] ?? PLAIN;
   return (
     <article className="course" data-dark={paper.dark || undefined} style={{ ['--paper' as string]: paper.color }} onPointerMove={lean} onPointerLeave={rest}>
       <ViewTransition name={`course-${row.slug}`} share="course" default="none">
@@ -50,14 +53,18 @@ function Card({ row, soon, app, Name }: { row: ProgramRow; soon: string; app: st
   );
 }
 
-/** The courses as cards. With `fly`, they come out of the open book behind the page and land in their places as one scrolls. */
+/** How many courses the home page shows; the others wait on the programs page. */
+const ON_HOME = 3;
+
+/** The courses as cards, with a filter by age. On the home page (`fly`), only the first open ones, which come out of the open book
+    behind the page and land in their places as one scrolls, then a button to all of them. */
 export function CourseCards({ fly = false, heading = 'h3' }: { fly?: boolean; heading?: 'h2' | 'h3' }) {
   const { language } = useLanguage();
   const t = HOME_TRANSLATIONS[language].programs;
   const [age, setAge] = useState<AgeGroup>('all');
   const grid = useRef<HTMLUListElement>(null);
   const rows = [...t.rows.arabic, ...t.rows.beyond];
-  const shown = rows.filter((r) => age === 'all' || r.ages.includes(age));
+  const shown = fly ? rows.filter((r) => !r.soon).slice(0, ON_HOME) : rows.filter((r) => age === 'all' || r.ages.includes(age));
 
   useEffect(() => {
     const el = grid.current!;
@@ -88,7 +95,7 @@ export function CourseCards({ fly = false, heading = 'h3' }: { fly?: boolean; he
 
   return (
     <>
-      <fieldset className="mt-8">
+      {!fly && <fieldset className="mt-8">
         <legend className="mb-3">{t.ageLabel}</legend>
         <div className="flex flex-wrap gap-2">
           {AGES.map((a) => (
@@ -98,15 +105,16 @@ export function CourseCards({ fly = false, heading = 'h3' }: { fly?: boolean; he
             </label>
           ))}
         </div>
-      </fieldset>
-      <ul ref={grid} className="courses" aria-live="polite">
+      </fieldset>}
+      <ul ref={grid} className="courses" aria-live={fly ? undefined : 'polite'}>
         {shown.map((r) => (
           <ViewTransition key={r.slug} name={`place-${r.slug}`} default="none" update="place" enter="place" exit="place">
             <li><Card row={r} soon={t.soon} app={HOME_TRANSLATIONS[language].app.card} Name={heading} /></li>
           </ViewTransition>
         ))}
-        {shown.length % 3 !== 0 && <li className="talk"><p>{HOME_TRANSLATIONS[language].closing.or}</p><a href="tel:+15145815305" dir="ltr">(514) 581-5305</a></li>}
+        {(fly || shown.length % 3 !== 0) && <li className="talk" data-fourth={fly || undefined}><p>{HOME_TRANSLATIONS[language].closing.or}</p><a href="tel:+15145815305" dir="ltr">(514) 581-5305</a></li>}
       </ul>
+      {fly && <p className="mt-9 text-center"><Link href="/programs/" className="btn btn-ink">{t.all}</Link></p>}
     </>
   );
 }

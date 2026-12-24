@@ -130,7 +130,7 @@ export const courses: CourseData[] = [
     objectiveHeadline: "Read, Understand & Speak",
     objective: "Finally read and understand Quranic script, Arabic books, and conversational basics with ease, accuracy, and independent confidence.",
     scheduleHeadline: "Sundays (Men) & Thursdays (Women)",
-    scheduleDetails: "Sundays for Men (6:00 PM – 8:00 PM) & Thursdays for Women (6:00 PM – 8:00 PM) held in-person at our Saint-Laurent center.",
+    scheduleDetails: "Sundays for Men (6:00 PM – 8:00 PM) & Thursdays for Women (6:00 PM – 8:00 PM) held in-person at our Saint-Laurent centre.",
     targetAudienceHeadline: "Men & Women (16+)",
     targetAudience: "Adults and mature youth (ages 16+). Dedicated separate cohorts: Sundays for Men and Thursdays for Women. 1-on-1 private instruction is also available.",
     contactPhones: ["(514) 581-5305", "(514) 808-5216", "(514) 570-4573"],
@@ -141,7 +141,7 @@ export const courses: CourseData[] = [
     longDescription: [
       "Have you always wanted to read and understand Arabic on your own without having to rely on someone else? Avenir Souriant's Arabic for Non-Speakers program is specifically designed to take adult and teen learners (ages 16+) from absolute zero to independently reading Arabic texts, Quranic verses, and publications with clarity and confidence.",
       "Led by experienced Arabic language instructors including Bashar Mashnouk — celebrated for a clear, structured, and accessible pedagogical style — this course eliminates ambiguity and breaks down Arabic phonetics, alphabet shapes, vowel markings (Harakat), and word structure into simple, actionable steps.",
-      "Classes are organized into dedicated cohorts: Sundays for Men and Thursdays for Women at our Saint-Laurent center (1325 Rue Cartier, Montreal). Tuition is set at a flexible $15 per session (or $150 for 10 sessions), operating on a true pay-as-you-go model: you only pay for sessions you attend, with no charge for missed classes! 10% discount applies for family members."
+      "Classes are organized into dedicated cohorts: Sundays for Men and Thursdays for Women at our Saint-Laurent centre (1325 Rue Cartier, Montreal). Tuition is set at a flexible $15 per session (or $150 for 10 sessions), operating on a true pay-as-you-go model: you only pay for sessions you attend, with no charge for missed classes! 10% discount applies for family members."
     ],
     programDescription: [
       "Through systematic instruction, you will master letter shapes in isolated and connected forms, vowel markings (Fat-ha, Damma, Kasra, Sukoon, Shaddah, Tanween), phonetic transitions, and smooth word blending in Modern Standard Arabic and classical script.",
@@ -224,7 +224,7 @@ export const courses: CourseData[] = [
       }
     ],
     longDescription: [
-      "Looking for an enriching, engaging, and joyful Arabic language program for your child in Montreal? The Academy of Knowledge (Académie de l'Avenir Souriant) is thrilled to offer our Arabic Language Courses for Non-Native Speakers at our modern center located at 1325 Rue Cartier in Saint-Laurent.",
+      "Looking for an enriching, engaging, and joyful Arabic language program for your child in Montreal? Avenir Souriant is thrilled to offer our Arabic Language Courses for Non-Native Speakers at our modern centre located at 1325 Rue Cartier in Saint-Laurent.",
       "Our program is designed specifically to help young learners connect with the Arabic language in a motivating, welcoming, and pressure-free environment. Rather than dry rote memorization, our curriculum combines phonetics, interactive storytelling, hands-on activities, and dialogue to make Arabic your child's favorite subject.",
       "We believe in total flexibility for families: tuition is just $15 per session (or $150 for a 10-session package). You can choose to pay per session, meaning you only pay for the days your child attends — if absent, you are never charged! Furthermore, we offer an additional 10% discount for siblings."
     ],
@@ -278,7 +278,7 @@ export const courses: CourseData[] = [
     objectiveHeadline: "Practical, Hands-On Learning",
     objective: "Understand how computers, networks, and online security really work through practical, hands-on learning. Gain real cyber safety habits and explore tech & IT career paths.",
     scheduleHeadline: "6 Weeks · Thursdays 6:30 PM to 8:30 PM",
-    scheduleDetails: "Starts Thursday, October 29th. Weekly 2-hour interactive sessions every Thursday from 6:30 PM to 8:30 PM for 6 weeks. In-person at our Saint-Laurent center (1325 Rue Cartier). Registration is now open.",
+    scheduleDetails: "Starts Thursday, October 29th. Weekly 2-hour interactive sessions every Thursday from 6:30 PM to 8:30 PM for 6 weeks. In-person at our Saint-Laurent centre (1325 Rue Cartier). Registration is now open.",
     targetAudienceHeadline: "Beginners Ages 14+",
     targetAudience: "Designed for beginners ages 14 and up. No previous cybersecurity or technical experience required — beginners are warmly welcome! Safe, supervised, and ethical.",
     contactPhones: ["(514) 515-4492", "(514) 581-5305", "(514) 808-5216"],
@@ -411,7 +411,7 @@ export const courses: CourseData[] = [
       }
     ],
     metaTitle: "Cybersecurity Fundamentals (Ages 14+) Montreal | Avenir Souriant",
-    metaDescription: "Hands-on 6-week cybersecurity fundamentals course for beginners (ages 14+) in Saint-Laurent, Montreal. Starts Thursday Oct 29, 6:30–8:30 PM. $150 full course. Call 514-515-4492."
+    metaDescription: "Hands-on 6-week cybersecurity fundamentals course for beginners (ages 14+) in Saint-Laurent, Montreal. Thursday evenings, new dates soon. $150 full course. Call 514-515-4492."
   },
   {
     slug: "homeschooling-support",
@@ -439,7 +439,7 @@ export const courses: CourseData[] = [
     address: "1325 Rue Cartier, Saint-Laurent, QC H4L 2N6",
     introHeadline: "A vibrant learning environment tailored for homeschooling success",
     longDescription: [
-      "The Avenir Souriant Homeschooling Support Hub provides a modern, stimulating, and supportive environment for homeschooling families. Located at 1325 Rue Cartier in Saint-Laurent, our center directly addresses parents' key challenges: structured curriculum planning, advanced subject teaching (STEM, mathematics, French, English), progress monitoring, and building evaluation portfolios compliant with Quebec standards.",
+      "The Avenir Souriant Homeschooling Support Hub provides a modern, stimulating, and supportive environment for homeschooling families. Located at 1325 Rue Cartier in Saint-Laurent, our centre directly addresses parents' key challenges: structured curriculum planning, advanced subject teaching (STEM, mathematics, French, English), progress monitoring, and building evaluation portfolios compliant with Quebec standards.",
       "Our students benefit from exceptional resources including science and robotics equipment, AI-assisted programming workshops, quiet study rooms, and classrooms with interactive smart displays. We offer a genuine learning community where students develop autonomy, deepen their knowledge, and build lasting friendships.",
       "We offer three flexible membership options (1 Month without commitment, 1 Term to experience the program, or a Full School Year): open facility access, guidance with a dedicated academic advisor, or our Premium plan featuring one-on-one tutoring in math, science, languages, and exam preparation."
     ],
@@ -583,7 +583,7 @@ export const courses: CourseData[] = [
     objectiveHeadline: "Strategy, Logic & Focus",
     objective: "Cultivate observation skills, critical reasoning, and patient problem-solving while mastering piece mechanics, tactical motifs, and opening principles.",
     scheduleHeadline: "Sundays · 10:00 AM – 12:00 PM",
-    scheduleDetails: "Weekly 2-hour interactive sessions every Sunday from October 18 to December 6, 2026 (8 sessions total / 16 hours) from 10:00 AM to 12:00 PM. In-person at our Saint-Laurent center (1325 Rue Cartier).",
+    scheduleDetails: "Weekly 2-hour interactive sessions every Sunday from October 18 to December 6, 2026 (8 sessions total / 16 hours) from 10:00 AM to 12:00 PM. In-person at our Saint-Laurent centre (1325 Rue Cartier).",
     targetAudienceHeadline: "Boys Ages 9–14 (Beginners)",
     targetAudience: "Designed specifically for boys ages 9 to 14 with little to no prior chess experience. Small cohort strictly capped at 10 spots for maximum practice and personalized coaching.",
     contactPhones: ["(438) 346-7103", "(514) 581-5305"],
@@ -592,7 +592,7 @@ export const courses: CourseData[] = [
     registerSubtext: "Ready to ignite your child's passion for strategy and focus? Register online or contact us directly by phone:",
     enrollmentNotice: "Special launch rate: $120 total for the full 8-week course ($15/session). Strictly limited to 10 students — secure your spot now!",
     longDescription: [
-      "Chess is universally celebrated as the greatest strategy game in the world. Far more than simple recreation, chess is an intellectual art form that sharpens critical reasoning, cultivates razor-sharp observation, and trains the mind to think ahead with patience and composure. The Académie de l'Avenir Souriant is proud to launch its dedicated 8-Week Chess Program for Beginners, specifically designed for boys ages 9 to 14 at our modern Saint-Laurent center (1325 Rue Cartier).",
+      "Chess is universally celebrated as the greatest strategy game in the world. Far more than simple recreation, chess is an intellectual art form that sharpens critical reasoning, cultivates razor-sharp observation, and trains the mind to think ahead with patience and composure. The Académie de l'Avenir Souriant is proud to launch its dedicated 8-Week Chess Program for Beginners, specifically designed for boys ages 9 to 14 at our modern Saint-Laurent centre (1325 Rue Cartier).",
       "Led by enthusiastic instructors Abdullah Alatassi and Joud Altabbalh — with a lead instructor holding a 1300 ELO rating on Chess.com — this program transforms chess from an intimidating board game into an electrifying, interactive journey. Rather than passive lecturing, each weekly 2-hour session blends clear conceptual instruction with multimedia presentations, tactical puzzles on Chess.com, and immediate over-the-board practice on official tournament boards.",
       "Running every Sunday from October 18 to December 6, 2026 (10:00 AM to 12:00 PM), the course offers an exceptional educational experience at a special launch rate of just $120 total ($15/session) for the full 8-week curriculum. To ensure every student receives personal attention and active board time, enrollment is strictly capped at only 10 spots."
     ],
@@ -744,7 +744,7 @@ export const courses: CourseData[] = [
       "Exclusive cohort strictly capped at 10 spots (boys ages 9–14) ensuring close guidance from passionate instructors"
     ],
     metaTitle: "Chess Program for Beginners (Boys Ages 9–14) Montreal | Avenir Souriant",
-    metaDescription: "Join our 8-week Chess Program for Boys (ages 9–14) in Saint-Laurent, Montreal. Sundays 10AM–12PM, Oct 18 – Dec 6, 2026. Master tactics, strategy & opening principles. $15/session ($120 total). Limited to 10 students."
+    metaDescription: "Join our 8-week Chess Program for Boys (ages 9–14) in Saint-Laurent, Montreal. Sunday mornings, new dates soon. Master tactics, strategy & opening principles. $15/session ($120 total). Limited to 10 students."
   },
 ];
 

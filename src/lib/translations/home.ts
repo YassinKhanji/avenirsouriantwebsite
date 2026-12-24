@@ -26,7 +26,7 @@ export interface HomeTranslations {
     arabic: string;
     beyond: string;
     soon: string;
-    details: string;
+    details: string; all: string;
     rows: { arabic: ProgramRow[]; beyond: ProgramRow[] };
     none: string;
   };
@@ -57,6 +57,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       beyond: 'Beyond Arabic',
       soon: 'New dates soon',
       details: 'See the program',
+      all: 'See all programs',
       none: 'There is no program in this group for that age.',
       rows: {
         arabic: [
@@ -79,8 +80,8 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       ],
     },
     app: {
-      title: 'Practise at home with the free Minna app',
-      body: 'Minna is our own Arabic learning app, and it comes with every Arabic course. Its AI tutor practises with you between classes, for as long as you like.',
+      title: 'Practice at home with the free Minna app',
+      body: 'Minna is our own Arabic learning app, and it comes with every Arabic course. Its AI tutor practices with you between classes, for as long as you like.',
       points: [
         { title: 'It listens', body: 'Say a sound or a word, and hear at once if it was clear.' },
         { title: 'It guides your hand', body: 'Write a letter with your finger, stroke by stroke.' },
@@ -94,7 +95,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
     },
     centre: {
       title: 'The centre',
-      body: 'Our classrooms are in Saint-Laurent, Montréal. Come and see where your child will learn, and meet the people who teach here.',
+      body: 'Our classrooms are in Saint-Laurent, Montreal. Come and see where your child will learn, and meet the people who teach here.',
       room: 'A second classroom, with long tables, a whiteboard and a shelf of books',
       door: 'The entrance at 1325 Rue Cartier, under a blue awning',
       photo: 'A bright classroom at Avenir Souriant with white desks, a whiteboard and a projector',
@@ -145,6 +146,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       beyond: 'Et aussi',
       soon: 'Nouvelles dates bientôt',
       details: 'Voir le programme',
+      all: 'Voir tous les programmes',
       none: 'Aucun programme de ce groupe pour cet âge.',
       rows: {
         arabic: [
@@ -233,6 +235,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       beyond: 'برامج أخرى',
       soon: 'مواعيد جديدة قريباً',
       details: 'تفاصيل البرنامج',
+      all: 'اعرض جميع البرامج',
       none: 'لا يوجد برنامج لهذا العمر في هذه المجموعة.',
       rows: {
         arabic: [

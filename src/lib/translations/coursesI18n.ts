@@ -53,7 +53,7 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       subTagline: "Lisez enfin l'arabe par vous-même sans dépendre de personne.",
       teacher: {
         name: 'Bashar Mashnouk et enseignants spécialisés',
-        title: 'Enseignants seniors en langue arabe',
+        title: 'Enseignants expérimentés en langue arabe',
         bio: "Éducateurs professionnels reconnus pour une pédagogie claire, accessible et progressive qui rend l'apprentissage de l'arabe intuitif, valorisant et motivant.",
       },
       objectiveHeadline: 'Lire, comprendre et échanger',
@@ -102,7 +102,7 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
     ar: {
       title: 'اللغة العربية لغير الناطقين بها (16 سنة فما فوق)',
       category: 'التأسيس والانغماس اللغوي (16+)',
-      price: '15 دولار / للجلسة',
+      price: '15 دولاراً للجلسة',
       desc: 'تمكّن أخيراً من قراءة والتحدث باللغة العربية باستقلالية تامة. تعلّم الحروف والأصوات وقواعد النطق وقراءة النصوص والقرآن الكريم. جلسات مخصصة: الأحد للرجال والخميس للنساء.',
       subtitle: '16 سنة فما فوق • الأحد للرجال والخميس للنساء',
       tagline: 'أخيراً، اقرأ وتحدث باللغة العربية باستقلالية تامة.',
@@ -120,18 +120,18 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       targetAudience: 'الكبار والشباب (16 سنة فأكثر). مجموعات منفصلة: الأحد للرجال والخميس للنساء. تتوفر أيضاً دروس فردية خاصة.',
       introHeadline: 'انطلق في مسيرتك لإتقان القراءة والمحادثة بالعربية بكل ثقة!',
       registerSubtext: 'هل أنت مستعد لتعلم قراءة العربية بمفردك؟ سجل الآن عبر الموقع أو اتصل بنا مباشرة:',
-      enrollmentNotice: 'الدفع لكل جلسة (15 دولار / للجلسة) — لا تدفع إلا عند الحضور، ولا تُحتسب أي رسوم عند الغياب! خصم 10% للأخوة والعائلات.',
+      enrollmentNotice: 'الدفع لكل جلسة (15 دولاراً للجلسة) — لا تدفع إلا عند الحضور، ولا تُحتسب أي رسوم عند الغياب! خصم 10% للإخوة والعائلات.',
       longDescription: [
         'هل تمنيت دائماً أن تقرأ وتفهم اللغة العربية بمفردك دون الحاجة للاستعانة بأحد؟ صُمم برنامج "العربية لغير الناطقين بها" في أكاديمية المستقبل الباسم خصيصاً ليأخذ المتعلمين من الكبار واليافعين (16 سنة فما فوق) من نقطة الصفر وحتى قراءة النصوص العربية وآيات القرآن الكريم بوضوح وطلاقة وثقة تامة.',
         'بقيادة نخبة من أساتذة اللغة العربية المتمرسين وفي مقدمتهم الأستاذ بشار مشنوك — المشهود له بأسلوب تدريسي ميسر وممنهج وشديد الوضوح — تزول كل الصعوبات ويتم تبسيط مخارج الحروف، وأشكالها، والحركات الإعرابية، وتركيب الكلمات عبر خطوات عملية وتطبيقية سهلة.',
-        'تُنظم الفصول في مجموعات مستقلة: أيام الأحد للرجال وأيام الخميس للنساء في مركزنا بسان لوران (1325 Rue Cartier، مونتريال). الرسوم محددة بمرونة بـ 15 دولار للجلسة (أو 150 دولار لباقة 10 جلسات)، بنظام الدفع حسب الحضور الفعلي: تدفع فقط مقابل الجلسات التي تحضرها، ولا تُفرض أي رسوم عند الغياب! كما يتاح خصم 10% لأفراد العائلة.'
+        'تُنظم الفصول في مجموعات مستقلة: أيام الأحد للرجال وأيام الخميس للنساء في مركزنا بسان لوران (1325 Rue Cartier، مونتريال). الرسوم محددة بمرونة بـ 15 دولاراً للجلسة (أو 150 دولاراً لباقة 10 جلسات)، بنظام الدفع حسب الحضور الفعلي: تدفع فقط مقابل الجلسات التي تحضرها، ولا تُفرض أي رسوم عند الغياب! كما يتاح خصم 10% لأفراد العائلة.'
       ],
       programDescription: [
         'من خلال التدريب المنهجي المنظم، ستتقن أشكال الحروف منفصلة ومتصلة، والحركات (الفتحة، الضمة، الكسرة، السكون، الشدة، والتنوين)، والانتقالات الصوتية، ووصل الكلمات بسلاسة في اللغة العربية الفصحى والرسم العثماني.',
         'يؤهلك المنهاج للانطلاق المباشر في القراءة المستقلة، مع ضبط مخارج الحروف بدقة وثقة عالية، عبر تمارين تطبيقية مصممة خصيصاً للكبار.'
       ],
       programDetails: [
-        { label: 'الرسوم', value: '15 دولار / للجلسة (150$ لـ 10 جلسات)' },
+        { label: 'الرسوم', value: '15 دولاراً للجلسة (150$ لـ 10 جلسات)' },
         { label: 'نظام السداد', value: 'الدفع للجلسة فقط — لا تدفع في حال الغياب' },
         { label: 'الخصم العائلي', value: 'خصم 10% لأفراد العائلة' },
         { label: 'مواعيد الرجال', value: 'الأحد: 6:00 مساءً – 8:00 مساءً' },
@@ -150,7 +150,7 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
         'القراءة المباشرة من المصحف الشريف والكتب العربية بسهولة',
         'اكتساب المفردات الأساسية والتراكيب اللغوية للمحادثة اليومية',
         'جلسات منفصلة: الأحد للرجال والخميس للنساء',
-        'مرونة الدفع لكل جلسة (15 دولار / للجلسة) — لا رسوم عند الغياب',
+        'مرونة الدفع لكل جلسة (15 دولاراً للجلسة) — لا رسوم عند الغياب',
         'خصم عائلي 10% وخيارات الدروس الخاصة المباشرة'
       ]
     }
@@ -240,7 +240,7 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
     ar: {
       title: 'برنامج تعليم اللغة العربية والمهارات للناشئة (6–14 سنة)',
       category: 'انغماس لغوي للناشئة (6–14 سنة)',
-      price: '15 دولار / للجلسة',
+      price: '15 دولاراً للجلسة',
       desc: 'تعليم تفاعلي ممتع للأطفال واليافعين من 6 إلى 14 سنة. 4 مستويات متدرجة: المبتدئ، المتوسط، وتنمية المهارات اللغوية والإلقاء.',
       subtitle: 'من 6 إلى 14 سنة • 4 مجموعات متدرجة • خيارات خلال الأسبوع ويوم الجمعة',
       tagline: 'أتقن اللغة العربية بثقة وشغف ومرح',
@@ -258,11 +258,11 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       targetAudience: 'برامج مصممة خصيصاً لمختلف المستويات، مقسمة إلى 4 فئات عمرية ومستويات مهارية دقيقة.',
       introHeadline: 'اجعل تعلم طفلك للغة العربية تجربة ممتعة ومحببة لقلبه!',
       registerSubtext: 'هل ترغب بحجز مقعد لطفلك أو لديك استفسار عن نظام الدفع بالحصص؟ تواصل معنا اليوم:',
-      enrollmentNotice: 'خصم 10% للأخوة! الدفع لكل جلسة (15 دولار / للجلسة) — ولا تدفع أي رسوم عند الغياب.',
+      enrollmentNotice: 'خصم 10% للإخوة! الدفع لكل جلسة (15 دولاراً للجلسة) — ولا تدفع أي رسوم عند الغياب.',
       longDescription: [
         'هل تبحث عن برنامج لغة عربية محفز وممتع لطفلك في مونتريال؟ يسعد أكاديمية المستقبل الباسم أن تقدم دورات اللغة العربية لغير الناطقين بها في مركزها الحديث الكائن في 1325 Rue Cartier بسان لوران.',
         'صُمم برنامجنا خصيصاً لمساعدة الناشئة على التواصل مع اللغة العربية في بيئة دافئة ومشجعة وخالية تماماً من الضغوط. بدلاً من التلقين الجاف والحفظ الرتيب، يجمع منهاجنا بين التدريب الصوتي، والقصص التفاعلية، والأنشطة الإبداعية، والحوار المستمر ليجعل من اللغة العربية المادة المفضلة لطفلك.',
-        'نؤمن بالمرونة الكاملة للعائلات: تبلغ الرسوم 15 دولار فقط للجلسة (أو 150 دولار لباقة 10 جلسات). يمكنك السداد حسب الحضور الفعلي فقط — ولا تدفع أي رسوم عن الأيام التي يغيب فيها طفلك! إضافة إلى خصم خاص 10% للإخوة والأخوات.'
+        'نؤمن بالمرونة الكاملة للعائلات: تبلغ الرسوم 15 دولاراً فقط للجلسة (أو 150 دولاراً لباقة 10 جلسات). يمكنك السداد حسب الحضور الفعلي فقط — ولا تدفع أي رسوم عن الأيام التي يغيب فيها طفلك! إضافة إلى خصم خاص 10% للإخوة والأخوات.'
       ],
       programDescription: [
         'ينقسم برنامجنا إلى أربعة مستويات مهارية وعمرية دقيقة لضمان تعلم كل طالب بالعمق والسرعة المناسبين له. وسواء كان طفلك يكتشف الحروف للمرة الأولى أو يطمح لصقل مهاراته في القراءة والخطابة، يقدم معلمونا المعتمدون دعماً فردياً متواصلاً.',
@@ -291,9 +291,9 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
         }
       ],
       programDetails: [
-        { label: 'الرسوم', value: '15 دولار / للجلسة (150$ لـ 10 جلسات)' },
+        { label: 'الرسوم', value: '15 دولاراً للجلسة (150$ لـ 10 جلسات)' },
         { label: 'نظام الدفع', value: 'الدفع للجلسة فقط — لا تدفع في حال الغياب' },
-        { label: 'خصم الأخوة', value: 'خصم 10% للإخوة والأخوات' },
+        { label: 'خصم الإخوة', value: 'خصم 10% للإخوة والأخوات' },
         { label: 'الفئات العمرية', value: '6–8، 8–12، 8–14، 12–14 سنة' },
         { label: 'خيارات المواعيد', value: 'الاثنين–الجمعة 8:00 ص – 4:00 ع / الجمعة 7:30 ص – 6:00 م' },
         { label: 'المقر', value: '1325 Rue Cartier, Saint-Laurent, QC H4L 2N6' },
@@ -310,8 +310,8 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
         'تأسيس متين في القراءة والكتابة وقواعد الإملاء والمحادثة',
         'أنشطة إثرائية مرافقة: روبوتات، رياضة، وأشغال يدوية هادفة',
         '4 مجموعات تناسب عمر كل طالب ومستواه المعرفي',
-        'مرونة الدفع لكل جلسة (15 دولار / للجلسة)',
-        'خصم خاص 10% للأخوة في نفس الأسرة'
+        'مرونة الدفع لكل جلسة (15 دولاراً للجلسة)',
+        'خصم خاص 10% للإخوة في نفس الأسرة'
       ]
     }
   },
@@ -324,7 +324,7 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       title: 'Fondamentaux de la cybersécurité (14 ans et plus)',
       category: 'Cybersécurité et techno (14 ans et +)',
       price: '150 $',
-      desc: 'Vous êtes curieux de savoir ce qui se passe réellement derrière votre écran? Notre cours Fondamentaux de la cybersécurité s’adresse aux débutants qui souhaitent comprendre le fonctionnement des ordinateurs, des réseaux et de la sécurité en ligne grâce à un apprentissage pratique. Aucune expérience préalable en cybersécurité n’est requise.',
+      desc: 'Vous êtes curieux de savoir ce qui se passe réellement derrière votre écran ? Notre cours Fondamentaux de la cybersécurité s’adresse aux débutants qui souhaitent comprendre le fonctionnement des ordinateurs, des réseaux et de la sécurité en ligne grâce à un apprentissage pratique. Aucune expérience préalable en cybersécurité n’est requise.',
       subtitle: '14 ans et plus • 6 semaines (jeudis 18h30 à 20h30) • Début : Jeudi le 29 octobre',
       tagline: 'FONDAMENTAUX DE LA CYBERSÉCURITÉ',
       subTagline: 'Vous utilisez la technologie tous les jours... Mais savez-vous vraiment comment elle fonctionne ? Regardez derrière l’écran.',
@@ -343,7 +343,7 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       registerSubtext: 'Les inscriptions sont ouvertes. Envoyez-nous un message privé ou appelez-nous au 514-515-4492 pour vous inscrire :',
       enrollmentNotice: 'Les inscriptions sont ouvertes ! Tarif : 150 $ pour la session complète de 6 semaines (jeudis de 18h30 à 20h30, début : jeudi le 29 octobre). Places limitées. Envoyez un message privé ou appelez le 514-515-4492 pour vous inscrire.',
       longDescription: [
-        'Vous êtes curieux de savoir ce qui se passe réellement derrière votre écran? Vous utilisez la technologie tous les jours : sites web, serveurs, routeurs, applications, données et réseaux sociaux. Mais savez-vous vraiment comment tout cela fonctionne ?',
+        'Vous êtes curieux de savoir ce qui se passe réellement derrière votre écran ? Vous utilisez la technologie tous les jours : sites web, serveurs, routeurs, applications, données et réseaux sociaux. Mais savez-vous vraiment comment tout cela fonctionne ?',
         'Notre cours Fondamentaux de la cybersécurité s’adresse aux débutants (14 ans et plus) qui souhaitent comprendre le fonctionnement des ordinateurs, des réseaux et de la sécurité en ligne grâce à un apprentissage pratique et interactif. Aucune expérience préalable en cybersécurité n’est requise.',
         'Grâce à des ateliers pratiques en laboratoire, les participants explorent la circulation des données sur Internet (adresses IP, requêtes DNS, routeurs, trafic HTTPS chiffré, serveurs et applications), s’initient à Linux, découvrent les réflexes de cyberdéfense et relèvent des défis captivants dans un environnement sécurisé et supervisé.',
         'Les frais d’inscription sont de 150 $ pour la session complète de 6 semaines (les jeudis de 18h30 à 20h30, début le jeudi 29 octobre). Les inscriptions sont ouvertes : envoyez-nous un message privé ou appelez-nous au 514-515-4492 pour réserver votre place.'
@@ -1099,8 +1099,8 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
     ar: {
       title: 'دورة الشطرنج للمبتدئين (للفتيان من 9 إلى 14 سنة)',
       category: 'الاستراتيجية ورياضات الذهن (9–14 سنة)',
-      price: '15 دولار / للجلسة',
-      desc: 'برنامج تدريبي ممتع ومنظم لمدة 8 أسابيع للفتيان من 9 إلى 14 سنة. بناء التفكير الاستراتيجي، والتركيز، وحل المشكلات عبر دروس تفاعلية، وألغاز تكتيكية، وبطولة ودية ختامية. 120 دولار للمسار كاملاً (أيام الأحد، 18 أكتوبر – 6 ديسمبر 2026).',
+      price: '15 دولاراً للجلسة',
+      desc: 'برنامج تدريبي ممتع ومنظم لمدة 8 أسابيع للفتيان من 9 إلى 14 سنة. بناء التفكير الاستراتيجي، والتركيز، وحل المشكلات عبر دروس تفاعلية، وألغاز تكتيكية، وبطولة ودية ختامية. 120 دولاراً للمسار كاملاً (أيام الأحد، 18 أكتوبر – 6 ديسمبر 2026).',
       subtitle: 'للفتيان من 9 إلى 14 سنة • برنامج لمدة 8 أسابيع (ساعتان أسبوعياً) • أيام الأحد، 18 أكتوبر – 6 ديسمبر 2026',
       tagline: 'أتقن فنون واستراتيجيات الشطرنج',
       subTagline: 'رحلة تدريبية تفاعلية لمدة 8 أسابيع للفتيان من 9 إلى 14 سنة. بناء التفكير الاستراتيجي، والتركيز العالي، والثقة بالنفس.',
@@ -1117,18 +1117,18 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       targetAudience: 'مخصص للفتيان من 9 إلى 14 سنة ممن لديهم خبرة قليلة أو لا خبرة سابقة لديهم في الشطرنج. المقاعد محددة بـ 10 طلاب فقط لضمان التدريب العملي المباشر.',
       introHeadline: 'لماذا يُعد الشطرنج أكثر من مجرد لعبة — إنه فن التفكير الاستراتيجي',
       registerSubtext: 'هل أنت مستعد لتنمية مهارات التفكير والتخطيط لدى ابنك؟ سجل الآن عبر الموقع أو اتصل بنا مباشرة:',
-      enrollmentNotice: 'سعر إطلاق استثنائي: 120 دولار فقط للمسار الكامل المكون من 8 أسابيع (15 دولار / للجلسة). العدد محدود بـ 10 طلاب — سارع بحجز المقعد!',
+      enrollmentNotice: 'سعر إطلاق استثنائي: 120 دولاراً فقط للمسار الكامل المكون من 8 أسابيع (15 دولاراً للجلسة). العدد محدود بـ 10 طلاب — سارع بحجز المقعد!',
       longDescription: [
         'يُعد الشطرنج أعظم لعبة استراتيجية عرفها التاريخ، وهو أكثر من مجرد تسلية؛ إنه فن فكري يصقل التفكير المنطقي، وينمي دقة الملاحظة، ويدرب العقل على التخطيط المسبق بصبر وهدوء وثقة. تفخر أكاديمية المستقبل الباسم بإطلاق برنامجها التدريبي المخصص للمبتدئين لمدة 8 أسابيع، والمصمم خصيصاً للفتيان من سن 9 إلى 14 سنة في مركزنا بسان لوران (1325 Rue Cartier).',
         'يقود التدريب المدربان الشغوفان عبد الله العطاسي وجود الطبال — حيث يحمل المدرب الرئيسي تصنيف 1300 ELO على موقع Chess.com — ليتحول الشطرنج من لعبة معقدة إلى تجربة تفاعلية مليئة بالحماس والتشويق. تجمع كل جلسة أسبوعية مدتها ساعتان بين الشرح المنهجي المبسط، والعروض التفاعلية، وحل الألغاز التكتيكية، والتطبيق المباشر على رقع الشطرنج القياسية للبطولات.',
-        'تقام الدورة كل يوم أحد من 18 أكتوبر إلى 6 ديسمبر 2026 (من الساعة 10:00 صباحاً إلى 12:00 ظهراً)، بسعر إطلاق خاص قدره 120 دولار فقط للمسار كاملاً (15 دولار للجلسة). ولضمان حصول كل متدرب على أعلى درجات المتابعة والتوجيه الفردي، فإن العدد مقتصر بدقة على 10 طلاب فقط.'
+        'تقام الدورة كل يوم أحد من 18 أكتوبر إلى 6 ديسمبر 2026 (من الساعة 10:00 صباحاً إلى 12:00 ظهراً)، بسعر إطلاق خاص قدره 120 دولاراً فقط للمسار كاملاً (15 دولاراً للجلسة). ولضمان حصول كل متدرب على أعلى درجات المتابعة والتوجيه الفردي، فإن العدد مقتصر بدقة على 10 طلاب فقط.'
       ],
       programDescription: [
         'يتدرج المنهاج التدريبي على مدار 8 أسابيع ليأخذ المبتدئين في جولة شاملة عبر أبعاد اللعبة الملكية: من هندسة الرقعة وقيم القطع، إلى القواعد الذهبية للافتتاحية (سرعة النشر، احتلال الوسط، وأمان الملك)، والمفاهيم التكتيكية الأساسية (الشوكة، التثبيت، السيخ، والهجوم المكشوف)، وحتى نهايات الأدوار وطرق تحقيق كش مات الأساسية.',
         'يتعلم الطلاب أيضاً التدوين الجبري للشطرنج، ويحللون مباريات كبار الأساتذة التاريخية عبر جهاز العرض عالي الدقة، مع ترسيخ الروح الرياضية والانضباط الذاتي. ويختتم البرنامج في الأسبوع الثامن ببطولة ودية حماسية واحتفال بتوزيع شهادات الإنجاز.'
       ],
       programDetails: [
-        { label: 'الرسوم', value: '15 دولار / للجلسة (120 دولار للدورة كاملة / 8 جلسات)' },
+        { label: 'الرسوم', value: '15 دولاراً للجلسة (120 دولاراً للدورة كاملة / 8 جلسات)' },
         { label: 'المدة', value: '8 أسابيع · ساعتان أسبوعياً (16 ساعة تدريبية إجمالاً)' },
         { label: 'اليوم', value: 'أيام الأحد' },
         { label: 'الموعد', value: '10:00 صباحاً – 12:00 ظهراً' },
