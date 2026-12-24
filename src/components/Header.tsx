@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { LivingLogo } from '@/components/LivingLogo';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -20,6 +20,22 @@ export default function Header() {
     { label: t.nav.centre, href: '/#centre' },
     { label: t.nav.contact, href: '/register/' },
   ];
+
+  // Chrome and in-app browsers on an iPhone resize the page itself when their bars slide away, and even svh moves:
+  // every tall section keeps the height it opened with until the screen is turned
+  useLayoutEffect(() => {
+    let wide = 0;
+    const lock = () => {
+      if (innerWidth === wide) return;
+      wide = innerWidth;
+      document.documentElement.style.setProperty('--tall', `${document.documentElement.clientHeight / 100}px`);
+    };
+    // a computer's window has no such bars, and may be resized at will
+    if (!matchMedia('(pointer: coarse)').matches) return;
+    lock();
+    addEventListener('resize', lock);
+    return () => removeEventListener('resize', lock);
+  }, []);
 
   // the sun in the logo stands as high as the page has been read
   useEffect(() => {

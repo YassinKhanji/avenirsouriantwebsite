@@ -5,7 +5,7 @@ import LOGO from './logo.json';
 
 type Pt = [number, number];
 interface Piece { kind: string; box: number[]; outer: Pt[]; holes: Pt[][] }
-export interface World { set(v: Partial<State>): void; draw(seconds: number): void; resize(words?: number): void; stop(): void }
+export interface World { set(v: Partial<State>): void; draw(seconds: number): void; resize(words?: number, view?: number): void; stop(): void }
 interface State { open: number; rise: number; dive: number; end: number; x: number; y: number }
 
 const UNIT = 1 / 60, MID = 337, TABLE = 372;
@@ -73,7 +73,7 @@ export function startWorld(canvas: HTMLCanvasElement): World {
   rays.sort((p, q) => Math.abs(p.a - Math.PI / 2) - Math.abs(q.a - Math.PI / 2));
 
   // the book: each line of the logo is the upper edge of a real sheet that hangs from the spine
-  const pages: { hinge: THREE.Group; left: boolean }[] = [];
+  const pages: { hinge: THREE.Group; sheet: THREE.Group; left: boolean }[] = [], covers: THREE.Group[] = [], spine = Y(366);
   pieces.filter((p) => p.kind === 'book' && p.box[2] > 40).sort((a, b) => a.box[1] - b.box[1]).forEach((o, i) => {
     const [x, , w] = o.box, cover = w > 400, left = x + w / 2 < MID;
     const g = new THREE.Group(), s = shape(o.outer);
@@ -95,7 +95,20 @@ export function startWorld(canvas: HTMLCanvasElement): World {
     }
     g.position.z = cover ? 0.62 : 0.08 * i;
     const hinge = new THREE.Group(); hinge.add(g); scene.add(hinge);
-    if (!cover) pages.push({ hinge, left });
+    if (cover) { covers.push(hinge); return; }
+    // hinged at the foot of the spine: closed, the book stands upright, and its pages fall open to either side
+    const sheet = new THREE.Group(); hinge.add(sheet); sheet.add(g);
+    g.position.y = -spine; hinge.position.y = spine;
+    pages.push({ hinge, sheet, left });
+  });
+  // the two boards that hold the closed book; open, they rest inside the cover of the logo
+  const boards = [true, false].map((left) => {
+    const s = new THREE.Shape(), l = 5.1, h = 0.13;
+    s.moveTo(0, -h); s.lineTo(l - 0.1, -h); s.quadraticCurveTo(l, -h, l, -h + 0.1); s.lineTo(l, 0); s.lineTo(0, 0);
+    const m = cut(s, GREEN, 0.7), hinge = new THREE.Group();
+    if (left) { m.scale.x = -1; m.material = GREEN.clone(); (m.material as THREE.Material).side = THREE.DoubleSide; }
+    m.position.z = -0.12; hinge.add(m); hinge.position.y = spine - 0.02; scene.add(hinge);
+    return { hinge, left };
   });
 
   // the land it stands in
@@ -111,11 +124,12 @@ export function startWorld(canvas: HTMLCanvasElement): World {
   sky.position.z = -3.9; sky.receiveShadow = true; scene.add(sky);
 
   const st: State = { open: 0, rise: 0, dive: 0, end: 0, x: 0, y: 0 };
-  let px = 0, py = 0, dist = 13, lift = 1.9, low = 1.2;
+  let seen = canvas.clientHeight, px = 0, py = 0, dist = 13, lift = 1.9, low = 1.2;
   let words = 0.5;
-  const resize = (end = words) => {
+  const resize = (end = words, view = seen) => {
     words = end; // where the words stop, as a part of the window's height: the sun's rays begin under them
-    const w = canvas.clientWidth, h = canvas.clientHeight, r = w / h;
+    seen = view;
+    const w = canvas.clientWidth, h = canvas.clientHeight, r = w / seen;
     R.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.75 : 2)); R.setSize(w, h, false);
     const wide = r > 1.1;
     cam.aspect = r;
@@ -123,6 +137,7 @@ export function startWorld(canvas: HTMLCanvasElement): World {
     const tall = 0.4987 * dist, tip = 5.2;
     lift = Math.min(tall * 0.46, tip - (wide ? 1.3 : 0.4) + (words + 0.03 - 0.5) * tall);
     low = Math.min(2.5, Math.max(wide ? 1.3 : 0.4, tip - lift + (words + 0.03 - 0.5) * tall));
+    cam.setViewOffset(w, seen, 0, 0, w, h); // framed for the window, drawn down to the canvas's end
     cam.updateProjectionMatrix();
   };
   resize();
@@ -132,12 +147,21 @@ export function startWorld(canvas: HTMLCanvasElement): World {
     stop: () => { R.dispose(); scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); },
     draw(t) {
       const { open, rise, dive, end } = st;
-      sun.position.set(home.x, home.y - 3.4 * (1 - rise) - (1 - Math.min(1, dive * 1.7)) * low + Math.sin(t * 0.6) * 0.02 + dive * 0.7, -2.05); // behind the near hill, so it rises out of the land
+      sun.position.set(home.x, home.y - 4.8 * (1 - rise) - (1 - Math.min(1, dive * 3.2)) * low + Math.sin(t * 0.6) * 0.02 + dive * 0.7, -2.05); // behind the near hill, so it rises out of the land
       rays.forEach(({ g, a }, i) => {
         const k = spring((rise - 0.42 - i * 0.022) / 0.3), d = k - 1 + Math.sin(t * 1.3 + i * 1.7) * 0.022 * k + end * 0.12;
-        g.position.set(Math.cos(a) * d, Math.sin(a) * d, 0); g.scale.setScalar(Math.max(0.001, k * (0.78 + 0.22 * Math.min(1, dive * 1.7))));
+        g.position.set(Math.cos(a) * d, Math.sin(a) * d, 0); g.scale.setScalar(Math.max(0.001, k * (0.78 + 0.22 * Math.min(1, dive * 3.2))));
       });
-      pages.forEach(({ hinge, left }, i) => { hinge.rotation.y = (left ? 1 : -1) * ((1 - step(i * 0.05, 0.6 + i * 0.05, open)) * 1.45 + Math.sin(t * 0.7 + i) * 0.014); });
+      const size = (shut: number) => 1 - 0.4 * shut; // closed, it stands clear of the words above it
+      pages.forEach(({ hinge, sheet, left }, i) => {
+        const late = ((pages.length - 1 - i) / pages.length) * 0.34, shut = 1 - step(late, 0.66 + late, open), side = left ? 1 : -1; // the outer pages go first
+        hinge.rotation.z = -side * shut * (1.535 - i * 0.012);
+        hinge.scale.setScalar(size(shut)); sheet.scale.y = 1 - 0.86 * shut; // pressed flat between the boards
+        hinge.rotation.y = side * Math.sin(t * 0.7 + i) * 0.014 * (1 - shut);
+      });
+      const shut = 1 - step(0, 0.62, open);
+      boards.forEach(({ hinge, left }) => { hinge.rotation.z = -(left ? 1 : -1) * shut * 1.5; hinge.scale.setScalar(size(shut)); hinge.visible = open < 0.995; });
+      covers.forEach((c) => { c.scale.x = 0.06 + 0.94 * step(0.2, 0.72, open); });
       hills.forEach((h, i) => { h.position.x = px * (0.1 - i * 0.05); });
       px += (st.x - px) * 0.05; py += (st.y - py) * 0.05;
       cam.position.set(px * 0.8, 2.6 - py * 0.4 + dive * 0.7, dist * (1 - dive * 0.3));

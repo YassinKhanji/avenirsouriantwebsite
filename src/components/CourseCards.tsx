@@ -71,7 +71,7 @@ export function CourseCards({ fly = false, heading = 'h3' }: { fly?: boolean; he
     if (!fly || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let frame = 0, at = -1;
     const draw = () => {
-      const h = innerHeight, w = innerWidth, r = el.getBoundingClientRect(), wide = w >= 640;
+      const h = document.documentElement.clientHeight, w = innerWidth, r = el.getBoundingClientRect(), wide = w >= 640;
       const goal = Math.max(0, Math.min(1, (h * 1.02 - r.top) / (h * (wide ? 0.86 : 0.6))));
       at = at < 0 ? goal : at + (goal - at) * 0.16;
       if (Math.abs(goal - at) < 0.0005) at = goal;

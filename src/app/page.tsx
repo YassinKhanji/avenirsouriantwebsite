@@ -43,7 +43,7 @@ export default function Home() {
 
         <div className="photo-band">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/real/writing-arabic.webp" srcSet="/images/real/writing-arabic-s.webp 1100w, /images/real/writing-arabic.webp 2000w" sizes="(max-width: 50rem) 50rem, 100vw" alt="" width={2000} height={1215} loading="lazy" decoding="async" />
+          <img src="/images/real/first-words.webp" srcSet="/images/real/first-words-s.webp 1100w, /images/real/first-words.webp 2000w" sizes="(max-width: 50rem) 50rem, 100vw" alt="" width={2000} height={1333} loading="lazy" decoding="async" />
         </div>
 
         <LetterStory />

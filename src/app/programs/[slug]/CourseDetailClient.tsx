@@ -41,8 +41,8 @@ const Dots = ({ items }: { items: string[] }) => (
   </ul>
 );
 
-/** Photographs with people are in daylight; these three replaced darker ones. */
-const DAYLIGHT: Record<string, string> = { 'arabic-youth-program': 'children-daylight', 'cybersecurity-for-teens': 'laptop-daylight', 'chess-for-beginners': 'chess-daylight' };
+/** Photographs with people are in daylight; these replaced darker ones. */
+const DAYLIGHT: Record<string, string> = { 'arabic-for-non-speakers': 'welcome-words', 'arabic-youth-program': 'children-daylight', 'cybersecurity-for-teens': 'laptop-daylight', 'chess-for-beginners': 'chess-daylight' };
 
 export default function CourseDetailClient({ course: source }: { course: CourseData }) {
   const { language } = useLanguage();
