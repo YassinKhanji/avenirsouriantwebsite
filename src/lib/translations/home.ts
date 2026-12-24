@@ -32,7 +32,7 @@ export interface HomeTranslations {
   };
   method: { title: string; body: string; steps: { title: string; body: string }[] };
   app: { title: string; body: string; points: { title: string; body: string }[]; parents: string; free: string; tryIt: string; card: string; alt: string };
-  centre: { title: string; body: string; photo: string; address: string; map: string; stats: { val: string; label: string }[] };
+  centre: { title: string; body: string; photo: string; room: string; door: string; address: string; map: string; stats: { val: string; label: string }[] };
   parents: { title: string; items: { name: string; quote: string }[] };
   questions: { title: string; items: { q: string; a: string }[] };
   closing: { title: string; body: string; register: string; or: string };
@@ -97,6 +97,8 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
     centre: {
       title: 'The centre',
       body: 'Our classrooms are in Saint-Laurent, Montréal. Come and see where your child will learn, and meet the people who teach here.',
+      room: 'A second classroom, with long tables, a whiteboard and a shelf of books',
+      door: 'The entrance at 1325 Rue Cartier, under a blue awning',
       photo: 'A bright classroom at Avenir Souriant with white desks, a whiteboard and a projector',
       address: 'Address',
       map: 'Open in Google Maps',
@@ -185,6 +187,8 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
     centre: {
       title: 'Le centre',
       body: 'Nos salles de classe sont à Saint-Laurent, à Montréal. Venez voir où votre enfant apprendra et rencontrer celles et ceux qui y enseignent.',
+      room: 'Une deuxième salle de classe, avec de longues tables, un tableau blanc et une étagère de livres',
+      door: 'L’entrée du 1325, rue Cartier, sous un auvent bleu',
       photo: 'Une salle de classe lumineuse d’Avenir Souriant, avec des tables blanches, un tableau et un projecteur',
       address: 'Adresse',
       map: 'Ouvrir dans Google Maps',
@@ -273,6 +277,8 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
     centre: {
       title: 'المركز',
       body: 'صفوفنا في سان لوران بمونتريال. تفضّلوا بزيارتنا لتروا أين سيتعلّم طفلكم وتتعرّفوا على من يدرّس هنا.',
+      room: 'صف ثانٍ فيه طاولات طويلة ولوح أبيض ورف كتب',
+      door: 'مدخل المركز في 1325 شارع كارتييه، تحت مظلة زرقاء',
       photo: 'صف مضيء في المستقبل الباسم فيه طاولات بيضاء وسبورة وجهاز عرض',
       address: 'العنوان',
       map: 'افتح في خرائط Google',
