@@ -18,8 +18,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "Avenir Souriant | Arabic Learning Center in Montreal",
-  description: "Avenir Souriant is a premier Arabic learning center in Montreal offering interactive Arabic courses, robotics, sports, and creative activities for children. Build confidence in Arabic speakers with innovative, engaging programs.",
+  title: "Avenir Souriant | Arabic Learning Centre in Montreal",
+  description: "Avenir Souriant is a premier Arabic learning centre in Montreal offering interactive Arabic courses, robotics, sports, and creative activities for children. Build confidence in Arabic speakers with innovative, engaging programs.",
   keywords: ["Arabic learning", "Arabic courses", "Montreal", "children education", "language learning", "robotics", "STEM", "Arabic for non-speakers", "Saint-Laurent"],
   robots: "index, follow",
   icons: {
@@ -35,8 +35,8 @@ export const metadata: Metadata = {
     ],
   },
   openGraph: {
-    title: "Avenir Souriant | Arabic Learning Center",
-    description: "Premier learning center for Arabic courses and enriching activities. Build confident Arabic speakers through innovative, interactive programs.",
+    title: "Avenir Souriant | Arabic Learning Centre",
+    description: "Premier learning centre for Arabic courses and enriching activities. Build confident Arabic speakers through innovative, interactive programs.",
     url: "https://avenirsouriant.com",
     type: "website",
     images: [
@@ -50,8 +50,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Avenir Souriant | Arabic Learning Center",
-    description: "Premier Arabic learning center in Montreal with interactive programs for all ages.",
+    title: "Avenir Souriant | Arabic Learning Centre",
+    description: "Premier Arabic learning centre in Montreal with interactive programs for all ages.",
     images: ["https://avenirsouriant.com/images/Avenir_Souriant_Logo_2-removebg-preview.png"],
   },
   alternates: {
@@ -68,7 +68,7 @@ export default function RootLayout({
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
     "name": "Avenir Souriant",
-    "description": "Premier Arabic learning center in Montreal offering interactive courses and enriching activities like STEM, soccer, and creative arts.",
+    "description": "Premier Arabic learning centre in Montreal offering interactive courses and enriching activities like STEM, soccer, and creative arts.",
     "url": "https://avenirsouriant.com",
     "logo": "https://avenirsouriant.com/icon.png",
     "telephone": "+15145815305",

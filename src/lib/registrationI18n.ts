@@ -182,7 +182,7 @@ export const I18N_DICTIONARIES: Record<FormLang, FormDictionary> = {
     steps: {
       typeAndContact: 'Inscription',
       courseAndEdu: 'Cours',
-      paymentAndReview: 'Paiement & Révision',
+      paymentAndReview: 'Paiement et vérification',
       appointment: 'Rencontre',
       done: 'Terminé',
     },

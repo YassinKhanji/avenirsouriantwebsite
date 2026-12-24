@@ -104,7 +104,7 @@ export default async function CoursePage({ params }: PageProps) {
       courseMode: 'in-person',
       location: {
         '@type': 'Place',
-        name: 'Avenir Souriant Learning Center',
+        name: 'Avenir Souriant Learning Centre',
         address: {
           '@type': 'PostalAddress',
           streetAddress: '1325 Rue Cartier',

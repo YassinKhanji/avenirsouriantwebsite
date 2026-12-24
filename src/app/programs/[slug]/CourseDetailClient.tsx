@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useMemo, ViewTransition, type ReactNode } from 'react';
 import { Closing } from '@/components/Closing';
-import { PAPER, WITH_APP } from '@/components/CourseCards';
+import { PAPER, PLAIN, WITH_APP } from '@/components/CourseCards';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -41,13 +41,16 @@ const Dots = ({ items }: { items: string[] }) => (
   </ul>
 );
 
+/** Photographs with people are in daylight; these three replaced darker ones. */
+const DAYLIGHT: Record<string, string> = { 'arabic-youth-program': 'children-daylight', 'cybersecurity-for-teens': 'laptop-daylight', 'chess-for-beginners': 'chess-daylight' };
+
 export default function CourseDetailClient({ course: source }: { course: CourseData }) {
   const { language } = useLanguage();
   const t = COURSE_DETAILS_PAGE_TRANSLATIONS[language];
   const home = HOME_TRANSLATIONS[language].programs;
   const c = useMemo(() => getLocalizedCourse(source, language), [source, language]);
   const row = [...home.rows.arabic, ...home.rows.beyond].find((r) => r.slug === source.slug)!;
-  const paper = PAPER[source.slug];
+  const paper = PAPER[source.slug] ?? PLAIN;
   const more = [...c.longDescription.slice(1), ...c.programDescription];
   const facts: [string, ReactNode][] = [
     [t.who, row.who],
@@ -94,7 +97,7 @@ export default function CourseDetailClient({ course: source }: { course: CourseD
 
           <article className="min-w-0 pb-24 pt-14 lg:order-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/images/real/${source.slug}.webp`} alt="" width={1400} height={934} loading="lazy" decoding="async" className="photo-real mb-10" />
+            <img src={`/images/real/${DAYLIGHT[source.slug] ?? source.slug}.webp`} alt="" width={1400} height={934} loading="lazy" decoding="async" className="photo-real mb-10" />
             {row.soon && <p className="mb-10 max-w-[64ch] border-s-4 border-secondary bg-secondary-light px-5 py-4 leading-relaxed text-ink">{t.lastSession}</p>}
             <p className="max-w-[64ch] text-lg leading-[1.8]">{c.longDescription[0]}</p>
             {!!more.length && <div className="mt-8 border-b border-line"><Fold title={t.more}><div className="max-w-[64ch] space-y-4">{more.map((p) => <p key={p}>{p}</p>)}</div></Fold></div>}
