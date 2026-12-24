@@ -64,18 +64,18 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .logo-book { fill: #008f69; }
 
   /* the scene */
-  .world { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
-  .world canvas { width: 100%; height: 100%; opacity: 0; transition: opacity 0.7s; }
+  .world { position: fixed; inset: 0 0 auto; height: 100lvh; z-index: -1; pointer-events: none; }
+  .world canvas { width: 100%; height: 100%; opacity: 0; transition: opacity 0.25s; }
   .world canvas[data-ready] { opacity: 1; }
   .world-still { position: absolute; inset: auto 0 0; margin-inline: auto; height: 46%; width: auto; max-width: 92%; visibility: hidden; }
   .world[data-still] .world-still { visibility: visible; }
   @media (scripting: none) { .world-still { visibility: visible; } }
-  .sky { height: 135svh; margin-top: -4.5rem; }
-  .sky-words { padding-top: calc(4.5rem + min(5svh, 3rem)); text-align: center; }
+  .sky { height: calc(var(--tall, 1svh) * 135); margin-top: -4.5rem; }
+  .sky-words { padding-top: calc(4.5rem + min(calc(var(--tall, 1svh) * 5), 3rem)); text-align: center; }
   .sky .display { max-width: 15ch; margin-inline: auto; }
   .sky .lead, .dusk .lead { color: var(--color-ink); }
-  .dusk { height: 100svh; min-height: 38rem; }
-  @media (min-width: 40rem) { .sky { margin-top: -5rem; } .sky-words { padding-top: calc(5rem + min(4svh, 2.5rem)); } .sky .display { max-width: 22ch; } }
+  .dusk { height: calc(var(--tall, 1svh) * 100); min-height: 38rem; }
+  @media (min-width: 40rem) { .sky { margin-top: -5rem; } .sky-words { padding-top: calc(5rem + min(calc(var(--tall, 1svh) * 4), 2.5rem)); } .sky .display { max-width: 22ch; } }
 
   /* a sheet of paper that slides over the scene, its upper edge cut like a hill */
   .sheet { position: relative; background: var(--color-paper); }
@@ -105,12 +105,16 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .course-words :is(h2, h3) { margin-top: 0.2rem; font-size: clamp(1.55rem, 1.3rem + 0.5vw, 1.75rem); line-height: 1.14; font-weight: 600; letter-spacing: -0.018em; max-width: 9.6em; text-wrap: pretty; }
   [dir="rtl"] .course-words :is(h2, h3) { letter-spacing: 0; line-height: 1.45; }
   .course-words a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
-  .course-foot { z-index: 1; display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin: 0 0.75rem 0.75rem; padding: 0.9rem 1.1rem; border-radius: 0.75rem; background: var(--color-paper); color: var(--color-ink); font-size: 0.95rem; line-height: 1.4; }
-  .course-when span { display: block; text-wrap: balance; }
-  .course-foot { flex-wrap: wrap; } .course-when { flex: 1 1 9rem; }
-  .course-app { flex-basis: 100%; border-top: 1px solid var(--color-line); padding-top: 0.6rem; font-weight: 600; color: var(--color-primary); }
-  .course-price { flex: none; text-align: end; max-width: 8.5rem; }
-  .course-price b { display: block; font-size: 1.5rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
+  /* every card has the same rows: price, days, hours, what comes with it */
+  .course-foot { z-index: 1; display: grid; align-content: start; margin: 0 0.75rem 0.75rem; padding: 0.95rem 1.1rem 0.85rem; border-radius: 0.75rem; background: var(--color-paper); color: var(--color-ink); font-size: 0.98rem; line-height: 1.45; }
+  .course-price { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.45rem; }
+  .course-price b { font-size: 1.6rem; line-height: 1.1; font-weight: 600; letter-spacing: -0.03em; }
+  .course-when { margin-top: 0.6rem; }
+  @media (max-width: 26rem) { .course-words { padding-top: 1.2rem; } }
+  @media (max-width: 22.4rem) { .course-foot { font-size: 0.88rem; } .course-words :is(h2, h3) { font-size: 1.36rem; } }
+  .course-when span { display: block; }
+  .course-when [data-soon] { font-weight: 600; }
+  .course-plus { margin-top: 0.7rem; border-top: 1px solid var(--color-line); padding-top: 0.6rem; font-weight: 600; color: var(--color-primary); }
   .course[data-dark] .course-words, .course-top[data-dark] :is(.display, .lead, a) { color: #fff; }
 
   /* ب becomes a sentence */
@@ -125,8 +129,8 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .letters-sheet { font-family: var(--font-naskh), serif; color: var(--color-secondary); line-height: 1.5; }
   .letters-sheet > p { display: flex; justify-content: center; gap: 0.3em; font-size: clamp(5rem, 15vw, 12rem); }
   .letters-sheet .letters-parts { display: none; }
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .letters { height: 260svh; } }
-  .letters[data-live] .letters-stage { position: sticky; top: 0; height: 100svh; padding-block: 5.5rem 1.5rem; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .letters { height: calc(var(--tall, 1svh) * 260); } }
+  .letters[data-live] .letters-stage { position: sticky; top: 0; height: calc(var(--tall, 1svh) * 100); padding-block: 5.5rem 1.5rem; }
   .letters[data-live] .letters-sheet { display: grid; place-items: center; min-height: 0; }
   .letters[data-live] .letters-sheet > p { grid-area: 1 / 1; font-size: clamp(8rem, min(48vw, 14vw + 8.5rem), 23rem); line-height: 1.35; white-space: nowrap; }
   .letters[data-live] .letters-join > span { grid-area: 1 / 1; }
@@ -134,6 +138,7 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .letters[data-live] .letters-parts { display: flex; justify-content: center; }
   .letters[data-live] .letters-sheet > .letters-small { font-size: clamp(3.6rem, 9vw + 2.2rem, 11rem); }
   .letters-sheet span { display: inline-block; }
+  .letters[data-live] .letters-sheet :is(p, span) { will-change: transform, opacity; }
   @media (min-width: 64rem) { .letters-stage { grid-template-columns: 0.8fr 1.2fr; gap: 4rem; } }
   @media (max-width: 63.99rem) { .letters[data-live] .letters-stage { grid-template-rows: auto 1fr; } .letters[data-live] .letters-steps { grid-template-areas: "one"; } .letters[data-live] .letters-steps li { grid-area: one; opacity: 0; transition: opacity 0.12s; } .letters[data-live] .letters-steps li[data-on] { opacity: 1; transition: opacity 0.3s 0.12s; } }
 
@@ -147,8 +152,9 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   @media (min-width: 64rem) { .app-grid { grid-template-columns: 1.1fr 0.9fr; padding-block: 4rem 11rem; } }
 
   /* a real photograph: it opens from the arch of the sun to the whole width of the window */
-  .photo-band { position: relative; height: min(100svh, 62vw); min-height: 30rem; background: var(--color-paper); }
-  .photo-band img { width: 100%; height: 100%; object-fit: cover; object-position: 90% 50%; }
+  .photo-band { position: relative; height: min(calc(var(--tall, 1svh) * 100), 62vw); min-height: 30rem; background: var(--color-paper); }
+  .photo-band img { width: 100%; height: 100%; object-fit: cover; object-position: 66% 50%; }
+  @media (max-width: 30rem) { .photo-band img { object-position: 57% 50%; } } /* from the first letter to the last */
   .photo-real { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 1.25rem; }
 
   /* the real classroom, seen through the arch of the rising sun */

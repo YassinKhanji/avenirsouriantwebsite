@@ -10,6 +10,8 @@ export interface ProgramRow {
   name: string;
   what: string;
   when: string[];
+  /** The same three lines on every card; the course page has the full schedule in `when`. */
+  card: { days: string; hours: string; plus: string };
   price: string;
   priceNote: string;
   /** Between two sessions: the dates of the last one are over and new ones are on their way. */
@@ -61,13 +63,13 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       none: 'There is no program in this group for that age.',
       rows: {
         arabic: [
-          { slug: 'arabic-youth-program', ages: ['kids', 'tweens', 'teens'], who: 'Ages 6 to 14', name: 'Arabic for children and teens', what: 'Letters, vowels, reading and conversation, in four groups by age and level.', when: ['Monday to Friday, 8:00 AM to 4:00 PM', 'Ages 8 to 14 also on Fridays, 7:30 AM to 6:00 PM'], price: '$15', priceNote: 'per session' },
-          { slug: 'arabic-for-non-speakers', ages: ['adults'], who: 'Ages 16 and over', name: 'Arabic for beginners', what: 'From the first letter to reading Arabic texts and Quranic script on your own.', when: ['Men: Sundays, 6:00 to 8:00 PM', 'Women: Thursdays, 6:00 to 8:00 PM'], price: '$15', priceNote: 'per session' },
+          { slug: 'arabic-youth-program', ages: ['kids', 'tweens', 'teens'], who: 'Ages 6 to 14', name: 'Arabic for children and teens', what: 'Letters, vowels, reading and conversation, in four groups by age and level.', when: ['Monday to Friday, 8:00 AM to 4:00 PM', 'Ages 8 to 14 also on Fridays, 7:30 AM to 6:00 PM'], card: { days: 'Monday to Friday', hours: '8:00 AM to 4:00 PM', plus: 'Minna app included, free' }, price: '$15', priceNote: 'per session' },
+          { slug: 'arabic-for-non-speakers', ages: ['adults'], who: 'Ages 16 and over', name: 'Arabic for beginners', what: 'From the first letter to reading Arabic texts and Quranic script on your own.', when: ['Men: Sundays, 6:00 to 8:00 PM', 'Women: Thursdays, 6:00 to 8:00 PM'], card: { days: 'Men Sundays, women Thursdays', hours: '6:00 to 8:00 PM', plus: 'Minna app included, free' }, price: '$15', priceNote: 'per session' },
         ],
         beyond: [
-          { slug: 'homeschooling-support', ages: ['tweens', 'teens', 'adults'], who: 'Grades 7 to 12', name: 'Homeschooling support', what: 'Workshops, tutoring and help with the evaluation portfolio.', when: ['Monday to Friday, 9:00 AM to 1:00 PM'], price: '$149', priceNote: 'per month and up' },
-          { slug: 'cybersecurity-for-teens', ages: ['teens', 'adults'], who: 'Ages 14 and over', name: 'Cybersecurity fundamentals', what: 'Six weeks of hands-on labs on networks, Linux and online safety. No experience needed.', when: ['Six Thursday evenings'], price: '$150', priceNote: 'for the course', soon: true },
-          { slug: 'chess-for-beginners', ages: ['tweens', 'teens'], who: 'Boys, ages 9 to 14', name: 'Chess for beginners', what: 'Eight weeks of lessons and puzzles, ending with a friendly tournament.', when: ['Eight Sunday mornings'], price: '$120', priceNote: 'for the course', soon: true },
+          { slug: 'homeschooling-support', ages: ['tweens', 'teens', 'adults'], who: 'Grades 7 to 12', name: 'Homeschooling support', what: 'Workshops, tutoring and help with the evaluation portfolio.', when: ['Monday to Friday, 9:00 AM to 1:00 PM'], card: { days: 'Monday to Friday', hours: '9:00 AM to 1:00 PM', plus: 'Help with the portfolio' }, price: '$149', priceNote: 'per month and up' },
+          { slug: 'cybersecurity-for-teens', ages: ['teens', 'adults'], who: 'Ages 14 and over', name: 'Cybersecurity fundamentals', what: 'Six weeks of hands-on labs on networks, Linux and online safety. No experience needed.', when: ['Six Thursday evenings'], card: { days: 'Six Thursday evenings', hours: 'New dates soon', plus: 'No experience needed' }, price: '$150', priceNote: 'for the course', soon: true },
+          { slug: 'chess-for-beginners', ages: ['tweens', 'teens'], who: 'Boys, ages 9 to 14', name: 'Chess for beginners', what: 'Eight weeks of lessons and puzzles, ending with a friendly tournament.', when: ['Eight Sunday mornings'], card: { days: 'Eight Sunday mornings', hours: 'New dates soon', plus: 'Ends with a tournament' }, price: '$120', priceNote: 'for the course', soon: true },
         ],
       },
     },
@@ -150,13 +152,13 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       none: 'Aucun programme de ce groupe pour cet âge.',
       rows: {
         arabic: [
-          { slug: 'arabic-youth-program', ages: ['kids', 'tweens', 'teens'], who: '6 à 14 ans', name: 'L’arabe pour les enfants et les ados', what: 'Lettres, voyelles, lecture et conversation, en quatre groupes selon l’âge et le niveau.', when: ['Lundi au vendredi, 8 h à 16 h', '8 à 14 ans : aussi le vendredi, 7 h 30 à 18 h'], price: '15 $', priceNote: 'par séance' },
-          { slug: 'arabic-for-non-speakers', ages: ['adults'], who: '16 ans et plus', name: 'L’arabe pour débutants', what: 'De la première lettre à la lecture autonome de textes arabes et de l’écriture coranique.', when: ['Hommes : dimanche, 18 h à 20 h', 'Femmes : jeudi, 18 h à 20 h'], price: '15 $', priceNote: 'par séance' },
+          { slug: 'arabic-youth-program', ages: ['kids', 'tweens', 'teens'], who: '6 à 14 ans', name: 'L’arabe pour les enfants et les ados', what: 'Lettres, voyelles, lecture et conversation, en quatre groupes selon l’âge et le niveau.', when: ['Lundi au vendredi, 8 h à 16 h', '8 à 14 ans : aussi le vendredi, 7 h 30 à 18 h'], card: { days: 'Lundi au vendredi', hours: '8 h à 16 h', plus: 'Application Minna gratuite' }, price: '15 $', priceNote: 'par séance' },
+          { slug: 'arabic-for-non-speakers', ages: ['adults'], who: '16 ans et plus', name: 'L’arabe pour débutants', what: 'De la première lettre à la lecture autonome de textes arabes et de l’écriture coranique.', when: ['Hommes : dimanche, 18 h à 20 h', 'Femmes : jeudi, 18 h à 20 h'], card: { days: 'Hommes dimanche, femmes jeudi', hours: '18 h à 20 h', plus: 'Application Minna gratuite' }, price: '15 $', priceNote: 'par séance' },
         ],
         beyond: [
-          { slug: 'homeschooling-support', ages: ['tweens', 'teens', 'adults'], who: 'Secondaire', name: 'Soutien à l’école à la maison', what: 'Ateliers, tutorat et aide pour le portfolio d’évaluation.', when: ['Lundi au vendredi, 9 h à 13 h'], price: '149 $', priceNote: 'par mois et plus' },
-          { slug: 'cybersecurity-for-teens', ages: ['teens', 'adults'], who: '14 ans et plus', name: 'Bases de la cybersécurité', what: 'Six semaines de pratique : réseaux, Linux et sécurité en ligne. Aucune expérience requise.', when: ['Six jeudis soir'], price: '150 $', priceNote: 'pour le cours', soon: true },
-          { slug: 'chess-for-beginners', ages: ['tweens', 'teens'], who: 'Garçons, 9 à 14 ans', name: 'Échecs pour débutants', what: 'Huit semaines de leçons et de problèmes, avec un tournoi amical à la fin.', when: ['Huit dimanches matin'], price: '120 $', priceNote: 'pour le cours', soon: true },
+          { slug: 'homeschooling-support', ages: ['tweens', 'teens', 'adults'], who: 'Secondaire', name: 'Soutien à l’école à la maison', what: 'Ateliers, tutorat et aide pour le portfolio d’évaluation.', when: ['Lundi au vendredi, 9 h à 13 h'], card: { days: 'Lundi au vendredi', hours: '9 h à 13 h', plus: 'Aide pour le portfolio' }, price: '149 $', priceNote: 'par mois et plus' },
+          { slug: 'cybersecurity-for-teens', ages: ['teens', 'adults'], who: '14 ans et plus', name: 'Bases de la cybersécurité', what: 'Six semaines de pratique : réseaux, Linux et sécurité en ligne. Aucune expérience requise.', when: ['Six jeudis soir'], card: { days: 'Six jeudis soir', hours: 'Nouvelles dates bientôt', plus: 'Aucune expérience requise' }, price: '150 $', priceNote: 'pour le cours', soon: true },
+          { slug: 'chess-for-beginners', ages: ['tweens', 'teens'], who: 'Garçons, 9 à 14 ans', name: 'Échecs pour débutants', what: 'Huit semaines de leçons et de problèmes, avec un tournoi amical à la fin.', when: ['Huit dimanches matin'], card: { days: 'Huit dimanches matin', hours: 'Nouvelles dates bientôt', plus: 'Tournoi amical à la fin' }, price: '120 $', priceNote: 'pour le cours', soon: true },
         ],
       },
     },
@@ -239,13 +241,13 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       none: 'لا يوجد برنامج لهذا العمر في هذه المجموعة.',
       rows: {
         arabic: [
-          { slug: 'arabic-youth-program', ages: ['kids', 'tweens', 'teens'], who: 'من 6 إلى 14 سنة', name: 'العربية للأطفال واليافعين', what: 'الحروف والحركات والقراءة والمحادثة، في أربع مجموعات بحسب العمر والمستوى.', when: ['من الاثنين إلى الجمعة، 8:00 ص – 4:00 م', 'من 8 إلى 14 سنة: الجمعة أيضاً، 7:30 ص – 6:00 م'], price: '$15', priceNote: 'للحصة' },
-          { slug: 'arabic-for-non-speakers', ages: ['adults'], who: '16 سنة فما فوق', name: 'العربية للمبتدئين', what: 'من الحرف الأول إلى قراءة النصوص العربية والرسم القرآني باستقلالية.', when: ['الرجال: الأحد، 6:00 – 8:00 م', 'النساء: الخميس، 6:00 – 8:00 م'], price: '$15', priceNote: 'للحصة' },
+          { slug: 'arabic-youth-program', ages: ['kids', 'tweens', 'teens'], who: 'من 6 إلى 14 سنة', name: 'العربية للأطفال واليافعين', what: 'الحروف والحركات والقراءة والمحادثة، في أربع مجموعات بحسب العمر والمستوى.', when: ['من الاثنين إلى الجمعة، 8:00 ص – 4:00 م', 'من 8 إلى 14 سنة: الجمعة أيضاً، 7:30 ص – 6:00 م'], card: { days: 'من الاثنين إلى الجمعة', hours: '8:00 ص – 4:00 م', plus: 'تطبيق «مِنّا» مجاناً' }, price: '$15', priceNote: 'للحصة' },
+          { slug: 'arabic-for-non-speakers', ages: ['adults'], who: '16 سنة فما فوق', name: 'العربية للمبتدئين', what: 'من الحرف الأول إلى قراءة النصوص العربية والرسم القرآني باستقلالية.', when: ['الرجال: الأحد، 6:00 – 8:00 م', 'النساء: الخميس، 6:00 – 8:00 م'], card: { days: 'الرجال الأحد، النساء الخميس', hours: '6:00 – 8:00 م', plus: 'تطبيق «مِنّا» مجاناً' }, price: '$15', priceNote: 'للحصة' },
         ],
         beyond: [
-          { slug: 'homeschooling-support', ages: ['tweens', 'teens', 'adults'], who: 'الصفوف 7 إلى 12', name: 'دعم التعليم المنزلي', what: 'ورش عمل ودروس تقوية ومساعدة في ملف التقييم.', when: ['من الاثنين إلى الجمعة، 9:00 ص – 1:00 م'], price: '$149', priceNote: 'في الشهر فما فوق' },
-          { slug: 'cybersecurity-for-teens', ages: ['teens', 'adults'], who: '14 سنة فما فوق', name: 'أساسيات الأمن السيبراني', what: 'ستة أسابيع من التطبيق العملي: الشبكات ولينكس والسلامة على الإنترنت. لا حاجة إلى خبرة.', when: ['ستة أيام خميس مساءً'], price: '$150', priceNote: 'للدورة', soon: true },
-          { slug: 'chess-for-beginners', ages: ['tweens', 'teens'], who: 'الفتيان، من 9 إلى 14 سنة', name: 'الشطرنج للمبتدئين', what: 'ثمانية أسابيع من الدروس والتمارين، تنتهي ببطولة ودية.', when: ['ثمانية أيام أحد صباحاً'], price: '$120', priceNote: 'للدورة', soon: true },
+          { slug: 'homeschooling-support', ages: ['tweens', 'teens', 'adults'], who: 'الصفوف 7 إلى 12', name: 'دعم التعليم المنزلي', what: 'ورش عمل ودروس تقوية ومساعدة في ملف التقييم.', when: ['من الاثنين إلى الجمعة، 9:00 ص – 1:00 م'], card: { days: 'من الاثنين إلى الجمعة', hours: '9:00 ص – 1:00 م', plus: 'مساعدة في ملف التقييم' }, price: '$149', priceNote: 'في الشهر فما فوق' },
+          { slug: 'cybersecurity-for-teens', ages: ['teens', 'adults'], who: '14 سنة فما فوق', name: 'أساسيات الأمن السيبراني', what: 'ستة أسابيع من التطبيق العملي: الشبكات ولينكس والسلامة على الإنترنت. لا حاجة إلى خبرة.', when: ['ستة أيام خميس مساءً'], card: { days: 'ستة أيام خميس مساءً', hours: 'مواعيد جديدة قريباً', plus: 'لا حاجة إلى خبرة' }, price: '$150', priceNote: 'للدورة', soon: true },
+          { slug: 'chess-for-beginners', ages: ['tweens', 'teens'], who: 'الفتيان، من 9 إلى 14 سنة', name: 'الشطرنج للمبتدئين', what: 'ثمانية أسابيع من الدروس والتمارين، تنتهي ببطولة ودية.', when: ['ثمانية أيام أحد صباحاً'], card: { days: 'ثمانية أيام أحد صباحاً', hours: 'مواعيد جديدة قريباً', plus: 'بطولة ودية في الختام' }, price: '$120', priceNote: 'للدورة', soon: true },
         ],
       },
     },

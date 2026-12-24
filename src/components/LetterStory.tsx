@@ -20,10 +20,11 @@ export function LetterStory() {
     const joined = el.querySelector<HTMLElement>('[data-joined]')!;
     // the letters start as far apart as their half of the page allows
     const row = parts[0].parentElement!, sheet = el.querySelector<HTMLElement>('.letters-sheet')!;
-    let frame = 0, at = -1, apart = 0;
+    const stage = el.querySelector<HTMLElement>('.letters-stage')!;
+    let frame = 0, at = -1, apart = 0, wide = innerWidth;
     const measure = () => { apart = Math.max(0, Math.min(parseFloat(getComputedStyle(row).fontSize) * 0.62, (sheet.clientWidth - row.offsetWidth) / 2)); };
     const draw = () => {
-      const r = el.getBoundingClientRect(), goal = steps.length * Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - innerHeight)));
+      const r = el.getBoundingClientRect(), goal = steps.length * Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - stage.offsetHeight)));
       at = at < 0 ? goal : at + (goal - at) * 0.14;
       if (Math.abs(goal - at) < 0.001) at = goal;
       const now = Math.min(steps.length - 1, Math.floor(at + 0.02));
@@ -40,13 +41,15 @@ export function LetterStory() {
     };
     const later = () => { frame ||= requestAnimationFrame(draw); };
     const resized = () => { measure(); at = -1; later(); };
+    // a phone's address bar comes and goes while one scrolls and calls it a resize: only a new width is one
+    const turned = () => { if (innerWidth !== wide) { wide = innerWidth; resized(); } };
     measure();
     draw();
     let gone = false;
     document.fonts.ready.then(() => { if (!gone) resized(); });
     addEventListener('scroll', later, { passive: true });
-    addEventListener('resize', resized);
-    return () => { gone = true; cancelAnimationFrame(frame); removeEventListener('scroll', later); removeEventListener('resize', resized); };
+    addEventListener('resize', turned);
+    return () => { gone = true; removeEventListener('resize', turned); cancelAnimationFrame(frame); removeEventListener('scroll', later); };
   }, [language]);
 
   return (
