@@ -74,8 +74,6 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       title: 'How you learn to read',
       body: 'Each step uses only what the last one taught, so nobody has to guess.',
       steps: [
-        { title: 'A letter', body: 'Its shape and its sound.' },
-        { title: 'Its vowels', body: 'The small marks that turn b into ba, bi and bu.' },
         { title: 'A word', body: 'Letters join. This one is “door”.' },
         { title: 'A sentence', body: '“The door is big.” Now you are reading.' },
       ],
@@ -164,10 +162,8 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       title: 'Comment on apprend à lire',
       body: 'Chaque étape n’utilise que ce que la précédente a montré : personne n’a à deviner.',
       steps: [
-        { title: 'Une lettre', body: 'Sa forme et son son.' },
-        { title: 'Ses voyelles', body: 'Les petits signes qui font de b un ba, un bi ou un bou.' },
-        { title: 'Un mot', body: 'Les lettres se lient. Celui-ci veut dire « porte ».' },
-        { title: 'Une phrase', body: '« La porte est grande. » Vous lisez.' },
+        { title: 'Un mot', body: 'Les lettres se lient. Celui-ci veut dire « porte ».' },
+        { title: 'Une phrase', body: '« La porte est grande. » Vous lisez.' },
       ],
     },
     app: {
@@ -254,8 +250,6 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       title: 'كيف نتعلّم القراءة',
       body: 'كل خطوة تعتمد فقط على ما سبقها، فلا يحتاج أحد إلى التخمين.',
       steps: [
-        { title: 'حرف', body: 'شكله وصوته.' },
-        { title: 'حركاته', body: 'العلامات الصغيرة التي تغيّر صوت الحرف.' },
         { title: 'كلمة', body: 'تتصل الحروف فتصير كلمة.' },
         { title: 'جملة', body: 'وها أنت تقرأ.' },
       ],
