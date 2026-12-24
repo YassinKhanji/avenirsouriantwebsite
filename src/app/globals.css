@@ -123,14 +123,13 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .letters-sheet { font-family: var(--font-naskh), serif; color: var(--color-secondary); line-height: 1.5; }
   .letters-sheet > p { display: flex; justify-content: center; gap: 0.3em; font-size: clamp(5rem, 15vw, 12rem); }
   .letters-sheet .letters-parts { display: none; }
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .letters { height: 420svh; } }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .letters { height: 260svh; } }
   .letters[data-live] .letters-stage { position: sticky; top: 0; height: 100svh; padding-block: 5.5rem 1.5rem; }
   .letters[data-live] .letters-sheet { display: grid; place-items: center; min-height: 0; }
-  .letters[data-live] .letters-sheet > p { grid-area: 1 / 1; font-size: clamp(9rem, 14vw + 8.5rem, 23rem); line-height: 1.35; white-space: nowrap; }
+  .letters[data-live] .letters-sheet > p { grid-area: 1 / 1; font-size: clamp(8rem, min(48vw, 14vw + 8.5rem), 23rem); line-height: 1.35; white-space: nowrap; }
   .letters[data-live] .letters-join > span { grid-area: 1 / 1; }
   .letters[data-live] .letters-join { display: grid; }
   .letters[data-live] .letters-parts { display: flex; justify-content: center; }
-  .letters[data-live] .letters-sheet > p:nth-child(2) { font-size: clamp(4.5rem, min(27vw, 9vw + 6rem), 16rem); }
   .letters[data-live] .letters-sheet > .letters-small { font-size: clamp(3.6rem, 9vw + 2.2rem, 11rem); }
   .letters-sheet span { display: inline-block; }
   @media (min-width: 64rem) { .letters-stage { grid-template-columns: 0.8fr 1.2fr; gap: 4rem; } }
