@@ -78,7 +78,7 @@ function useLocal() {
 }
 
 const fieldClass = (error?: string) =>
-  `w-full min-h-12 rounded-md border bg-white px-4 py-3 text-base text-ink placeholder:text-muted ${error ? 'border-danger' : 'border-field'}`;
+  `w-full min-h-12 rounded-xl border bg-white px-4 py-3 text-base text-ink placeholder:text-muted ${error ? 'border-danger' : 'border-field'}`;
 
 /* ── Standalone Form Components ── */
 const InputField = ({
@@ -149,7 +149,7 @@ const RadioOption = ({
   description?: string;
   disabled?: boolean;
 }) => (
-  <label className={`flex min-h-12 items-start gap-3 rounded-md border bg-white p-3.5 transition-colors ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary'} ${checked ? 'border-primary bg-tint' : 'border-field'}`}>
+  <label className={`flex min-h-12 items-start gap-3 rounded-xl border bg-white p-3.5 transition-colors ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary'} ${checked ? 'border-primary bg-tint' : 'border-field'}`}>
     <input type="radio" name={name} value={value} checked={checked} onChange={onChange} disabled={disabled} className="mt-1 size-4 shrink-0 accent-primary" />
     <span className="min-w-0">
       <span className="block font-medium text-ink">{label}</span>
@@ -566,7 +566,7 @@ export default function RegisterNow() {
                     {/* SECTION 1 – REGISTRATION TYPE */}
                     <div className="mb-8 pb-6 border-b border-line">
                       <div className="mb-4">
-                        <h2 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
+                        <h2 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink">
                           {t.section1Title}
                         </h2>
                         <p className="text-body text-[0.95rem] mt-1">{t.whoAreYouRegistering} <span className="text-primary">*</span></p>
@@ -608,7 +608,7 @@ export default function RegisterNow() {
                         className="space-y-5"
                       >
                         <div className="mb-2">
-                          <h3 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
+                          <h3 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink">
                             {t.parentSectionTitle}
                           </h3>
                           <p className="text-muted text-base mt-0.5">
@@ -730,7 +730,7 @@ export default function RegisterNow() {
                         className="space-y-5"
                       >
                         <div className="mb-2">
-                          <h3 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
+                          <h3 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink">
                             {t.adultSectionTitle}
                           </h3>
                           <p className="text-muted text-base mt-0.5">
@@ -780,7 +780,7 @@ export default function RegisterNow() {
 
                           {/* Mandatory 18+ Warning Banner if under 18 */}
                           {isAdultUnder18 && (
-                            <button type="button" onClick={() => setPathway('parent')} className="btn btn-green mt-3">
+                            <button type="button" onClick={() => setPathway('parent')} className="btn btn-ink mt-3">
                               {tr('Register as a parent or guardian')}
                             </button>
                           )}
@@ -868,7 +868,7 @@ export default function RegisterNow() {
                           if (validateStep1()) goToStep(2);
                         }}
                         disabled={isAdultUnder18}
-                        className="btn btn-sun gap-2 max-sm:w-full disabled:cursor-not-allowed disabled:opacity-60"
+                        className="btn btn-ink gap-2 max-sm:w-full disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {t.nextBtn}
                         <svg className={`w-5 h-5 ${isRTL ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -895,20 +895,20 @@ export default function RegisterNow() {
                       <div className="space-y-6">
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
                           <div>
-                            <h2 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
+                            <h2 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink">
                               {tr('Student and course')}
                             </h2>
                           </div>
 
                           {/* Student Tabs if multiple */}
                           {students.length > 1 && (
-                            <div className="flex flex-wrap gap-1.5 bg-tint p-1 rounded-md">
+                            <div className="flex flex-wrap gap-1.5 bg-tint p-1 rounded-xl">
                               {students.map((st, idx) => (
                                 <button
                                   key={st.id}
                                   type="button"
                                   onClick={() => setCurrentStudentTab(idx)}
-                                  className={`px-3 py-1.5 rounded-md text-[0.95rem] font-medium transition-all cursor-pointer ${
+                                  className={`px-3 py-1.5 rounded-xl text-[0.95rem] font-medium transition-all cursor-pointer ${
                                     currentStudentTab === idx
                                       ? 'bg-white text-primary'
                                       : 'text-body hover:text-ink'
@@ -1031,7 +1031,7 @@ export default function RegisterNow() {
                                             updateStudentField(sIdx, 'educationOther', '');
                                           }
                                         }}
-                                        className={`p-3.5 sm:p-4 rounded-md border transition-colors cursor-pointer ${
+                                        className={`p-3.5 sm:p-4 rounded-xl border transition-colors cursor-pointer ${
                                           isSelected
                                             ? 'border-primary bg-tint'
                                             : elig.eligible
@@ -1162,7 +1162,7 @@ export default function RegisterNow() {
                       /* PATH B: Adult Education & Course Selection */
                       <div className="space-y-6">
                         <div className="border-b border-line pb-4">
-                          <h2 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
+                          <h2 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink">
                             {tr('Your studies and your course')}
                           </h2>
                         </div>
@@ -1216,7 +1216,7 @@ export default function RegisterNow() {
                                 <div
                                   key={course.id}
                                   onClick={() => setAdultInfo({ ...adultInfo, courseId: course.id })}
-                                  className={`p-4 rounded-md border transition-colors cursor-pointer ${
+                                  className={`p-4 rounded-xl border transition-colors cursor-pointer ${
                                     isSelected
                                       ? 'border-primary bg-tint'
                                       : 'border-line bg-white hover:border-primary'
@@ -1276,7 +1276,7 @@ export default function RegisterNow() {
                         onClick={() => {
                           if (validateStep2()) goToStep(3);
                         }}
-                        className="btn btn-sun gap-2 max-sm:w-full disabled:cursor-not-allowed disabled:opacity-60"
+                        className="btn btn-ink gap-2 max-sm:w-full disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {t.nextBtn}
                         <svg className={`w-5 h-5 ${isRTL ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1300,7 +1300,7 @@ export default function RegisterNow() {
                     className="space-y-6"
                   >
                     <div className="border-b border-line pb-4">
-                      <h2 className="font-heading text-[2rem] font-semibold leading-tight text-ink">
+                      <h2 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink">
                         {t.paymentSectionTitle}
                       </h2>
                       <p className="text-muted text-base mt-0.5">
@@ -1309,7 +1309,7 @@ export default function RegisterNow() {
                     </div>
 
                     {/* SECTION 5 – PAYMENT METHOD */}
-                    <div className="bg-tint border border-line rounded-md p-4 sm:p-5">
+                    <div className="bg-tint border border-line rounded-xl p-4 sm:p-5">
                       <p className="mb-2 font-medium text-ink">{t.paymentMethodLabel} <span aria-hidden className="text-primary">*</span></p>
                       <div role="radiogroup" aria-label={t.paymentMethodLabel} className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         {PAYMENT_METHODS.map((pm) => (
@@ -1346,7 +1346,7 @@ export default function RegisterNow() {
                     </div>
 
                     {/* SUMMARY REVIEW CARD */}
-                    <div className="bg-white border border-line rounded-md p-4 sm:p-6 space-y-4">
+                    <div className="bg-white border border-line rounded-xl p-4 sm:p-6 space-y-4">
                       <div className="flex items-center justify-between border-b border-line pb-3">
                         <h3 className="font-medium text-ink text-[0.95rem] flex items-center gap-2">
                           {tr('Your registration')}
@@ -1390,7 +1390,7 @@ export default function RegisterNow() {
                               const course = getCourseById(st.courseId);
                               const assignedSession = course ? getAssignedSession(course, st.gender) : undefined;
                               return (
-                                <div key={st.id} className="bg-tint rounded-md p-3 text-[0.95rem] text-body space-y-0.5 border border-line">
+                                <div key={st.id} className="bg-tint rounded-xl p-3 text-[0.95rem] text-body space-y-0.5 border border-line">
                                   <p className="font-medium text-ink text-[0.95rem]">
                                     {st.fullName}, <span dir="ltr">{st.dateOfBirth}</span>
                                   </p>
@@ -1405,7 +1405,7 @@ export default function RegisterNow() {
                               );
                             })
                           ) : (
-                            <div className="bg-tint rounded-md p-3 text-[0.95rem] text-body space-y-0.5 border border-line">
+                            <div className="bg-tint rounded-xl p-3 text-[0.95rem] text-body space-y-0.5 border border-line">
                               <p className="font-medium text-ink text-[0.95rem]">
                                 {adultInfo.fullName}, <span dir="ltr">{adultInfo.dateOfBirth}</span>
                               </p>
@@ -1423,7 +1423,7 @@ export default function RegisterNow() {
                     </div>
 
                     {/* SECTION 6 – REGISTRATION CONFIRMATION */}
-                    <div className="bg-tint rounded-md p-4 sm:p-5">
+                    <div className="bg-tint rounded-xl p-4 sm:p-5">
                       <label className="flex items-start gap-3 cursor-pointer">
                         <input
                           type="checkbox"
@@ -1462,7 +1462,7 @@ export default function RegisterNow() {
                         type="button"
                         onClick={handleSubmit}
                         disabled={isSubmitting}
-                        className="btn btn-sun gap-2 max-sm:w-full disabled:cursor-not-allowed disabled:opacity-60"
+                        className="btn btn-ink gap-2 max-sm:w-full disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         {isSubmitting ? (
                           <>
@@ -1499,7 +1499,7 @@ export default function RegisterNow() {
                     <div className="py-6 text-center">
                       <span aria-hidden className="mx-auto mb-6 block size-6 rotate-45 bg-secondary" />
 
-                      <h2 className="font-heading text-[2rem] font-semibold leading-tight text-ink mb-2">
+                      <h2 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-ink mb-2">
                         {t.regReceivedTitle}
                       </h2>
                       <p className="text-body text-[0.95rem] mb-3 max-w-lg mx-auto font-medium leading-relaxed">
@@ -1517,7 +1517,7 @@ export default function RegisterNow() {
                       </div>
 
                       {/* Prominent Attendee & Student Details Card */}
-                      <div className="my-6 max-w-xl mx-auto bg-white border border-line rounded-md p-4 sm:p-6 text-start space-y-4">
+                      <div className="my-6 max-w-xl mx-auto bg-white border border-line rounded-xl p-4 sm:p-6 text-start space-y-4">
                         <div className="flex flex-wrap items-center justify-between border-b border-line pb-3 gap-1">
                           <h3 className="font-medium text-ink text-[0.95rem] flex items-center gap-2">
                             {t.attendeeSummary}
@@ -1562,7 +1562,7 @@ export default function RegisterNow() {
                                 const course = getCourseById(st.courseId);
                                 const assignedSession = course ? getAssignedSession(course, st.gender) : undefined;
                                 return (
-                                  <div key={idx} className="bg-tint rounded-md p-3 sm:p-3.5 border border-line text-[0.95rem] space-y-1">
+                                  <div key={idx} className="bg-tint rounded-xl p-3 sm:p-3.5 border border-line text-[0.95rem] space-y-1">
                                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                                       <span className="font-medium text-ink text-[0.95rem]">{st.fullName}</span>
                                       <span dir="ltr">{st.dateOfBirth}</span>
@@ -1577,7 +1577,7 @@ export default function RegisterNow() {
                                 );
                               })
                             ) : (
-                              <div className="bg-tint rounded-md p-3 sm:p-3.5 border border-line text-[0.95rem] space-y-1">
+                              <div className="bg-tint rounded-xl p-3 sm:p-3.5 border border-line text-[0.95rem] space-y-1">
                                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                                   <span className="font-medium text-ink text-[0.95rem]">{adultInfo.fullName}</span>
                                   <span dir="ltr">{adultInfo.dateOfBirth}</span>
@@ -1600,7 +1600,7 @@ export default function RegisterNow() {
                       <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
                         <TransitionLink
                           href="/"
-                          className="btn btn-green"
+                          className="btn btn-ink"
                         >
                           {tr('Back to the home page')}
                         </TransitionLink>
