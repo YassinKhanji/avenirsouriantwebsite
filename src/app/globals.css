@@ -97,7 +97,7 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .course-face > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
   .course .course-face > img { aspect-ratio: 4 / 5; transform: scale(1.05) translate(calc(var(--mx) * -1.4%), calc(var(--my) * -1.4%)); transition: transform 0.7s var(--ease); }
   .course-words { z-index: 1; padding: 1.6rem 1.6rem 0; }
-  .course-words :is(h2, h3) { margin-top: 0.2rem; font-size: clamp(1.6rem, 1.3rem + 0.6vw, 1.9rem); line-height: 1.14; font-weight: 600; letter-spacing: -0.018em; max-width: 11.5em; text-wrap: pretty; }
+  .course-words :is(h2, h3) { margin-top: 0.2rem; font-size: clamp(1.6rem, 1.3rem + 0.6vw, 1.9rem); line-height: 1.14; font-weight: 600; letter-spacing: -0.018em; max-width: 9.6em; text-wrap: pretty; }
   [dir="rtl"] .course-words :is(h2, h3) { letter-spacing: 0; line-height: 1.45; }
   .course-words a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
   .course-foot { z-index: 1; display: flex; align-items: start; justify-content: space-between; gap: 1rem; margin: 0 0.75rem 0.75rem; padding: 0.9rem 1.1rem; border-radius: 0.75rem; background: var(--color-paper); color: var(--color-ink); font-size: 0.95rem; line-height: 1.4; }

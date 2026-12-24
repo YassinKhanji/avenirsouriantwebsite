@@ -52,7 +52,7 @@ export default function Footer() {
           </ul>
         </nav>
       </div>
-      <p className="wrap pb-10 text-[0.95rem] text-white/80">© {new Date().getFullYear()} {t.brandName}. {t.footer.copyright}</p>
+      <p suppressHydrationWarning className="wrap pb-10 text-[0.95rem] text-white/80">© {new Date().getFullYear()} {t.brandName}. {t.footer.copyright}</p>
     </footer>
   );
 }

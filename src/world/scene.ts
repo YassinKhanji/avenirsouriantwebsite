@@ -132,7 +132,7 @@ export function startWorld(canvas: HTMLCanvasElement): World {
     stop: () => { R.dispose(); scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); },
     draw(t) {
       const { open, rise, dive, end } = st;
-      sun.position.set(home.x, home.y - 3.4 * (1 - rise) - (1 - Math.min(1, dive * 1.7)) * low + Math.sin(t * 0.6) * 0.02 + dive * 0.7, -0.75);
+      sun.position.set(home.x, home.y - 3.4 * (1 - rise) - (1 - Math.min(1, dive * 1.7)) * low + Math.sin(t * 0.6) * 0.02 + dive * 0.7, -2.05); // behind the near hill, so it rises out of the land
       rays.forEach(({ g, a }, i) => {
         const k = spring((rise - 0.42 - i * 0.022) / 0.3), d = k - 1 + Math.sin(t * 1.3 + i * 1.7) * 0.022 * k + end * 0.12;
         g.position.set(Math.cos(a) * d, Math.sin(a) * d, 0); g.scale.setScalar(Math.max(0.001, k * (0.78 + 0.22 * Math.min(1, dive * 1.7))));
