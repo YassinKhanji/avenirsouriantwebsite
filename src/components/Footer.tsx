@@ -15,13 +15,13 @@ export default function Footer() {
       <div className="wrap grid gap-x-16 gap-y-10 py-14 md:grid-cols-[1.3fr_1fr_0.8fr]">
         <div>
           <Image src="/images/logo.png" alt="" width={667} height={392} className="h-16 w-auto brightness-0 invert" />
-          <p className="mt-4 font-heading text-[1.6rem] font-medium leading-none">{t.brandName}</p>
+          <p className="mt-4 text-xl font-semibold leading-none">{t.brandName}</p>
           <p className="mt-4 leading-relaxed"><span dir="ltr">1325 Rue Cartier, Saint-Laurent, QC H4L 2N6</span><br />
             <a href="https://maps.google.com/?q=1325+Rue+Cartier,+Saint-Laurent,+QC+H4L+2N6" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">{t.footer.viewMap}</a>
           </p>
         </div>
         <div>
-          <h2 className="font-heading text-[1.4rem] font-medium leading-none">{t.footer.questions}</h2>
+          <h2 className="text-lg font-semibold leading-none">{t.footer.questions}</h2>
           <ul className="mt-4 space-y-2" >
             <li><a href="tel:+15145815305" dir="ltr" className={line}>(514) 581-5305</a></li>
             <li><a href="tel:+14387651289" dir="ltr" className={line}>(438) 765-1289</a></li>
@@ -43,7 +43,7 @@ export default function Footer() {
           </div>
         </div>
         <nav aria-label={t.footer.quickLinks}>
-          <h2 className="font-heading text-[1.4rem] font-medium leading-none">{t.footer.quickLinks}</h2>
+          <h2 className="text-lg font-semibold leading-none">{t.footer.quickLinks}</h2>
           <ul className="mt-4 space-y-2">
             <li><Link href="/programs/" className={line}>{t.nav.programs}</Link></li>
             <li><Link href="/#centre" className={line}>{t.nav.centre}</Link></li>

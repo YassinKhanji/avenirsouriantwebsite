@@ -1,16 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Markazi_Text, Readex_Pro } from "next/font/google";
+import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic, Literata, Noto_Naskh_Arabic } from "next/font/google";
 import "./globals.css";
+import { PageChange } from '@/components/PageChange';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 
-// Both families were drawn for Latin and Arabic together, so the three languages of the site look like one voice.
-const markazi = Markazi_Text({ variable: "--font-markazi", subsets: ["latin", "latin-ext", "arabic"] });
-const readex = Readex_Pro({ variable: "--font-readex", subsets: ["latin", "latin-ext", "arabic"] });
+// Headlines are set like a book: Literata, drawn for reading books, and a classic Naskh, the hand Arabic is printed and taught in.
+// Texts, forms and buttons use Plex, one design for both scripts.
+const literata = Literata({ variable: "--font-literata", subsets: ["latin", "latin-ext"], axes: ["opsz"] });
+const naskh = Noto_Naskh_Arabic({ variable: "--font-naskh", subsets: ["arabic"] });
+const plex = IBM_Plex_Sans({ variable: "--font-plex", subsets: ["latin", "latin-ext"], weight: ["400", "500", "600"] });
+const plexArabic = IBM_Plex_Sans_Arabic({ variable: "--font-plex-arabic", subsets: ["arabic"], weight: ["400", "500", "600"], preload: false });
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#ffc14d",
 };
 
 export const metadata: Metadata = {
@@ -98,7 +102,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/icon-48.png" type="image/png" sizes="48x48" />
@@ -109,9 +113,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdSchema) }}
         />
       </head>
-      <body className={`${markazi.variable} ${readex.variable} font-sans antialiased text-body bg-white min-h-screen flex flex-col`}>
+      <body className={`${literata.variable} ${naskh.variable} ${plex.variable} ${plexArabic.variable} font-sans antialiased text-body min-h-screen flex flex-col`}>
         <LanguageProvider>
-          {children}
+          <PageChange>{children}</PageChange>
         </LanguageProvider>
       </body>
     </html>

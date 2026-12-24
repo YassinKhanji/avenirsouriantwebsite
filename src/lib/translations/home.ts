@@ -31,6 +31,7 @@ export interface HomeTranslations {
     none: string;
   };
   method: { title: string; body: string; steps: { title: string; body: string }[] };
+  app: { title: string; body: string; points: { title: string; body: string }[]; parents: string; free: string; tryIt: string; card: string; alt: string };
   centre: { title: string; body: string; photo: string; address: string; map: string; stats: { val: string; label: string }[] };
   parents: { title: string; items: { name: string; quote: string }[] };
   questions: { title: string; items: { q: string; a: string }[] };
@@ -78,6 +79,20 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         { title: 'A word', body: 'Letters join. This one is “door”.' },
         { title: 'A sentence', body: '“The door is big.” Now you are reading.' },
       ],
+    },
+    app: {
+      title: 'Practise at home with the free Minna app',
+      body: 'Minna is our own Arabic learning app, and it comes with every Arabic course. Its AI tutor practises with you between classes, for as long as you like.',
+      points: [
+        { title: 'It listens', body: 'Say a sound or a word, and hear at once if it was clear.' },
+        { title: 'It guides your hand', body: 'Write a letter with your finger, stroke by stroke.' },
+        { title: 'It remembers', body: 'Words come back for review before you forget them.' },
+      ],
+      parents: 'For a child, a parent creates the profile and decides if the microphone is used.',
+      free: 'Free. It opens in your browser, with nothing to install.',
+      tryIt: 'Try Minna’s first lesson',
+      card: 'Minna app included, free',
+      alt: 'Three screens of the Minna app: seeing a letter, writing it and choosing its sound',
     },
     centre: {
       title: 'The centre',
@@ -153,6 +168,20 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         { title: 'Une phrase', body: '« La porte est grande. » Vous lisez.' },
       ],
     },
+    app: {
+      title: 'Exercez-vous à la maison avec l’application Minna, gratuite',
+      body: 'Minna est notre propre application pour apprendre l’arabe, et elle est comprise dans chaque cours d’arabe. Son tuteur IA s’exerce avec vous entre les cours, aussi longtemps que vous le voulez.',
+      points: [
+        { title: 'Il vous écoute', body: 'Dites un son ou un mot, et sachez tout de suite s’il était clair.' },
+        { title: 'Il guide votre main', body: 'Écrivez une lettre du bout du doigt, trait par trait.' },
+        { title: 'Il se souvient', body: 'Les mots reviennent en révision avant que vous les oubliiez.' },
+      ],
+      parents: 'Pour un enfant, c’est un parent qui crée le profil et qui décide si le micro est utilisé.',
+      free: 'Gratuit. L’application s’ouvre dans votre navigateur, sans rien installer.',
+      tryIt: 'Essayer Minna',
+      card: 'Application Minna incluse, gratuite',
+      alt: 'Trois écrans de l’application Minna : voir une lettre, l’écrire et reconnaître son son',
+    },
     centre: {
       title: 'Le centre',
       body: 'Nos salles de classe sont à Saint-Laurent, à Montréal. Venez voir où votre enfant apprendra et rencontrer celles et ceux qui y enseignent.',
@@ -226,6 +255,20 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         { title: 'كلمة', body: 'تتصل الحروف فتصير كلمة.' },
         { title: 'جملة', body: 'وها أنت تقرأ.' },
       ],
+    },
+    app: {
+      title: 'تدرّب في البيت مع تطبيق «مِنّا» المجاني',
+      body: '«مِنّا» هو تطبيقنا الخاص لتعلّم العربية، وتحصل عليه مع كل دورة عربية. معلّمه المدعوم بالذكاء الاصطناعي يتدرّب معك بين الحصص، قدر ما تشاء.',
+      points: [
+        { title: 'يستمع إليك', body: 'انطق صوتاً أو كلمة، واعرف فوراً إن كان نطقك واضحاً.' },
+        { title: 'يوجّه يدك', body: 'اكتب الحرف بإصبعك، خطوة بعد خطوة.' },
+        { title: 'يتذكّر عنك', body: 'تعود الكلمات للمراجعة قبل أن تنساها.' },
+      ],
+      parents: 'للأطفال، ينشئ أحد الوالدين الحساب ويقرّر استخدام الميكروفون.',
+      free: 'مجاني، ويفتح في المتصفح دون تثبيت. واجهته بالإنجليزية أو الفرنسية.',
+      tryIt: 'جرّب «مِنّا»',
+      card: 'يشمل تطبيق «مِنّا» مجاناً',
+      alt: 'ثلاث شاشات من تطبيق «مِنّا»: رؤية الحرف وكتابته وتمييز صوته',
     },
     centre: {
       title: 'المركز',

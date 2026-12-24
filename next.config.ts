@@ -4,6 +4,7 @@ import path from "path";
 
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  experimental: { viewTransition: true },
   images: {
     unoptimized: true,
   },
