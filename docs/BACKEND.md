@@ -73,8 +73,8 @@ Every read and write is one action of `POST do/` `{ action, input }` → `{ data
 | `classes.save` | `id?`, `title`, `courseId`, `teacherId`, `room`, `capacity`, `priceCents`, `active` | office |
 | `sessions.add` | `classId`, `from`, `to`, `weekdays` (0 Sunday to 6), `starts`, `ends`, `room?` | office |
 | `sessions.update` | `id`, `date?`, `starts?`, `ends?`, `room?`, `cancelled?`, `note?` (the reason: families see it) | office; a teacher only `cancelled` and `note` |
-| `enrolments.set` | `classId`, `studentId`, `active` | office. `class_full` |
-| `attendance.save` | `sessionId`, `marks: [{ studentId, mark }]` (present, late, absent, excused) | all. `closed` (to come, or cancelled) |
+| `enrolments.set` | `classId`, `studentId`, `active`, `since?` (a date, when they already came before being entered here) | office. `class_full` |
+| `attendance.save` | `sessionId`, `marks: [{ studentId, mark }]` (present, late, absent, excused) | all. `closed` (to come, or cancelled). `not_found`: a day before the learner's `since` (in `classes.get` students) that has no mark yet |
 | `notes.add` / `.share` | `classId`, `studentId`, `body`, `shared` / `id`, `shared` | all; `shared: false` is never sent to the family |
 | `announcements.list` | | all |
 | `announcements.add` / `.archive` | `classId?` (none: every family), `texts: { fr: { title, body }, en?, ar? }` / `id`, `archived` | office |

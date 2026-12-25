@@ -144,6 +144,7 @@ create table if not exists centre.enrolments (
   class_id   uuid not null references centre.classes(id) on delete cascade,
   student_id uuid not null references centre.students(id),
   active     boolean not null default true,
+  since      date not null default (now() at time zone 'America/Toronto')::date, -- class days before it are not theirs to attend or pay
   created_at timestamptz not null default now(),
   primary key (class_id, student_id)
 );

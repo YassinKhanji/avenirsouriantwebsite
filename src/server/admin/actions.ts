@@ -57,8 +57,8 @@ export type ClassSession = {
   id: string; classId: string; title: string; teacher: string | null; date: string; starts: string; ends: string; room: string; cancelled: boolean; note: string; enrolled: number; marked: number;
 };
 const SESSIONS = `select s.id, s.class_id as "classId", c.title, t.name as teacher, s.on_date as date, s.starts, s.ends, coalesce(nullif(s.room, ''), c.room) as room, s.cancelled, s.note,
-  (select count(*) from centre.enrolments e where e.class_id = c.id and e.active) as enrolled,
-  (select count(*) from centre.attendance a join centre.enrolments e on e.class_id = c.id and e.student_id = a.student_id and e.active where a.session_id = s.id) as marked
+  (select count(*) from centre.enrolments e where e.class_id = c.id and e.active and e.since <= s.on_date) as enrolled,
+  (select count(*) from centre.attendance a join centre.enrolments e on e.class_id = c.id and e.student_id = a.student_id and e.active and e.since <= s.on_date where a.session_id = s.id) as marked
   from centre.sessions s join centre.classes c on c.id = s.class_id left join centre.staff t on t.id = c.teacher_id`;
 
 export type ClassRow = { id: string; courseId: string; title: string; teacherId: number | null; teacher: string | null; room: string; capacity: number | null; priceCents: number | null; active: boolean; enrolled: number };
@@ -76,13 +76,15 @@ const LANGUAGES = ['en', 'fr', 'ar'] as const;
 /** The teacher's own id, or null for the office: the queries below then show everything. */
 const mine = (staff: Staff) => (staff.role === 'teacher' ? staff.id : null);
 
-/** Puts a student in a class, unless it is full or closed. */
-async function enrol(db: Db, classId: string, studentId: string) {
+/** Puts a student in a class, unless it is full or closed. They count from today, or from `since`; coming back starts anew. */
+async function enrol(db: Db, classId: string, studentId: string, since: string | null = null) {
   const [c] = await rows<{ capacity: number | null; active: boolean }>('select capacity, active from centre.classes where id = $1 for update', [classId], db);
   if (!c || !c.active) throw new Refusal(404, 'not_found');
   const [others] = await rows<{ n: number }>('select count(*) as n from centre.enrolments where class_id = $1 and active and student_id <> $2', [classId, studentId], db);
   if (c.capacity !== null && others.n >= c.capacity) throw new Refusal(409, 'class_full');
-  await rows('insert into centre.enrolments (class_id, student_id) values ($1, $2) on conflict (class_id, student_id) do update set active = true', [classId, studentId], db);
+  await rows(
+    `insert into centre.enrolments as e (class_id, student_id, since) values ($1, $2, coalesce($3::date, ${TODAY})) on conflict (class_id, student_id)
+     do update set active = true, since = case when e.active and $3::date is null then e.since else excluded.since end`, [classId, studentId, since], db);
 }
 
 export const actions = {
@@ -217,8 +219,8 @@ export const actions = {
     const [[info], sessions, students, attendance, notes] = await Promise.all([
       rows<ClassRow>(`${CLASSES} where c.id = $1`, [key]),
       rows<ClassSession>(`${SESSIONS} where s.class_id = $1 order by s.on_date, s.starts`, [key]),
-      rows<{ id: string; fullName: string; dateOfBirth: string | null; active: boolean }>(
-        `select s.id, s.full_name as "fullName", s.date_of_birth as "dateOfBirth", e.active
+      rows<{ id: string; fullName: string; dateOfBirth: string | null; active: boolean; since: string }>(
+        `select s.id, s.full_name as "fullName", s.date_of_birth as "dateOfBirth", e.active, e.since
          from centre.enrolments e join centre.students s on s.id = e.student_id where e.class_id = $1 order by s.full_name`, [key]),
       rows<{ sessionId: string; studentId: string; mark: Mark }>(
         `select a.session_id as "sessionId", a.student_id as "studentId", a.mark
@@ -280,7 +282,7 @@ export const actions = {
   'enrolments.set': write(OFFICE, (_s, i) =>
     tx(async (db) => {
       const [classId, studentId] = [id(i, 'classId'), id(i, 'studentId')];
-      if (flag(i, 'active')) await enrol(db, classId, studentId);
+      if (flag(i, 'active')) await enrol(db, classId, studentId, maybe(i, 'since', () => date(i, 'since')) ?? null);
       else mustExist(await rows('update centre.enrolments set active = false where class_id = $1 and student_id = $2 returning student_id', [classId, studentId], db));
     })),
 
@@ -303,7 +305,9 @@ export const actions = {
                select 1 from centre.enrolments o join centre.classes oc on oc.id = o.class_id join centre.students os on os.id = o.student_id
                where o.active and oc.active and os.id <> s.id and os.account_id = s.account_id) then 0.9 else 1 end)::int else 0 end
            from centre.enrolments e join centre.classes c on c.id = e.class_id join centre.students s on s.id = e.student_id
-           where e.class_id = $5 and e.student_id = $2
+           -- not for a day before they joined, unless a mark already there is being corrected
+           where e.class_id = $5 and e.student_id = $2 and (e.since <= (select on_date from centre.sessions where id = $1)
+             or exists (select 1 from centre.attendance where session_id = $1 and student_id = $2))
            on conflict (session_id, student_id) do update set mark = excluded.mark,
              -- here to late keeps the amount already counted
              cents = case when attendance.cents > 0 and excluded.cents > 0 then attendance.cents else excluded.cents end, marked_by = excluded.marked_by, marked_at = now() returning student_id`,
