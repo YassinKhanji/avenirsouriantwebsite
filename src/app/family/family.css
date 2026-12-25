@@ -1,0 +1,75 @@
+/* The family area: the site's paper, letters and sun, without its scenery. Everything here starts with .fam */
+.fam { --edge: #6f8a83; --mint: #cfe8dc; display: flex; flex-direction: column; flex: 1; background: var(--color-paper); font-size: 1.0625rem; line-height: 1.5; }
+.fam :is(h1, h2) { font-weight: 600; color: var(--color-ink); letter-spacing: -0.015em; line-height: 1.14; text-wrap: balance; }
+.fam h1 { font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem); } .fam h2 { font-size: 1.4rem; }
+[dir="rtl"] .fam :is(h1, h2) { letter-spacing: 0; line-height: 1.5; }
+.fam small { font-size: 0.95rem; color: var(--color-muted); } .fam em { font-style: normal; }
+.fam button { cursor: pointer; }
+.fam-in { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
+.fam-page { padding-block: 1.6rem 7.5rem; }
+.fam-head[data-sunny] { background: var(--color-secondary); } .fam-head[data-sunny] svg :is(.logo-sun, .logo-book, path) { fill: var(--color-ink); }
+.fam-links { display: none; }
+.fam-icon { width: 1.6rem; height: 1.6rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.fam-bar { position: fixed; z-index: 5; inset: auto 0 0; display: flex; background: var(--color-paper); border-top: 1px solid var(--color-line); padding-bottom: env(safe-area-inset-bottom); view-transition-name: fam-bar; }
+.fam-bar a { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 0.1rem; padding: 0.55rem 0.1rem 0.6rem; font-size: 0.84rem; font-weight: 500; color: var(--color-muted); }
+.fam-bar a > span { padding: 0.15rem 1rem; border-radius: 99px; transition: background-color 0.25s; } .fam-bar [aria-current] { color: var(--color-ink); font-weight: 600; } .fam-bar [aria-current] > span { background: var(--color-secondary); }
+.fam-sun { position: relative; background: var(--color-secondary); color: var(--color-ink); font-size: 1.1rem; }
+.fam-sun::after { content: ""; position: absolute; inset: auto 0 -1px; height: clamp(1.6rem, 4vw, 3.4rem); background: var(--color-paper); clip-path: ellipse(80% 100% at 62% 100%); }
+.fam-sun > div { padding-block: 1rem 5rem; } .fam-sun h1 { margin-block: 0.25rem 0.4rem; font-size: clamp(2.3rem, 1.7rem + 3vw, 3.9rem); }
+.fam-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.6rem; }
+.fam-news { display: flex; gap: 0.9rem; padding: 1rem 1.1rem; margin-bottom: 1rem; border-radius: 1.25rem; background: var(--mint); color: var(--color-ink); } .fam-news b { display: block; font-weight: 600; } .fam-news + .fam-two { margin-top: 2.2rem; }
+.fam-rows { margin-top: 0.5rem; } .fam-rows > li + li { border-top: 1px solid var(--color-line); }
+.fam-rows > li > * { display: flex; width: 100%; min-height: 4.5rem; align-items: center; gap: 0.9rem; padding-block: 0.8rem; text-align: start; }
+.fam-rows span { flex: 1; min-width: 0; } .fam-rows b, .fam-day b { display: block; font-weight: 600; font-size: 1.1rem; line-height: 1.35; color: var(--color-ink); } .fam-rows small { display: block; } .fam-rows strong { font-weight: 600; color: var(--color-ink); }
+.fam-face { width: 3.4rem; height: 3.4rem; flex: none; border-radius: 1.1rem; } .fam-face[data-large] { width: 4.6rem; height: 4.6rem; border-radius: 1.5rem; }
+.fam-tag { display: inline-block; flex: none; padding: 0.15rem 0.7rem; border-radius: 99px; font-size: 0.92rem; font-weight: 600; background: var(--color-secondary-light); color: #7a4a00; }
+.fam-tag[data-is="placed"] { background: var(--mint); color: var(--color-pine); } .fam-tag[data-is="waitlist"] { background: #e6ece8; color: #36504a; } .fam-tag[data-is="declined"] { background: #fbe4e1; color: #8f1d16; }
+.fam-link { display: inline-flex; min-height: 2.75rem; align-items: center; font-weight: 600; color: var(--color-ink); text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.fam-back { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; font-weight: 600; color: var(--color-ink); }
+.fam-empty { margin-top: 0.6rem; color: var(--color-muted); }
+.fam-quote { margin-top: 0.8rem; font: 500 1.25rem/1.5 var(--font-literata), var(--font-naskh), serif; color: var(--color-ink); }
+.fam-suns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem 0.3rem; max-width: 34rem; margin-top: 1rem; text-align: center; font-size: 0.92rem; line-height: 1.35; } .fam-suns svg { width: 2.7rem; height: 2.7rem; margin: 0 auto 0.2rem; color: var(--color-secondary); } .fam-suns [data-away] svg { color: var(--edge); } .fam-suns b { display: block; font-weight: 600; color: var(--color-ink); }
+.fam-facts { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr); gap: 0.75rem 1.4rem; margin-top: 1.4rem; } .fam-facts dt { color: var(--color-muted); } .fam-facts dd { font-weight: 500; color: var(--color-ink); overflow-wrap: anywhere; }
+.fam-day { display: grid; grid-template-columns: 3.8rem minmax(0, 1fr); gap: 1rem; padding-block: 1.1rem; } .fam-day + .fam-day { border-top: 1px solid var(--color-line); }
+.fam-day > p { align-self: start; text-align: center; line-height: 1.2; font-weight: 500; color: var(--color-muted); } .fam-day > p b { font: 600 1.9rem/1.15 var(--font-literata), serif; } .fam-day[data-today] > p { padding-block: 0.5rem; border-radius: 1rem; background: var(--color-secondary); color: var(--color-ink); }
+.fam-day > div { display: grid; gap: 0.9rem; } .fam-day small { display: inline-block; } .fam-day [data-off] { text-decoration: line-through; }
+.fam-owe { padding: 1.6rem 1.4rem; border-radius: 1.5rem; background: var(--color-pine); color: #e3efe9; } .fam .fam-owe h2 { font: 500 1rem/1.4 inherit; font-family: inherit; color: #cfe0d9; }
+.fam-sum { font: 600 3.4rem/1.15 var(--font-literata), var(--font-naskh), serif; letter-spacing: -0.02em; color: #fff; } .fam-sum-word { font-size: 2.2rem; } .fam-owe ul { margin-top: 1.1rem; } .fam-owe li { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.55rem; border-top: 1px solid rgb(255 255 255 / 0.18); }
+.fam-soft { box-shadow: inset 0 0 0 1.5px var(--edge); color: var(--color-ink); }
+.fam-pick, .fam-times { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; margin-top: 1rem; } .fam-pick { max-width: 26rem; }
+:is(.fam-pick, .fam-times) button { min-height: 3.3rem; border-radius: 1rem; box-shadow: inset 0 0 0 1.5px var(--edge); font-weight: 600; color: var(--color-ink); transition: background-color 0.2s; } :is(.fam-pick, .fam-times) [aria-pressed="true"] { background: var(--color-secondary); box-shadow: none; } .fam-times :disabled { opacity: 0.6; }
+.fam-sheet { position: fixed; inset: auto 0 0; width: 100%; max-width: none; max-height: 92dvh; margin: 0; overflow: auto; border-radius: 1.75rem 1.75rem 0 0; background: var(--color-paper); color: var(--color-body); translate: 0 100%; transition: translate 0.38s var(--ease), opacity 0.25s, display 0.38s allow-discrete, overlay 0.38s allow-discrete; } .fam-sheet > div { padding: 1.6rem 1.25rem calc(1.6rem + env(safe-area-inset-bottom)); }
+.fam-sheet::backdrop { background: rgb(11 58 49 / 0.5); opacity: 0; transition: opacity 0.3s, display 0.38s allow-discrete, overlay 0.38s allow-discrete; } .fam-sheet[open] { translate: none; } .fam-sheet[open]::backdrop { opacity: 1; }
+@starting-style { .fam-sheet[open] { translate: 0 100%; } .fam-sheet[open]::backdrop { opacity: 0; } }
+.fam-toast { position: fixed; z-index: 30; inset: auto 1rem calc(6.2rem + env(safe-area-inset-bottom)); display: flex; min-height: 3.4rem; max-width: 28rem; align-items: center; justify-content: space-between; gap: 1rem; margin-inline: auto; padding: 0.4rem 1.2rem; border-radius: 1.1rem; background: var(--color-ink); color: #fff; opacity: 0; translate: 0 1rem; visibility: hidden; transition: opacity 0.25s, translate 0.3s var(--ease), visibility 0s 0.25s; } .fam-toast[data-on] { opacity: 1; translate: none; visibility: visible; transition-delay: 0s; } .fam-toast button { min-height: 2.75rem; font-weight: 600; text-decoration: underline; }
+.fam-wait { display: grid; gap: 1.2rem; } .fam-wait i { height: 4.5rem; border-radius: 1.25rem; background: var(--color-tint); animation: fam-breathe 1.6s ease-in-out infinite alternate; } .fam-wait i:first-child { height: 11rem; } @keyframes fam-breathe { to { opacity: 0.45; } }
+.fam-trouble { max-width: 40rem; padding-top: 4rem; } .fam-trouble h1 + p { margin-top: 0.6rem; }
+::view-transition-old(.fam-out-view) { animation: fam-fade 0.16s both reverse; } ::view-transition-new(.fam-in-view) { animation: fam-fade 0.24s 0.06s both; } @keyframes fam-fade { from { opacity: 0; } }
+@media (max-width: 23rem) { .fam-bar a { font-size: 0.78rem; } .fam-rows > li > * { gap: 0.7rem; } .fam-rows .fam-tag { padding-inline: 0.5rem; font-size: 0.85rem; } .fam-facts { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; } .fam-facts dd { margin-bottom: 0.7rem; } }
+@media (min-width: 60rem) {
+  .fam-bar { display: none; } .fam-links { display: flex; gap: 0.3rem; } .fam-links a { display: flex; min-height: 2.75rem; align-items: center; padding-inline: 1rem; border-radius: 99px; font-weight: 500; color: var(--color-ink); transition: background-color 0.25s, color 0.25s; } .fam-links [aria-current] { background: var(--color-ink); color: #fff; }
+  .fam-page { padding-block: 2.6rem 5rem; } .fam-two { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 5rem; align-items: start; } .fam-sun > div { padding-block: 1.8rem 6.2rem; } .fam-suns { grid-template-columns: repeat(8, 1fr); max-width: none; }
+  .fam-sheet { inset: 0; width: 32rem; height: fit-content; margin: auto; border-radius: 1.75rem; translate: 0 2rem; opacity: 0; } .fam-sheet[open] { opacity: 1; } .fam-sheet > div { padding: 2rem; } .fam-toast { bottom: 2rem; }
+  @starting-style { .fam-sheet[open] { translate: 0 2rem; opacity: 0; } }
+}
+@media (hover: hover) { .fam-rows :is(a, button):hover b { text-decoration: underline; text-underline-offset: 0.2em; } }
+/* one question on each screen */
+.fam-ask { max-width: 32.5rem; } .fam-ask h1:focus { outline: none; } .fam[data-asking] :is(.fam-bar, .fam-links) { display: none; } .fam[data-asking] .fam-page { padding-block: 0.4rem 4rem; }
+.fam-ask :is(label, .fam-label) { display: block; margin-top: 1.5rem; font-weight: 600; color: var(--color-ink); }
+.fam-field { display: block; width: 100%; min-height: 3.5rem; margin-top: 0.45rem; padding: 0.7rem 1.1rem; border: 1.5px solid var(--edge); border-radius: 1rem; background: #fff; color: var(--color-ink); font-size: 1.125rem; font-weight: 400; } .fam-field[aria-invalid] { border-color: var(--color-danger); } [dir="rtl"] .fam-field[dir="ltr"] { text-align: right; }
+.fam .fam-code { text-align: center; font: 600 2rem/1.2 var(--font-literata), serif; letter-spacing: 0.35em; padding-inline-end: 0.75em; }
+.fam-steps { display: flex; gap: 0.45rem; } .fam-steps span[aria-hidden] { width: 1.9rem; height: 0.5rem; border-radius: 99px; background: var(--color-line); transition: background-color 0.4s; } .fam-steps [data-on] { background: var(--color-secondary) !important; }
+.fam-pick-2 { grid-template-columns: 1fr 1fr; max-width: none; margin-top: 0.7rem; }
+.fam-choices { display: grid; gap: 0.8rem; margin-top: 1.5rem; } .fam-choices button { display: grid; width: 100%; gap: 0.15rem; padding: 1.15rem 1.25rem; border-radius: 1.4rem; background: var(--color-secondary-light); color: var(--color-ink); text-align: start; transition: background-color 0.2s, scale 0.18s var(--ease); } .fam-choices button:active { scale: 0.985; } .fam-choices li:first-child button { background: var(--color-secondary); } .fam-choices li:nth-child(2) button { background: var(--mint); } .fam-choices b { font: 600 1.3rem/1.3 var(--font-literata), var(--font-naskh), serif; } .fam-choices li button:disabled { background: #e6ece8; color: #36504a; cursor: default; }
+.fam-sent { padding-top: 3rem; text-align: center; } .fam-sent svg { width: 7rem; height: 7rem; margin: 0 auto 1rem; color: var(--color-secondary); animation: fam-rise 0.9s var(--ease) both; } @keyframes fam-rise { from { translate: 0 2.5rem; opacity: 0; scale: 0.8; } }
+.fam-door main { padding-block: clamp(1.5rem, 9vh, 6rem) 4rem; } .fam-or { display: flex; align-items: center; gap: 1rem; margin-block: 1.1rem; color: var(--color-muted); } .fam-or::before, .fam-or::after { content: ""; flex: 1; height: 1px; background: var(--color-line); }
+/* the meeting: how, which day, what time, then one button that names it */
+.fam-sheet h3 { margin-top: 1.4rem; font-weight: 600; color: var(--color-ink); } .fam-sheet h3 + div { margin-top: 0.6rem; } .fam-sheet .fam-pick { max-width: none; } .fam-sheet .fam-pick button { padding-inline: 0.4rem; line-height: 1.2; }
+.fam-days { display: flex; gap: 0.5rem; overflow-x: auto; margin-inline: -1.25rem; padding: 0.2rem 1.25rem 0.5rem; scrollbar-width: none; scroll-snap-type: x proximity; }
+.fam-days > * { flex: none; width: 4.4rem; min-height: 4.6rem; border-radius: 1rem; scroll-snap-align: center; } .fam-days button { box-shadow: inset 0 0 0 1.5px var(--edge); font-weight: 500; line-height: 1.2; transition: background-color 0.2s; } .fam-days b { display: block; font: 600 1.6rem/1.2 var(--font-literata), serif; color: var(--color-ink); } .fam-days [aria-pressed="true"] { background: var(--color-secondary); box-shadow: none; color: var(--color-ink); }
+:is(.fam-days, .fam-times) i { min-height: 3.3rem; border-radius: 1rem; background: var(--color-tint); animation: fam-breathe 1.6s ease-in-out infinite alternate; }
+.fam-panel-end { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1.4rem -1.25rem calc(-1.6rem - env(safe-area-inset-bottom)); padding: 1rem 1.25rem calc(1.4rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--color-paper) 0.9rem); }
+.fam-rows > li > .fam-line { min-height: 3.4rem; color: var(--color-ink); } .fam-ask form.fam-ask { max-width: none; }
+::view-transition-group(fam-bar) { z-index: 5; }
+@media (min-width: 60rem) { .fam-days { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; } .fam-days > * { width: 4rem; } .fam-panel-end { margin: 1.4rem -2rem -2rem; padding: 1rem 2rem 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .fam *, .fam-sheet::backdrop, ::view-transition-old(.fam-out-view), ::view-transition-new(.fam-in-view) { transition: none !important; animation: none !important; } }
