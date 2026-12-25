@@ -267,8 +267,8 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
     assert.equal(c.sessions[0].enrolled, 0);
     assert.deepEqual((await teacher.ok('overview')).attendanceMissing, []);
     assert.equal((await teacher.act('attendance.save', { sessionId: c.sessions[0].id, marks })).status, 404);
-    // ...unless the centre says she already came then.
-    await office.ok('enrolments.set', { classId, studentId: placed.studentId, active: true, since: c.sessions[0].date });
+    // ...unless the centre says, when placing her, that she already came then.
+    await office.ok('registrations.place', { id: lina.id, classId, since: c.sessions[0].date });
     assert.equal((await teacher.ok('overview')).attendanceMissing.length, 1);
     await teacher.ok('attendance.save', { sessionId: c.sessions[0].id, marks });
     assert.equal((await teacher.act('attendance.save', { sessionId: c.sessions.at(-1).id, marks })).error, 'closed', 'a class to come');
