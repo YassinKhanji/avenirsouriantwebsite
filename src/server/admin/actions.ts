@@ -9,6 +9,7 @@ import { date, email, flag, id, longText, maybe, oneOf, text, time, whole } from
 import { bookMeeting } from '../meetings';
 import { accountFor, studentFor } from '../registrations';
 import { audit, type Role, type Staff } from './auth';
+import { tellPlaced, tellSession } from './tell';
 
 const OFFICE: Role[] = ['owner', 'office'];
 const ALL: Role[] = ['owner', 'office', 'teacher'];
@@ -120,9 +121,9 @@ export const actions = {
       updated_at: new Date(),
     });
   }),
-  /** Accepts a registration into a class. A request without a student (from /learn-arabic) needs `studentName`, and `email` when it left only a phone. */
-  'registrations.place': write(OFFICE, (_s, i) =>
-    tx(async (db) => {
+  /** Accepts a registration into a class. A request without a student (from /learn-arabic) needs `studentName`, and `email` when it left only a phone. The family gets an email. */
+  'registrations.place': write(OFFICE, async (_s, i) => {
+    const placed = await tx(async (db) => {
       const [r] = await rows<Registration>(`${REGISTRATIONS} where r.id = $1 for update of r`, [id(i)], db);
       if (!r) throw new Refusal(404, 'not_found');
       const accountId = r.accountId ?? (await accountFor(db, { email: email(i), name: r.contactName, phone: r.contactPhone, language: r.language }));
@@ -130,7 +131,10 @@ export const actions = {
       await enrol(db, id(i, 'classId'), studentId);
       await rows("update centre.registrations set status = 'placed', account_id = $2, student_id = $3, updated_at = now() where id = $1", [r.id, accountId, studentId], db);
       return { accountId, studentId };
-    })),
+    });
+    tellPlaced(id(i, 'classId'), placed.studentId);
+    return placed;
+  }),
 
   // ---- Meetings ----
   'meetings.list': read(OFFICE, (_s, i) => rows<Meeting>(`${MEETINGS} where p.on_date between $1 and $2 order by p.on_date, p.at_time`, [date(i, 'from'), date(i, 'to')])),
@@ -278,13 +282,16 @@ export const actions = {
       cancelled: maybe(i, 'cancelled', () => flag(i, 'cancelled')),
       note: maybe(i, 'note', () => text(i, 'note', 300, true)),
     });
+    if (i.cancelled !== undefined) tellSession(id(i));
   }),
-  'enrolments.set': write(OFFICE, (_s, i) =>
-    tx(async (db) => {
-      const [classId, studentId] = [id(i, 'classId'), id(i, 'studentId')];
+  'enrolments.set': write(OFFICE, async (_s, i) => {
+    const [classId, studentId] = [id(i, 'classId'), id(i, 'studentId')];
+    await tx(async (db) => {
       if (flag(i, 'active')) await enrol(db, classId, studentId, maybe(i, 'since', () => date(i, 'since')) ?? null);
       else mustExist(await rows('update centre.enrolments set active = false where class_id = $1 and student_id = $2 returning student_id', [classId, studentId], db));
-    })),
+    });
+    tellPlaced(classId, studentId);
+  }),
 
   // ---- Attendance and notes ----
   'attendance.save': write(ALL, (staff, i) =>

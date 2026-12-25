@@ -67,6 +67,12 @@ const codeFor = (email) => {
   const parts = [m, ...(m.match(/(?:^[A-Za-z0-9+/=]{20,}\r\n)+/gm) ?? []).map((p) => Buffer.from(p, 'base64').toString())];
   return parts.join('\n').match(/(?:is|est|هو) (\d{6})/)?.[1];
 };
+/** The emails to one address, decoded: subject and text. */
+const decode = (s) => s.replace(/=\r\n/g, '').replace(/((?:=[0-9A-F]{2})+)/g, (x) => Buffer.from(x.replaceAll('=', ''), 'hex').toString());
+const lettersTo = (email) => mails.filter((m) => m.includes(`To: ${email}`)).map((m) => {
+  const [head, ...rest] = m.split('\r\n\r\n'); const body = rest.join('\n');
+  return `${decode(head.replace(/\?=\r\n =\?UTF-8\?Q\?/gi, '').replaceAll('_', ' '))}\n${/base64/i.test(head) ? Buffer.from(body, 'base64').toString() : decode(body)}`;
+});
 async function family(email) {
   assert.equal((await site('/api/family/code/', { body: { email, language: 'en' } })).status, 200);
   const r = await site('/api/family/verify/', { body: { email, code: codeFor(email), language: 'en' } });
@@ -311,6 +317,22 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
     assert.deepEqual((await teacher.ok('overview')).attendanceMissing, []);
     await teacher.ok('attendance.save', { sessionId: c.sessions[0].id, marks });
     assert.equal(await owes(), 14000);
+
+    // Emails wait out the time to undo: a place once (not again after the undone removal), the cancelled day with its reason,
+    // and nothing for the day cancelled and put back.
+    const next = c.sessions[2].id;
+    await teacher.ok('sessions.update', { id: next, cancelled: true });
+    await teacher.ok('sessions.update', { id: next, cancelled: false });
+    await new Promise((r) => setTimeout(r, 12_000));
+    const letters = () => lettersTo('mother@test.ca').filter((m) => /Arabic 8-12/.test(m));
+    assert.equal(letters().length, 2, letters().join('\n-----\n'));
+    assert.ok(letters().some((m) => /Lina A/.test(m) && /avenirsouriant\.com\/family/.test(m)));
+    assert.ok(letters().some((m) => /Holiday/.test(m)));
+    // Put back after the email went out: they are told that too.
+    await teacher.ok('sessions.update', { id: c.sessions.at(-1).id, cancelled: false });
+    await new Promise((r) => setTimeout(r, 12_000));
+    assert.equal(letters().length, 3);
+    assert.ok(!/Holiday/.test(letters().at(-1)));
 
     const planned = await office.ok('meetings.book', { accountId: placed.accountId, date: soon(15), time: slot(soon(15)), kind: 'in-person' });
     await office.ok('meetings.change', { id: planned.id, to: 'cancel' });

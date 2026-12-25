@@ -83,6 +83,8 @@ Every read and write is one action of `POST do/` `{ action, input }` → `{ data
 | `staff.list` / `.save` / `.resetPasskeys` | / `id?`, `email`, `name`, `role`, `active` / `id` | owner. `yourself`, `email_taken` |
 | `audit.list` | `before?` | owner |
 
+**Emails to families**, in their language, 10 seconds after the change, so what is undone on screen in time is never sent: a learner put in a class (`registrations.place`, `enrolments.set`), a class day to come cancelled (with its `note`), and the same day put back after that email. Past days send nothing. To undo a removal from a class, send `active: true` with the learner's old `since`.
+
 Every write leaves a line in the log: who, when, which action, which record, which fields. Never the contents.
 
 ## Settings (names only; values live in Vercel)
