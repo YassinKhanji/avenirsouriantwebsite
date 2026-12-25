@@ -20,9 +20,11 @@ export default function ClassPage() {
   const panel = usePanel<{ what: 'edit' | 'days' } | { what: 'cancel'; s: ClassSession } | { what: 'learner'; id: string }>(), close = panel.hide, last = panel.last, on = !!panel.now;
   if (!k) return <div className="staff-page"><Waiting /></div>;
   const past = k.sessions.filter((s) => s.date <= today), next = k.sessions.filter((s) => s.date > today);
-  const s = past.find((x) => x.id === day) ?? past.at(-1), learners = k.students.filter((x) => x.active);
+  const s = past.find((x) => x.id === day) ?? past.at(-1);
   const saved = new Map(k.attendance.filter((a) => a.sessionId === s?.id).map((a) => [a.studentId, a.mark]));
-  // a day already saved has no mark for someone who joined later: they stay unmarked, and nothing is counted for them
+  // a day before someone joined is not theirs: they are not on its list
+  const learners = k.students.filter((x) => x.active && (!s || x.since <= s.date || saved.has(x.id)));
+  // on a day already saved, someone without a mark stays unmarked until a person says so
   const mark = (student: string): Mark | null => changed[student] ?? saved.get(student) ?? (saved.size ? null : 'present'), dirty = learners.some((x) => mark(x.id) !== (saved.get(x.id) ?? null)), up = (m: Mark | null) => m === 'present' || m === 'late';
   const save = () => act(() => admin('attendance.save', { sessionId: s!.id, marks: learners.filter((x) => mark(x.id)).map((x) => ({ studentId: x.id, mark: mark(x.id) })) }), t.done).then((ok) => { if (ok) setChanged({}); });
   const back = (x: ClassSession) => act(() => admin('sessions.update', { id: x.id, cancelled: false, note: '' }), t.saved, () => admin('sessions.update', { id: x.id, cancelled: true, note: x.note }));
@@ -82,7 +84,7 @@ function DaysPanel({ classId, room, open, close }: { classId: string; room: stri
   );
 }
 
-function LearnerPanel({ open, classId, who, mark, set, close }: { open: boolean; classId: string; who: { id: string; fullName: string }; mark: Mark | 'none' | null; set: (m: Mark) => void; close: () => void }) {
+function LearnerPanel({ open, classId, who, mark, set, close }: { open: boolean; classId: string; who: { id: string; fullName: string; since: string }; mark: Mark | 'none' | null; set: (m: Mark) => void; close: () => void }) {
   const { t, office, say } = useStaff(), { busy, act } = useAct(), [body, setBody] = useState(''), [shared, setShared] = useState(true), [bad, setBad] = useState(false);
   const write = async () => { if (!body.trim()) { setBad(true); return say(t.missing); } let id = ''; if (await act(async () => { id = (await admin('notes.add', { classId, studentId: who.id, body: body.trim(), shared })).id; }, t.saved, shared ? () => admin('notes.share', { id, shared: false }) : undefined)) close(); };
   return (
@@ -90,7 +92,7 @@ function LearnerPanel({ open, classId, who, mark, set, close }: { open: boolean;
       {mark && <div className="fam-pick" data-of="4">{(['present', 'late', 'absent', 'excused'] as const).map((m) => <button key={m} type="button" aria-pressed={m === mark} onClick={() => set(m)}>{{ present: t.here, late: t.late, absent: t.away, excused: t.excused }[m]}</button>)}</div>}
       <Writing label={t.writeNote} bad={bad && !body.trim()} value={body} change={setBody} />
       <Tick label={t.familySees} on={shared} change={setShared} />
-      {office && <button type="button" className="fam-link staff-red" disabled={busy} onClick={() => void act(() => admin('enrolments.set', { classId, studentId: who.id, active: false }), t.removed, () => admin('enrolments.set', { classId, studentId: who.id, active: true })).then((ok) => ok && close())}>{t.removeFrom}</button>}
+      {office && <button type="button" className="fam-link staff-red" disabled={busy} onClick={() => void act(() => admin('enrolments.set', { classId, studentId: who.id, active: false }), t.removed, () => admin('enrolments.set', { classId, studentId: who.id, active: true, since: who.since })).then((ok) => ok && close())}>{t.removeFrom}</button>}
       <div className="fam-panel-end"><button type="button" className="btn btn-ink" disabled={busy} onClick={() => void write()}>{t.save}</button><button type="button" className="btn fam-soft" onClick={close}>{t.close}</button></div>
     </Panel>
   );

@@ -46,11 +46,12 @@ export function LearnerPanel({ family, was, open, close }: Common & { family: st
 }
 
 export function PutPanel({ who, already, open, close }: Common & { who: { id: string; fullName: string }; already: string[] }) {
-  const { t, say } = useStaff(), { busy, act } = useAct(), classes = useRead('classes.list', {}, open), [chosen, setChosen] = useState<string | null>(null), list = (classes ?? []).filter((c) => c.active && !already.includes(c.id));
-  const run = async () => { if (!chosen) return say(t.inWhich); if (await act(() => admin('enrolments.set', { classId: chosen, studentId: who.id, active: true }), t.placed(who.fullName.split(' ')[0]), () => admin('enrolments.set', { classId: chosen, studentId: who.id, active: false }))) close(); };
+  const { t, say } = useStaff(), { busy, act } = useAct(), classes = useRead('classes.list', {}, open), [chosen, setChosen] = useState<string | null>(null), [since, setSince] = useState(todayHere()), list = (classes ?? []).filter((c) => c.active && !already.includes(c.id));
+  const run = async () => { if (!chosen) return say(t.inWhich); if (await act(() => admin('enrolments.set', { classId: chosen, studentId: who.id, active: true, ...(since && { since }) }), t.placed(who.fullName.split(' ')[0]), () => admin('enrolments.set', { classId: chosen, studentId: who.id, active: false }))) close(); };
   return (
     <FormPanel open={open} close={close} title={t.inWhich} action={t.putInClass} run={() => void run()} busy={busy}>
       {!classes ? <Waiting /> : list.length ? <ul className="staff-pick">{list.map((c) => { const full = !!c.capacity && c.enrolled >= c.capacity; return <li key={c.id}><button type="button" disabled={full} aria-pressed={c.id === chosen} onClick={() => setChosen(c.id)}><b><bdi>{c.title}</bdi></b><small>{full ? t.full : t.places(c.enrolled, c.capacity)}</small></button></li>; })}</ul> : <p className="fam-empty">{t.noClassYet}</p>}
+      {list.length > 0 && <Field label={t.since} hint={t.sinceHint} type="date" value={since} onChange={(e) => setSince(e.target.value)} />}
     </FormPanel>
   );
 }

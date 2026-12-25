@@ -10,7 +10,7 @@ import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { admin } from '@/lib/adminClient';
 import { calculateAge } from '@/lib/coursesConfig';
 import { courseName } from '@/lib/family/courses';
-import { firstName } from '@/lib/family/view';
+import { firstName, todayHere } from '@/lib/family/view';
 import type { Registration } from '@/server/admin/actions';
 
 const LANGUAGES: Record<string, string> = { en: 'English', fr: 'Français', ar: 'العربية' };
@@ -50,13 +50,13 @@ export default function SignUp() {
 
 function PlacePanel({ r, open, close }: { r: Registration; open: boolean; close: () => void }) {
   const { t, lang, say } = useStaff(), { busy, act } = useAct(), classes = useRead('classes.list', {}, open);
-  const [chosen, setChosen] = useState<string | null>(null), [name, setName] = useState(r.contactName), [born, setBorn] = useState(''), [email, setEmail] = useState(''), [bad, setBad] = useState(false);
+  const [chosen, setChosen] = useState<string | null>(null), [name, setName] = useState(r.contactName), [born, setBorn] = useState(''), [email, setEmail] = useState(''), [since, setSince] = useState(todayHere()), [bad, setBad] = useState(false);
   const free = (classes ?? []).filter((c) => c.active).sort((a, b) => Number(b.courseId === r.courseId) - Number(a.courseId === r.courseId)), alone = !r.studentId;
   const pick = chosen ?? free.find((c) => c.courseId === r.courseId && !(c.capacity && c.enrolled >= c.capacity))?.id ?? null;
   const run = async () => {
     if (!pick || (alone && (!name.trim() || (!r.contactEmail && !r.accountId && !email.trim())))) { setBad(true); return say(t.missing); }
     const who = firstName(r.studentName ?? name);
-    if (await act(() => admin('registrations.place', { id: r.id, classId: pick, ...(alone && { studentName: name.trim(), ...(born && { dateOfBirth: born }), email: r.contactEmail || email.trim() }) }), t.placed(who))) close();
+    if (await act(async () => { const { studentId } = await admin('registrations.place', { id: r.id, classId: pick, ...(alone && { studentName: name.trim(), ...(born && { dateOfBirth: born }), email: r.contactEmail || email.trim() }) }); if (since && since !== todayHere()) await admin('enrolments.set', { classId: pick, studentId, active: true, since }); }, t.placed(who))) close();
   };
   return (
     <FormPanel open={open} close={close} title={t.confirm} action={t.confirm} run={() => void run()} busy={busy || (!!classes && !free.length)}>
@@ -65,6 +65,7 @@ function PlacePanel({ r, open, close }: { r: Registration; open: boolean; close:
       {!classes ? <Waiting /> : free.length ? <ul className="staff-pick">{free.map((c) => { const full = !!c.capacity && c.enrolled >= c.capacity; return (
         <li key={c.id}><button type="button" aria-pressed={c.id === pick} disabled={full} onClick={() => setChosen(c.id)}><b><bdi>{c.title}</bdi></b><small>{full ? t.full : t.places(c.enrolled, c.capacity)}{c.teacher && <>{lang === 'ar' ? '، ' : ', '}<bdi>{c.teacher}</bdi></>}</small></button></li>); })}</ul>
         : <><p className="mt-2">{t.noClassYet}</p><Link href="/classes" className="fam-link">{t.classes}</Link></>}
+      {free.length > 0 && <Field label={t.since} hint={t.sinceHint} type="date" value={since} onChange={(e) => setSince(e.target.value)} />}
     </FormPanel>
   );
 }
