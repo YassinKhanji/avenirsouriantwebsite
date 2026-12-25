@@ -1,0 +1,74 @@
+'use client';
+
+import { useState } from 'react';
+import type { Language } from '@/contexts/LanguageContext';
+import { admin } from '@/lib/adminClient';
+import { todayHere } from '@/lib/family/view';
+import { money } from '@/lib/family/words';
+import { Field, FormPanel, Pick, Tick, useAct, Waiting } from './parts';
+import { useRead, useStaff } from './StaffArea';
+
+const NAMES: [Language, string][] = [['fr', 'Français'], ['en', 'English'], ['ar', 'العربية']];
+interface Common { open: boolean; close: () => void }
+
+export function FamilyPanel({ was, open, close, made }: Common & { was?: { id: string; name: string; email: string; phone: string; language: string; disabled: boolean }; made?: (id: string) => void }) {
+  const { t, say } = useStaff(), { busy, act } = useAct(), [f, setF] = useState({ name: was?.name ?? '', email: was?.email ?? '', phone: was?.phone ?? '', language: (was?.language ?? 'fr') as Language, disabled: was?.disabled ?? false }), [bad, setBad] = useState(false);
+  const run = async () => {
+    if (!f.name.trim() || !f.email.includes('@')) { setBad(true); return say(t.missing); }
+    let id = '';
+    if (await act(async () => { id = (await admin('families.save', { ...(was && { id: was.id, disabled: f.disabled }), name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), language: f.language })).id; }, t.saved)) { close(); if (!was) made?.(id); }
+  };
+  return (
+    <FormPanel open={open} close={close} title={was ? t.editFamily : t.newFamily} action={t.save} run={() => void run()} busy={busy}>
+      <Field label={t.name} dir="auto" value={f.name} bad={bad && !f.name.trim()} onChange={(e) => setF({ ...f, name: e.target.value })} />
+      <Field label={t.phone} type="tel" dir="ltr" value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+      <Field label={t.email} type="email" dir="ltr" value={f.email} bad={bad && !f.email.includes('@')} onChange={(e) => setF({ ...f, email: e.target.value })} />
+      <Pick label={t.language} value={f.language} change={(language) => setF({ ...f, language })} options={NAMES.map(([l, n]) => [l, <span key={l} lang={l}>{n}</span>])} />
+      {was && <Tick label={t.blockIt} on={f.disabled} change={(disabled) => setF({ ...f, disabled })} />}
+    </FormPanel>
+  );
+}
+
+export function LearnerPanel({ family, was, open, close }: Common & { family: string; was?: { id: string; fullName: string; dateOfBirth: string | null; gender: 'female' | 'male' | null } }) {
+  const { t, say } = useStaff(), { busy, act } = useAct(), [f, setF] = useState({ name: was?.fullName ?? '', born: was?.dateOfBirth ?? '', gender: was?.gender ?? null }), [bad, setBad] = useState(false);
+  const run = async () => {
+    if (!f.name.trim()) { setBad(true); return say(t.missing); }
+    const rest = { ...(f.gender && { gender: f.gender }) };
+    if (await act(async () => { const { id } = await admin('students.save', { ...(was ? { id: was.id } : { accountId: family }), fullName: f.name.trim(), ...((f.born || was) && { dateOfBirth: f.born }) }); if (f.gender && f.gender !== was?.gender) await admin('students.save', { id, ...rest }); }, t.saved)) close();
+  };
+  return (
+    <FormPanel open={open} close={close} title={was ? t.editLearner : t.addLearner} action={t.save} run={() => void run()} busy={busy}>
+      <Field label={t.name} dir="auto" value={f.name} bad={bad && !f.name.trim()} onChange={(e) => setF({ ...f, name: e.target.value })} />
+      <Field label={t.born} type="date" value={f.born} onChange={(e) => setF({ ...f, born: e.target.value })} />
+      <Pick label={t.groups} value={f.gender} change={(gender) => setF({ ...f, gender })} options={[['female', t.girl], ['male', t.boy]]} />
+    </FormPanel>
+  );
+}
+
+export function PutPanel({ who, already, open, close }: Common & { who: { id: string; fullName: string }; already: string[] }) {
+  const { t, say } = useStaff(), { busy, act } = useAct(), classes = useRead('classes.list', {}, open), [chosen, setChosen] = useState<string | null>(null), list = (classes ?? []).filter((c) => c.active && !already.includes(c.id));
+  const run = async () => { if (!chosen) return say(t.inWhich); if (await act(() => admin('enrolments.set', { classId: chosen, studentId: who.id, active: true }), t.placed(who.fullName.split(' ')[0]), () => admin('enrolments.set', { classId: chosen, studentId: who.id, active: false }))) close(); };
+  return (
+    <FormPanel open={open} close={close} title={t.inWhich} action={t.putInClass} run={() => void run()} busy={busy}>
+      {!classes ? <Waiting /> : list.length ? <ul className="staff-pick">{list.map((c) => { const full = !!c.capacity && c.enrolled >= c.capacity; return <li key={c.id}><button type="button" disabled={full} aria-pressed={c.id === chosen} onClick={() => setChosen(c.id)}><b><bdi>{c.title}</bdi></b><small>{full ? t.full : t.places(c.enrolled, c.capacity)}</small></button></li>; })}</ul> : <p className="fam-empty">{t.noClassYet}</p>}
+    </FormPanel>
+  );
+}
+
+export function MoneyPanel({ family, name, kind, owed, open, close }: Common & { family: string; name: string; kind: 'payment' | 'charge'; owed: number }) {
+  const { t, lang, say } = useStaff(), { busy, act } = useAct(), [amount, setAmount] = useState(kind === 'payment' && owed > 0 ? String(owed) : ''), [method, setMethod] = useState<'cash' | 'e-transfer' | 'other'>('cash'), [date, setDate] = useState(todayHere()), [what, setWhat] = useState(''), [bad, setBad] = useState(false);
+  const cents = Math.round(Number(amount.replace(',', '.').replace(/[$\s]/g, '')) * 100);
+  const run = async () => {
+    if (!(cents > 0) || !date || (kind === 'charge' && !what.trim())) { setBad(true); return say(t.missing); }
+    let id = '';
+    if (await act(async () => { id = (await admin('money.add', { accountId: family, kind, cents, date, ...(kind === 'payment' && { method }), description: what.trim() })).id; }, t.recorded(money(lang, cents / 100)), () => admin('money.void', { id, voided: true }))) close();
+  };
+  return (
+    <FormPanel open={open} close={close} title={kind === 'payment' ? t.record : t.charge} action={kind === 'payment' && cents > 0 ? `${t.record}${lang === 'ar' ? '، ' : ', '}${money(lang, cents / 100)}` : kind === 'payment' ? t.record : t.charge} run={() => void run()} busy={busy}>
+      <p className="mt-2"><bdi>{name}</bdi></p>
+      <Field label={t.amount} inputMode="decimal" dir="ltr" value={amount} bad={bad && !(cents > 0)} onChange={(e) => setAmount(e.target.value)} />
+      {kind === 'payment' ? <Pick value={method} change={setMethod} options={[['cash', t.cash], ['e-transfer', t.transfer], ['other', t.other]]} /> : <Field label={t.whatFor} dir="auto" value={what} bad={bad && !what.trim()} onChange={(e) => setWhat(e.target.value)} />}
+      <Field label={t.date} type="date" value={date} bad={bad && !date} onChange={(e) => setDate(e.target.value)} />
+    </FormPanel>
+  );
+}
