@@ -6,7 +6,8 @@ import { HOME_TRANSLATIONS } from '@/lib/translations/home';
 
 const between = (a: number, b: number, v: number) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
 
-/** Letters become a sentence while one scrolls: they join into باب, then two words make the sentence. */
+/** Letters become a sentence while one scrolls: they join into باب, which takes its place in the sentence beside a word still to come.
+    The page is never empty, and the edge of the next section always shows below. */
 export function LetterStory() {
   const { language } = useLanguage();
   const t = HOME_TRANSLATIONS[language].method;
@@ -15,28 +16,37 @@ export function LetterStory() {
     const el = track.current!;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.dataset.live = '';
-    const steps = [...el.querySelectorAll<HTMLElement>('[data-step]')], scenes = [...el.querySelectorAll<HTMLElement>('[data-scene]')];
+    const steps = [...el.querySelectorAll<HTMLElement>('[data-step]')];
     const parts = [...el.querySelectorAll<HTMLElement>('[data-part]')], words = [...el.querySelectorAll<HTMLElement>('[data-word]')];
-    const joined = el.querySelector<HTMLElement>('[data-joined]')!;
+    const joined = el.querySelector<HTMLElement>('[data-joined]')!, next = el.querySelector<HTMLElement>('.letters-next')!;
     // the letters start as far apart as their half of the page allows
     const row = parts[0].parentElement!, sheet = el.querySelector<HTMLElement>('.letters-sheet')!;
     const stage = el.querySelector<HTMLElement>('.letters-stage')!;
-    let frame = 0, at = -1, apart = 0, wide = innerWidth;
-    const measure = () => { apart = Math.max(0, Math.min(parseFloat(getComputedStyle(row).fontSize) * 0.62, (sheet.clientWidth - row.offsetWidth) / 2)); };
+    let frame = 0, at = -1, apart = 0, small = 1, aside = 0, wide = innerWidth;
+    const left = (e: HTMLElement | null) => { let x = 0; for (; e; e = e.offsetParent as HTMLElement | null) x += e.offsetLeft; return x; };
+    const size = (e: HTMLElement) => parseFloat(getComputedStyle(e).fontSize);
+    const measure = () => {
+      apart = Math.max(0, Math.min(size(row) * 0.62, (sheet.clientWidth - row.offsetWidth) / 2));
+      // باب ends اَلْبابُ: at the sentence's size, with their left edges together, it lies exactly on it
+      small = size(words[0]) / size(joined);
+      aside = left(words[0]) - (left(joined) + (joined.offsetWidth * (1 - small)) / 2);
+    };
     const draw = () => {
       const r = el.getBoundingClientRect(), goal = steps.length * Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - stage.offsetHeight)));
       at = at < 0 ? goal : at + (goal - at) * 0.14;
       if (Math.abs(goal - at) < 0.001) at = goal;
       const now = Math.min(steps.length - 1, Math.floor(at + 0.02));
       steps.forEach((s, i) => { s.toggleAttribute('data-on', i === now); s.style.setProperty('--done', String(Math.max(0, Math.min(1, at - i)))); });
-      scenes.forEach((s, i) => {
-        const come = i ? between(i - 0.02, i + 0.16, at) : 1, go = i < scenes.length - 1 ? between(i + 0.86, i + 1, at) : 0;
-        s.style.opacity = String(Math.min(come, 1 - go)); s.style.transform = `translateY(${(1 - come) * 36 - go * 36}px)`;
-      });
       const near = between(0.15, 0.6, at), one = between(0.58, 0.66, at);
       parts.forEach((p, i) => { p.style.transform = `translateX(${(1 - i) * (1 - near) * apart}px)`; p.style.opacity = String(1 - one); });
-      joined.style.opacity = String(one);
-      words.forEach((w, i) => { const k = between(1.1 + i * 0.22, 1.4 + i * 0.22, at); w.style.opacity = String(k); w.style.transform = `translateY(${(1 - k) * 44}px)`; });
+      const go = between(0.86, 1.16, at), there = between(1.14, 1.24, at);
+      joined.style.opacity = there < 1 ? String(one) : '0';
+      joined.style.transform = `translateX(${go * aside}px) scale(${1 + (small - 1) * go})`;
+      words[0].style.opacity = String(there);
+      const last = between(1.32, 1.62, at);
+      words[1].style.opacity = String(0.24 * between(1, 1.16, at) + 0.76 * last);
+      words[1].style.transform = `translateY(${(1 - last) * 14}px)`;
+      next.style.transform = `translateY(${(1 - at / steps.length) * 1.5}rem)`;
       frame = at === goal ? 0 : requestAnimationFrame(draw);
     };
     const later = () => { frame ||= requestAnimationFrame(draw); };
@@ -63,9 +73,13 @@ export function LetterStory() {
           </ol>
         </div>
         <div className="letters-sheet" lang="ar" dir="rtl" aria-hidden>
-          <p data-scene className="letters-join"><span className="letters-parts"><span data-part>ب</span><span data-part>ا</span><span data-part>ب</span></span><span data-joined>باب</span></p>
-          <p data-scene className="letters-small"><span data-word>اَلْبابُ</span><span data-word>كَبيرٌ</span></p>
+          <p className="letters-join"><span className="letters-parts"><span data-part>ب</span><span data-part>ا</span><span data-part>ب</span></span><span data-joined>باب</span></p>
+          <p className="letters-small"><span data-word>اَلْبابُ</span><span data-word>كَبيرٌ</span></p>
         </div>
+        <a href="#app" className="letters-next cut">
+          {t.next}
+          <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" /></svg>
+        </a>
       </div>
     </section>
   );

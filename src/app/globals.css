@@ -130,7 +130,13 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .letters-sheet > p { display: flex; justify-content: center; gap: 0.3em; font-size: clamp(5rem, 15vw, 12rem); }
   .letters-sheet .letters-parts { display: none; }
   @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .letters { height: calc(var(--tall, 1svh) * 260); } }
-  .letters[data-live] .letters-stage { position: sticky; top: 0; height: calc(var(--tall, 1svh) * 100); padding-block: 5.5rem 1.5rem; }
+  .letters[data-live] .letters-stage { position: sticky; top: 0; height: calc(var(--tall, 1svh) * 100); padding-block: 5.5rem calc(3.75rem + clamp(2.5rem, 7vw, 6.5rem)); }
+  /* the next section's edge, below the letters from the start; the section itself then slides over it */
+  .letters { overflow-x: clip; }
+  .letters-next { display: none; }
+  .letters[data-live] .letters-next { position: absolute; inset: auto calc(50% - 50vw) 0; height: 5rem; display: flex; justify-content: center; align-items: flex-start; gap: 0.5rem; padding-top: 0.35rem; background: #cfe8dc; color: var(--color-ink); font-weight: 600; will-change: transform; }
+  .letters-next::after { content: ""; position: absolute; inset: 100% 0 auto; height: 14rem; background: inherit; } /* as far as the screen reaches once a phone's bars are gone */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .letters + .app-home { margin-top: calc(var(--tall, 1svh) * -20); } }
   .letters[data-live] .letters-sheet { display: grid; place-items: center; min-height: 0; }
   .letters[data-live] .letters-sheet > p { grid-area: 1 / 1; font-size: clamp(8rem, min(48vw, 14vw + 8.5rem), 23rem); line-height: 1.35; white-space: nowrap; }
   .letters[data-live] .letters-join > span { grid-area: 1 / 1; }
@@ -141,6 +147,8 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .letters[data-live] .letters-sheet :is(p, span) { will-change: transform, opacity; }
   @media (min-width: 64rem) { .letters-stage { grid-template-columns: 0.8fr 1.2fr; gap: 4rem; } }
   @media (max-width: 63.99rem) { .letters[data-live] .letters-stage { grid-template-rows: auto 1fr; } .letters[data-live] .letters-steps { grid-template-areas: "one"; } .letters[data-live] .letters-steps li { grid-area: one; opacity: 0; transition: opacity 0.12s; } .letters[data-live] .letters-steps li[data-on] { opacity: 1; transition: opacity 0.3s 0.12s; } }
+  @media (max-width: 63.99rem) and (max-height: 41rem) { .letters[data-live] .letters-stage { gap: 0.25rem; padding-top: 4.75rem; } .letters[data-live] .letters-sheet > .letters-join { font-size: 6.4rem; } .letters[data-live] .letters-sheet > .letters-small { font-size: 3.1rem; } .letters[data-live] .letters-next { height: 4.5rem; } .letters .lead { margin-top: 0.4rem; } .letters[data-live] .letters-steps { margin-top: 0.9rem; } }
+  @media (max-width: 63.99rem) and (max-height: 30rem) and (orientation: landscape) { .letters[data-live] .letters-stage { grid-template: 1fr / 0.9fr 1fr; gap: 1.5rem; padding-top: 4.5rem; } .letters .title { font-size: 1.6rem; } .letters[data-live] .letters-sheet > .letters-join { font-size: 7rem; } .letters[data-live] .letters-next { height: 3.4rem; } }
 
   /* the app between two classes: its screens fan out like the pages of the book */
   .app-home { position: relative; background: #cfe8dc; scroll-margin-top: 3rem; }
