@@ -133,6 +133,12 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .letters[data-live] .letters-stage { position: sticky; top: 0; height: calc(var(--tall, 1svh) * 100); padding-block: 5.5rem calc(3.75rem + clamp(2.5rem, 7vw, 6.5rem)); }
   /* the next section's edge, below the letters from the start; the section itself then slides over it */
   .letters { overflow-x: clip; }
+  /* a notebook's lines: they are on the page, not on the held stage, so they pass at the speed of the finger */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .letters { background-image: linear-gradient(rgb(255 255 255 / 0.13) 0 1.5px, transparent 1.5px); background-size: 100% 5.5rem; } .letters::before { background: var(--color-pine); } }
+  .letters-way { display: none; }
+  .letters[data-live] .letters-way { position: absolute; display: block; inset-block: 5.5rem 1.5rem; inset-inline-end: 0.2rem; width: 1.75rem; color: var(--color-secondary); }
+  .letters-way::before { content: ""; position: absolute; inset-block: 0.8rem 0; left: calc(50% - 1px); width: 2px; border-radius: 2px; background: linear-gradient(var(--color-secondary), var(--color-secondary)) 0 0 / 100% calc(var(--gone, 0) * 100%) no-repeat, rgb(255 255 255 / 0.2); }
+  .letters-way svg { position: relative; display: block; width: 100%; background: var(--color-pine); border-radius: 50%; will-change: transform; }
   .letters-next { display: none; }
   .letters[data-live] .letters-next { position: absolute; inset: auto calc(50% - 50vw) 0; height: 5rem; display: flex; justify-content: center; align-items: flex-start; gap: 0.5rem; padding-top: 0.35rem; background: #cfe8dc; color: var(--color-ink); font-weight: 600; will-change: transform; }
   .letters-next::after { content: ""; position: absolute; inset: 100% 0 auto; height: 14rem; background: inherit; } /* as far as the screen reaches once a phone's bars are gone */
