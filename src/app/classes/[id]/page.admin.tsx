@@ -9,7 +9,7 @@ import { ClassPanel } from '@/components/staff/ClassPanel';
 import { comma, Days, Face, Field, FormPanel, fullDay, hour, moment, Tick, useAct, usePanel, Waiting, Writing } from '@/components/staff/parts';
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { admin } from '@/lib/adminClient';
-import { todayHere } from '@/lib/family/view';
+import { nowHere, todayHere } from '@/lib/family/view';
 import { weekday } from '@/lib/family/words';
 import type { ClassSession, Mark } from '@/server/admin/actions';
 
@@ -43,6 +43,7 @@ export default function ClassPage() {
               <li key={x.id}><div><Face id={x.id} /><span><b><bdi>{x.fullName}</bdi></b><button type="button" className="staff-more" onClick={() => panel.show({ what: 'learner', id: x.id })}>{m === 'late' || m === 'excused' ? t[m] : t.options}</button></span>
                 {s && <div className="staff-switch" role="group" aria-label={x.fullName}><button type="button" aria-pressed={up(m)} onClick={() => setChanged({ ...changed, [x.id]: 'present' })}>{t.here}</button><button type="button" aria-pressed={!!m && !up(m)} onClick={() => setChanged({ ...changed, [x.id]: 'absent' })}>{t.away}</button></div>}</div></li>); })}</ul>
             {s && <div className="staff-save"><button type="button" className="btn btn-ink" disabled={busy || !dirty} onClick={() => void save()}>{dirty ? t.saveAttendance : t.done}</button></div>}
+            {s?.date === today && !saved.size && <button type="button" className="fam-link" onClick={() => panel.show({ what: 'cancel', s })}>{t.cancelToday}</button>}
           </>}
         </section>
         <div className="grid gap-10">
@@ -56,16 +57,16 @@ export default function ClassPage() {
       </div>
       {last?.what === 'edit' && <ClassPanel key={panel.key} was={k} open={on} close={close} />}
       {last?.what === 'days' && <DaysPanel key={panel.key} classId={id} room={k.room} open={on} close={close} />}
-      {last?.what === 'cancel' && <CancelPanel key={panel.key} s={last.s} open={on} close={close} />}
+      {last?.what === 'cancel' && <CancelPanel key={panel.key} s={last.s} toCome={`${last.s.date}T${last.s.starts}` > nowHere()} open={on} close={close} />}
       {learner && <LearnerPanel key={panel.key} open={on} classId={id} who={learner} mark={s && !s.cancelled ? (mark(learner.id) ?? 'none') : null} set={(m) => { setChanged({ ...changed, [learner.id]: m }); close(); }} close={close} />}
     </div>
   );
 }
 
-function CancelPanel({ s, open, close }: { s: ClassSession; open: boolean; close: () => void }) {
+function CancelPanel({ s, toCome, open, close }: { s: ClassSession; toCome: boolean; open: boolean; close: () => void }) {
   const { t, lang } = useStaff(), { busy, act } = useAct(), [why, setWhy] = useState('');
   const run = async () => { if (await act(() => admin('sessions.update', { id: s.id, cancelled: true, note: why.trim() }), t.classCancelled, () => admin('sessions.update', { id: s.id, cancelled: false, note: '' }))) close(); };
-  return <FormPanel open={open} close={close} title={`${t.cancelClass}${lang === 'fr' ? ' : ' : ': '}${fullDay(lang, s.date)}`} action={t.cancelClass} run={() => void run()} busy={busy}><Field label={t.cancelWhy} dir="auto" maxLength={300} value={why} onChange={(e) => setWhy(e.target.value)} /></FormPanel>;
+  return <FormPanel open={open} close={close} title={`${t.cancelClass}${lang === 'fr' ? ' : ' : ': '}${fullDay(lang, s.date)}`} action={t.cancelClass} run={() => void run()} busy={busy}><Field label={t.cancelWhy} dir="auto" maxLength={300} value={why} onChange={(e) => setWhy(e.target.value)} />{toCome && <p className="mt-4">{t.mailAll}</p>}</FormPanel>;
 }
 
 function DaysPanel({ classId, room, open, close }: { classId: string; room: string; open: boolean; close: () => void }) {

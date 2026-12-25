@@ -66,6 +66,7 @@ function PlacePanel({ r, open, close }: { r: Registration; open: boolean; close:
         <li key={c.id}><button type="button" aria-pressed={c.id === pick} disabled={full} onClick={() => setChosen(c.id)}><b><bdi>{c.title}</bdi></b><small>{full ? t.full : t.places(c.enrolled, c.capacity)}{c.teacher && <>{lang === 'ar' ? '، ' : ', '}<bdi>{c.teacher}</bdi></>}</small></button></li>); })}</ul>
         : <><p className="mt-2">{t.noClassYet}</p><Link href="/classes" className="fam-link">{t.classes}</Link></>}
       {free.length > 0 && <Field label={t.since} hint={t.sinceHint} type="date" value={since} onChange={(e) => setSince(e.target.value)} />}
+      {free.length > 0 && <p className="mt-4">{t.mailOne}</p>}
     </FormPanel>
   );
 }
