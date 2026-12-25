@@ -56,7 +56,7 @@ function PlacePanel({ r, open, close }: { r: Registration; open: boolean; close:
   const run = async () => {
     if (!pick || (alone && (!name.trim() || (!r.contactEmail && !r.accountId && !email.trim())))) { setBad(true); return say(t.missing); }
     const who = firstName(r.studentName ?? name);
-    if (await act(async () => { const { studentId } = await admin('registrations.place', { id: r.id, classId: pick, ...(alone && { studentName: name.trim(), ...(born && { dateOfBirth: born }), email: r.contactEmail || email.trim() }) }); if (since && since !== todayHere()) await admin('enrolments.set', { classId: pick, studentId, active: true, since }); }, t.placed(who))) close();
+    if (await act(() => admin('registrations.place', { id: r.id, classId: pick, ...(since && { since }), ...(alone && { studentName: name.trim(), ...(born && { dateOfBirth: born }), email: r.contactEmail || email.trim() }) }), t.placed(who))) close();
   };
   return (
     <FormPanel open={open} close={close} title={t.confirm} action={t.confirm} run={() => void run()} busy={busy || (!!classes && !free.length)}>
