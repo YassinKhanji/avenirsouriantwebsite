@@ -65,7 +65,7 @@ Every read and write is one action of `POST do/` `{ action, input }` → `{ data
 | `overview` | | all (a teacher: own classes, no counts or meetings) |
 | `registrations.list` | `status?` | office |
 | `registrations.update` | `id`, `status?`, `staffNote?` | office |
-| `registrations.place` | `id`, `classId`, and for a request without a student `studentName`, `dateOfBirth?`, `email` if none was left | office. `class_full` |
+| `registrations.place` | `id`, `classId`, `since?` (first class day, today by default), and for a request without a student `studentName`, `dateOfBirth?`, `email` if none was left | office. `class_full` |
 | `meetings.list` / `.mark` / `.change` / `.book` | `from`, `to` / `id`, `status` (done, missed) / `id`, `to` (move, cancel), `date?`, `time?` / `accountId`, `date`, `time`, `kind`, `virtualOption?` | office. Errors as for families |
 | `families.list` / `.get` / `.save` | `search?` / `id` / `id?`, `email`, `name`, `phone`, `language`, `disabled?` | office. `email_taken` |
 | `students.save` | `id?`, `accountId`, `fullName`, `dateOfBirth?`, `gender?` | office |

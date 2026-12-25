@@ -128,7 +128,7 @@ export const actions = {
       if (!r) throw new Refusal(404, 'not_found');
       const accountId = r.accountId ?? (await accountFor(db, { email: email(i), name: r.contactName, phone: r.contactPhone, language: r.language }));
       const studentId = r.studentId ?? (await studentFor(db, accountId, text(i, 'studentName', 120), i.dateOfBirth ? date(i, 'dateOfBirth') : null));
-      await enrol(db, id(i, 'classId'), studentId);
+      await enrol(db, id(i, 'classId'), studentId, maybe(i, 'since', () => date(i, 'since')) ?? null);
       await rows("update centre.registrations set status = 'placed', account_id = $2, student_id = $3, updated_at = now() where id = $1", [r.id, accountId, studentId], db);
       return { accountId, studentId };
     });
