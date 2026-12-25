@@ -22,8 +22,9 @@ export default function ClassPage() {
   const past = k.sessions.filter((s) => s.date <= today), next = k.sessions.filter((s) => s.date > today);
   const s = past.find((x) => x.id === day) ?? past.at(-1), learners = k.students.filter((x) => x.active);
   const saved = new Map(k.attendance.filter((a) => a.sessionId === s?.id).map((a) => [a.studentId, a.mark]));
-  const mark = (student: string): Mark => changed[student] ?? saved.get(student) ?? 'present', dirty = learners.some((x) => mark(x.id) !== saved.get(x.id)), up = (m: Mark) => m === 'present' || m === 'late';
-  const save = () => act(() => admin('attendance.save', { sessionId: s!.id, marks: learners.map((x) => ({ studentId: x.id, mark: mark(x.id) })) }), t.done).then((ok) => { if (ok) setChanged({}); });
+  // a day already saved has no mark for someone who joined later: they stay unmarked, and nothing is counted for them
+  const mark = (student: string): Mark | null => changed[student] ?? saved.get(student) ?? (saved.size ? null : 'present'), dirty = learners.some((x) => mark(x.id) !== (saved.get(x.id) ?? null)), up = (m: Mark | null) => m === 'present' || m === 'late';
+  const save = () => act(() => admin('attendance.save', { sessionId: s!.id, marks: learners.filter((x) => mark(x.id)).map((x) => ({ studentId: x.id, mark: mark(x.id) })) }), t.done).then((ok) => { if (ok) setChanged({}); });
   const back = (x: ClassSession) => act(() => admin('sessions.update', { id: x.id, cancelled: false, note: '' }), t.saved, () => admin('sessions.update', { id: x.id, cancelled: true, note: x.note }));
   const learner = last?.what === 'learner' ? k.students.find((x) => x.id === last.id) : undefined;
   return (
@@ -32,13 +33,13 @@ export default function ClassPage() {
       <div className="staff-title"><div><h1><bdi>{k.title}</bdi></h1><p>{[k.room && `${t.room} ${k.room}`, t.places(k.enrolled, k.capacity)].filter(Boolean).join(c)}{k.teacher && <>{c}<bdi>{k.teacher}</bdi></>}</p></div>{office && <button type="button" className="btn fam-soft" onClick={() => panel.show({ what: 'edit' })}>{t.editClass}</button>}</div>
       <div className="staff-two">
         <section>
-          {past.length > 0 && <Days label={t.whichDay} value={s?.id} change={(x) => { setDay(x); setChanged({}); }} days={past.slice(-14).reverse().map((x) => ({ key: x.id, day: x.date, todo: !x.cancelled && x.marked < x.enrolled }))} />}
+          {past.length > 0 && <Days label={t.whichDay} value={s?.id} change={(x) => { setDay(x); setChanged({}); }} days={past.slice(-14).reverse().map((x) => ({ key: x.id, day: x.date, todo: !x.cancelled && !x.marked && x.enrolled > 0 }))} />}
           {s && <h2 className="mt-5">{fullDay(lang, s.date)}{c}{hour(lang, s.starts)}</h2>}
           {!learners.length ? <p className="fam-empty">{t.noLearners}</p> : s?.cancelled ? <><p className="mt-3"><em className="fam-tag" data-is="declined">{t.cancelled}</em> <bdi>{s.note}</bdi></p><button type="button" className="fam-link" disabled={busy} onClick={() => void back(s)}>{t.bringBack}</button></> : <>
             {s && !saved.size && <p className="mt-1">{t.startHere}</p>}
             <ul className="fam-rows">{learners.map((x) => { const m = mark(x.id); return (
               <li key={x.id}><div><Face id={x.id} /><span><b><bdi>{x.fullName}</bdi></b><button type="button" className="staff-more" onClick={() => panel.show({ what: 'learner', id: x.id })}>{m === 'late' || m === 'excused' ? t[m] : t.options}</button></span>
-                {s && <div className="staff-switch" role="group" aria-label={x.fullName}><button type="button" aria-pressed={up(m)} onClick={() => setChanged({ ...changed, [x.id]: 'present' })}>{t.here}</button><button type="button" aria-pressed={!up(m)} onClick={() => setChanged({ ...changed, [x.id]: 'absent' })}>{t.away}</button></div>}</div></li>); })}</ul>
+                {s && <div className="staff-switch" role="group" aria-label={x.fullName}><button type="button" aria-pressed={up(m)} onClick={() => setChanged({ ...changed, [x.id]: 'present' })}>{t.here}</button><button type="button" aria-pressed={!!m && !up(m)} onClick={() => setChanged({ ...changed, [x.id]: 'absent' })}>{t.away}</button></div>}</div></li>); })}</ul>
             {s && <div className="staff-save"><button type="button" className="btn btn-ink" disabled={busy || !dirty} onClick={() => void save()}>{dirty ? t.saveAttendance : t.done}</button></div>}
           </>}
         </section>
@@ -54,7 +55,7 @@ export default function ClassPage() {
       {last?.what === 'edit' && <ClassPanel key={panel.key} was={k} open={on} close={close} />}
       {last?.what === 'days' && <DaysPanel key={panel.key} classId={id} room={k.room} open={on} close={close} />}
       {last?.what === 'cancel' && <CancelPanel key={panel.key} s={last.s} open={on} close={close} />}
-      {learner && <LearnerPanel key={panel.key} open={on} classId={id} who={learner} mark={s && !s.cancelled ? mark(learner.id) : null} set={(m) => { setChanged({ ...changed, [learner.id]: m }); close(); }} close={close} />}
+      {learner && <LearnerPanel key={panel.key} open={on} classId={id} who={learner} mark={s && !s.cancelled ? (mark(learner.id) ?? 'none') : null} set={(m) => { setChanged({ ...changed, [learner.id]: m }); close(); }} close={close} />}
     </div>
   );
 }
@@ -81,7 +82,7 @@ function DaysPanel({ classId, room, open, close }: { classId: string; room: stri
   );
 }
 
-function LearnerPanel({ open, classId, who, mark, set, close }: { open: boolean; classId: string; who: { id: string; fullName: string }; mark: Mark | null; set: (m: Mark) => void; close: () => void }) {
+function LearnerPanel({ open, classId, who, mark, set, close }: { open: boolean; classId: string; who: { id: string; fullName: string }; mark: Mark | 'none' | null; set: (m: Mark) => void; close: () => void }) {
   const { t, office, say } = useStaff(), { busy, act } = useAct(), [body, setBody] = useState(''), [shared, setShared] = useState(true), [bad, setBad] = useState(false);
   const write = async () => { if (!body.trim()) { setBad(true); return say(t.missing); } let id = ''; if (await act(async () => { id = (await admin('notes.add', { classId, studentId: who.id, body: body.trim(), shared })).id; }, t.saved, shared ? () => admin('notes.share', { id, shared: false }) : undefined)) close(); };
   return (

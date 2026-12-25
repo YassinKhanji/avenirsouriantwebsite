@@ -70,6 +70,6 @@
 :is(.fam-days, .fam-times) i { min-height: 3.3rem; border-radius: 1rem; background: var(--color-tint); animation: fam-breathe 1.6s ease-in-out infinite alternate; }
 .fam-panel-end { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; gap: 0.7rem; margin: 1.4rem -1.25rem calc(-1.6rem - env(safe-area-inset-bottom)); padding: 1rem 1.25rem calc(1.4rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--color-paper) 0.9rem); }
 .fam-rows > li > .fam-line { min-height: 3.4rem; color: var(--color-ink); } .fam-ask form.fam-ask { max-width: none; }
-::view-transition-group(fam-bar) { z-index: 5; }
+::view-transition-group(fam-bar) { z-index: 5; } .fam-toast[data-on] { view-transition-name: fam-toast; } ::view-transition-group(fam-toast) { z-index: 6; }
 @media (min-width: 60rem) { .fam-days { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; } .fam-days > * { width: 4rem; } .fam-panel-end { margin: 1.4rem -2rem -2rem; padding: 1rem 2rem 1.6rem; } }
 @media (prefers-reduced-motion: reduce) { .fam *, .fam-sheet::backdrop, ::view-transition-old(.fam-out-view), ::view-transition-new(.fam-in-view) { transition: none !important; animation: none !important; } }

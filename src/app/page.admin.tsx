@@ -11,7 +11,7 @@ export default function Today() {
   const { t, lang, office } = useStaff(), d = useRead('overview'), writing = usePanel<true>();
   const c = comma(lang), today = todayHere(), now = nowHere();
   if (!d) return <div className="staff-page"><h1>{fullDay(lang, today)}</h1><Waiting /></div>;
-  const missing = [...d.sessionsToday.filter((s) => !s.cancelled && s.enrolled > 0 && s.marked < s.enrolled && `${today}T${s.starts}` <= now), ...d.attendanceMissing], first = missing[0];
+  const missing = [...d.sessionsToday.filter((s) => !s.cancelled && s.enrolled > 0 && !s.marked && `${today}T${s.starts}` <= now), ...d.attendanceMissing.filter((s) => !s.marked)], first = missing[0];
   const meetings = d.meetings.filter((m) => `${m.date}T${m.time}` > now), soon = meetings[0], fresh = d.counts?.newRegistrations ?? 0;
   const link = (s: { id: string; classId: string }) => `/classes/${s.classId}?day=${s.id}`;
   return (
@@ -25,7 +25,7 @@ export default function Today() {
       <section className="staff-column">
         <h2>{t.classesToday}</h2>
         {d.sessionsToday.length ? <ul className="fam-rows">{d.sessionsToday.map((s) => (
-          <li key={s.id}><Link href={link(s)}><span><b data-off={s.cancelled || undefined}><bdi>{s.title}</bdi></b><small>{hour(lang, s.starts)}{s.room && `${c}${t.room} ${s.room}`}{s.teacher && <>{c}<bdi>{s.teacher}</bdi></>}</small></span>{s.cancelled ? <em className="fam-tag" data-is="declined">{t.cancelled}</em> : s.enrolled > 0 && s.marked >= s.enrolled && <em className="fam-tag" data-is="placed">{t.done}</em>}<Icon name="next" /></Link></li>
+          <li key={s.id}><Link href={link(s)}><span><b data-off={s.cancelled || undefined}><bdi>{s.title}</bdi></b><small>{hour(lang, s.starts)}{s.room && `${c}${t.room} ${s.room}`}{s.teacher && <>{c}<bdi>{s.teacher}</bdi></>}</small></span>{s.cancelled ? <em className="fam-tag" data-is="declined">{t.cancelled}</em> : s.marked > 0 && <em className="fam-tag" data-is="placed">{t.done}</em>}<Icon name="next" /></Link></li>
         ))}</ul> : <p className="fam-empty">{t.noClassToday}</p>}
         {office && <button type="button" className="btn fam-soft mt-7" onClick={() => writing.show(true)}>{t.tellFamilies}</button>}
       </section>

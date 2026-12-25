@@ -22,7 +22,7 @@ export default function Family() {
       <Link href="/families" className="fam-back"><Icon name="back" />{t.families}</Link>
       <div className="staff-title"><h1><bdi>{f.family.name || f.family.email}</bdi></h1><button type="button" className="btn fam-soft" onClick={() => panel.show({ what: 'edit' })}>{t.edit}</button></div>
       <p className="staff-contact">{f.family.phone && <a dir="ltr" href={`tel:${f.family.phone.replace(/[^\d+]/g, '')}`}>{f.family.phone}</a>}<a dir="ltr" href={`mailto:${f.family.email}`}>{f.family.email}</a>{f.family.disabled && <em className="fam-tag" data-is="declined">{t.blocked}</em>}</p>
-      <div className="staff-two">
+      <div className="staff-two staff-family">
         <div className="grid gap-10">
           <section>
             <h2>{t.learners}</h2>
