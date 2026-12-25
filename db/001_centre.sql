@@ -137,6 +137,7 @@ create table if not exists centre.sessions (
   room      text not null default '',
   cancelled boolean not null default false,
   note      text not null default '',
+  told      boolean not null default false, -- families were emailed that it is cancelled
   unique (class_id, on_date, starts)
 );
 create index if not exists sessions_date on centre.sessions (on_date);
@@ -145,6 +146,7 @@ create table if not exists centre.enrolments (
   student_id uuid not null references centre.students(id),
   active     boolean not null default true,
   since      date not null default (now() at time zone 'America/Toronto')::date, -- class days before it are not theirs to attend or pay
+  told       boolean not null default false, -- the family was emailed that the place is confirmed
   created_at timestamptz not null default now(),
   primary key (class_id, student_id)
 );
