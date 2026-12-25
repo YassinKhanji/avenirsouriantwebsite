@@ -19,6 +19,7 @@ export function LetterStory() {
     const steps = [...el.querySelectorAll<HTMLElement>('[data-step]')];
     const parts = [...el.querySelectorAll<HTMLElement>('[data-part]')], words = [...el.querySelectorAll<HTMLElement>('[data-word]')];
     const joined = el.querySelector<HTMLElement>('[data-joined]')!, next = el.querySelector<HTMLElement>('.letters-next')!;
+    const way = el.querySelector<HTMLElement>('.letters-way')!, sun = way.querySelector('svg')!;
     // the letters start as far apart as their half of the page allows
     const row = parts[0].parentElement!, sheet = el.querySelector<HTMLElement>('.letters-sheet')!;
     const stage = el.querySelector<HTMLElement>('.letters-stage')!;
@@ -46,6 +47,8 @@ export function LetterStory() {
       const last = between(1.32, 1.62, at);
       words[1].style.opacity = String(0.24 * between(1, 1.16, at) + 0.76 * last);
       words[1].style.transform = `translateY(${(1 - last) * 14}px)`;
+      sun.style.transform = `translateY(${(at / steps.length) * (way.offsetHeight - sun.clientHeight)}px)`;
+      way.style.setProperty('--gone', String(at / steps.length));
       next.style.transform = `translateY(${(1 - at / steps.length) * 1.5}rem)`;
       frame = at === goal ? 0 : requestAnimationFrame(draw);
     };
@@ -76,6 +79,13 @@ export function LetterStory() {
           <p className="letters-join"><span className="letters-parts"><span data-part>ب</span><span data-part>ا</span><span data-part>ب</span></span><span data-joined>باب</span></p>
           <p className="letters-small"><span data-word>اَلْبابُ</span><span data-word>كَبيرٌ</span></p>
         </div>
+        {/* the logo's sun goes down the page as one scrolls, and sets behind the next section */}
+        <span className="letters-way" aria-hidden>
+          <svg viewBox="-12 -12 24 24">
+            <circle r="5" fill="currentColor" />
+            <path d="M0-7.5V-11M0 7.5V11M7.5 0H11M-7.5 0H-11M5.3-5.3 7.8-7.8M-5.3-5.3-7.8-7.8M5.3 5.3 7.8 7.8M-5.3 5.3-7.8 7.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+        </span>
         <a href="#app" className="letters-next cut">
           {t.next}
           <svg aria-hidden viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5" /></svg>
