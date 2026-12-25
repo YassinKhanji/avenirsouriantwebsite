@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { AppAtHome } from '@/components/AppAtHome';
 import { CourseCards } from '@/components/CourseCards';
 import Footer from '@/components/Footer';
+import { Goals } from '@/components/Goals';
 import Header from '@/components/Header';
-import { LetterStory } from '@/components/LetterStory';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { HOME_TRANSLATIONS } from '@/lib/translations/home';
 import { World } from '@/world/World';
@@ -46,7 +46,7 @@ export default function Home() {
           <img src="/images/real/first-words.webp" srcSet="/images/real/first-words-s.webp 1100w, /images/real/first-words.webp 2000w" sizes="(max-width: 50rem) 50rem, 100vw" alt="" width={2000} height={1333} loading="lazy" decoding="async" />
         </div>
 
-        <LetterStory />
+        <Goals />
         <AppAtHome />
 
         <section id="centre" className="centre cut">

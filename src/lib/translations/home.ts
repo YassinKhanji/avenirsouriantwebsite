@@ -32,7 +32,7 @@ export interface HomeTranslations {
     rows: { arabic: ProgramRow[]; beyond: ProgramRow[] };
     none: string;
   };
-  method: { title: string; body: string; steps: { title: string; body: string }[]; next: string };
+  goals: { title: string; body: string; items: { title: string; body: string }[]; talk: string[]; text: string; photo: string };
   app: { title: string; body: string; points: { title: string; body: string }[]; parents: string; free: string; tryIt: string; card: string; alt: string };
   centre: { title: string; body: string; photo: string; room: string; door: string; address: string; map: string; stats: { val: string; label: string }[] };
   parents: { title: string; items: { name: string; quote: string }[] };
@@ -73,14 +73,19 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         ],
       },
     },
-    method: {
-      title: 'How you learn to read',
-      body: 'Each step uses only what the last one taught, so nobody has to guess.',
-      steps: [
-        { title: 'A word', body: 'Letters join. This one is “door”.' },
-        { title: 'A sentence', body: '“The door is big.” Now you are reading.' },
+    goals: {
+      title: 'What you will be able to do',
+      body: 'Children begin with letters, songs and everyday phrases. Adults start from zero and work toward reading on their own.',
+      items: [
+        { title: 'Know all 28 letters', body: 'On their own, and joined to one another.' },
+        { title: 'Say every vowel', body: 'Small marks above and below a letter tell you how it sounds.' },
+        { title: 'Talk with people', body: 'Everyday words and phrases, practiced out loud in class.' },
+        { title: 'Read a short text', body: 'First sentences, then short stories.' },
+        { title: 'Open a book by yourself', body: 'Arabic books and Quranic script, without relying on anyone.' },
       ],
-      next: 'Next: the free Minna app',
+      talk: ['How are you?', 'I am well, thank you.'],
+      text: 'In the morning I drink milk, then I go to school.',
+      photo: 'A woman in a headscarf reading a book at a table beside a bright window',
     },
     app: {
       title: 'Practice at home with the free Minna app',
@@ -163,14 +168,19 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         ],
       },
     },
-    method: {
-      title: 'Comment on apprend à lire',
-      body: 'Chaque étape n’utilise que ce que la précédente a montré : personne n’a à deviner.',
-      steps: [
-        { title: 'Un mot', body: 'Les lettres se lient. Celui-ci veut dire « porte ».' },
-        { title: 'Une phrase', body: '« La porte est grande. » Vous lisez.' },
+    goals: {
+      title: 'Ce que vous saurez faire',
+      body: 'Les enfants commencent par les lettres, les comptines et les phrases du quotidien. Les adultes partent de zéro et avancent vers une lecture autonome.',
+      items: [
+        { title: 'Connaître les 28 lettres', body: 'Seules, puis liées les unes aux autres.' },
+        { title: 'Dire chaque voyelle', body: 'De petits signes, au-dessus ou au-dessous de la lettre, indiquent comment la lire.' },
+        { title: 'Parler avec les gens', body: 'Des mots et des phrases du quotidien, pratiqués à voix haute en classe.' },
+        { title: 'Lire un court texte', body: 'D’abord des phrases, puis de petites histoires.' },
+        { title: 'Ouvrir un livre sans aide', body: 'Des livres en arabe et l’écriture coranique, sans dépendre de personne.' },
       ],
-      next: 'Ensuite : l’application Minna, gratuite',
+      talk: ['Comment vas-tu ?', 'Je vais bien, merci.'],
+      text: 'Le matin, je bois du lait, puis je vais à l’école.',
+      photo: 'Une femme voilée lit un livre à une table, près d’une fenêtre lumineuse',
     },
     app: {
       title: 'Exercez-vous à la maison avec l’application Minna, gratuite',
@@ -253,14 +263,19 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         ],
       },
     },
-    method: {
-      title: 'كيف نتعلّم القراءة',
-      body: 'كل خطوة تعتمد فقط على ما سبقها، فلا يحتاج أحد إلى التخمين.',
-      steps: [
-        { title: 'كلمة', body: 'تتصل الحروف فتصير كلمة.' },
-        { title: 'جملة', body: 'وها أنت تقرأ.' },
+    goals: {
+      title: 'ما ستتمكّن من فعله',
+      body: 'يبدأ الأطفال بالحروف والأناشيد وعبارات الحياة اليومية، ويبدأ الكبار من الصفر حتى يقرؤوا بأنفسهم.',
+      items: [
+        { title: 'تعرف الحروف الثمانية والعشرين', body: 'منفردةً، ثم متصلةً بعضها ببعض.' },
+        { title: 'تنطق كل حركة', body: 'علامات صغيرة فوق الحرف أو تحته تبيّن كيف يُنطق.' },
+        { title: 'تتحدّث مع الناس', body: 'كلمات وعبارات يومية نتدرّب عليها بصوت عالٍ في الصف.' },
+        { title: 'تقرأ نصًّا قصيرًا', body: 'جملًا أولًا، ثم قصصًا قصيرة.' },
+        { title: 'تفتح كتابًا وحدك', body: 'كتبًا عربية والرسم القرآني، من دون الاعتماد على أحد.' },
       ],
-      next: 'التالي: تطبيق «مِنّا» المجاني',
+      talk: ['', ''],
+      text: '',
+      photo: 'امرأة محجّبة تقرأ كتابًا على طاولة قرب نافذة مضيئة',
     },
     app: {
       title: 'تدرّب في البيت مع تطبيق «مِنّا» المجاني',

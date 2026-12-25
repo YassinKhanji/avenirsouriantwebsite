@@ -117,44 +117,42 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .course-plus { margin-top: 0.7rem; border-top: 1px solid var(--color-line); padding-top: 0.6rem; font-weight: 600; color: var(--color-primary); }
   .course[data-dark] .course-words, .course-top[data-dark] :is(.display, .lead, a) { color: #fff; }
 
-  /* ب becomes a sentence */
   .cut:nth-of-type(odd)::before { clip-path: ellipse(80% 100% at 64% 100%); }
-  .letters { position: relative; background: var(--color-pine); color: #dcebe4; }
-  .letters .title { color: #fff; }
-  .letters-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-inline: auto; padding-block: 5rem; align-items: center; }
-  .letters-steps { margin-top: 1.75rem; display: grid; gap: 0.9rem; }
-  .letters-steps li { position: relative; padding-inline-start: 1.25rem; }
-  .letters-steps li::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: 0; width: 3px; border-radius: 3px; background: linear-gradient(var(--color-secondary), var(--color-secondary)) 0 0 / 100% calc(var(--done, 1) * 100%) no-repeat, rgb(255 255 255 / 0.18); }
-  .letters-steps h3 { font-size: 1.3rem; font-weight: 600; color: #fff; }
-  .letters-sheet { font-family: var(--font-naskh), serif; color: var(--color-secondary); line-height: 1.5; }
-  .letters-sheet > p { display: flex; justify-content: center; gap: 0.3em; font-size: clamp(5rem, 15vw, 12rem); }
-  .letters-sheet .letters-parts { display: none; }
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .letters { height: calc(var(--tall, 1svh) * 260); } }
-  .letters[data-live] .letters-stage { position: sticky; top: 0; height: calc(var(--tall, 1svh) * 100); padding-block: 5.5rem calc(3.75rem + clamp(2.5rem, 7vw, 6.5rem)); }
-  /* the next section's edge, below the letters from the start; the section itself then slides over it */
-  .letters { overflow-x: clip; }
-  /* a notebook's lines: they are on the page, not on the held stage, so they pass at the speed of the finger */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .letters { background-image: linear-gradient(rgb(255 255 255 / 0.13) 0 1.5px, transparent 1.5px); background-size: 100% 5.5rem; } .letters::before { background: var(--color-pine); } }
-  .letters-way { display: none; }
-  .letters[data-live] .letters-way { position: absolute; display: block; inset-block: 5.5rem 1.5rem; inset-inline-end: 0.2rem; width: 1.75rem; color: var(--color-secondary); }
-  .letters-way::before { content: ""; position: absolute; inset-block: 0.8rem 0; left: calc(50% - 1px); width: 2px; border-radius: 2px; background: linear-gradient(var(--color-secondary), var(--color-secondary)) 0 0 / 100% calc(var(--gone, 0) * 100%) no-repeat, rgb(255 255 255 / 0.2); }
-  .letters-way svg { position: relative; display: block; width: 100%; background: var(--color-pine); border-radius: 50%; will-change: transform; }
-  .letters-next { display: none; }
-  .letters[data-live] .letters-next { position: absolute; inset: auto calc(50% - 50vw) 0; height: 5rem; display: flex; justify-content: center; align-items: flex-start; gap: 0.5rem; padding-top: 0.35rem; background: #cfe8dc; color: var(--color-ink); font-weight: 600; will-change: transform; }
-  .letters-next::after { content: ""; position: absolute; inset: 100% 0 auto; height: 14rem; background: inherit; } /* as far as the screen reaches once a phone's bars are gone */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .letters + .app-home { margin-top: calc(var(--tall, 1svh) * -20); } }
-  .letters[data-live] .letters-sheet { display: grid; place-items: center; min-height: 0; }
-  .letters[data-live] .letters-sheet > p { grid-area: 1 / 1; font-size: clamp(8rem, min(48vw, 14vw + 8.5rem), 23rem); line-height: 1.35; white-space: nowrap; }
-  .letters[data-live] .letters-join > span { grid-area: 1 / 1; }
-  .letters[data-live] .letters-join { display: grid; }
-  .letters[data-live] .letters-parts { display: flex; justify-content: center; }
-  .letters[data-live] .letters-sheet > .letters-small { font-size: clamp(3.6rem, 9vw + 2.2rem, 11rem); }
-  .letters-sheet span { display: inline-block; }
-  .letters[data-live] .letters-sheet :is(p, span) { will-change: transform, opacity; }
-  @media (min-width: 64rem) { .letters-stage { grid-template-columns: 0.8fr 1.2fr; gap: 4rem; } }
-  @media (max-width: 63.99rem) { .letters[data-live] .letters-stage { grid-template-rows: auto 1fr; } .letters[data-live] .letters-steps { grid-template-areas: "one"; } .letters[data-live] .letters-steps li { grid-area: one; opacity: 0; transition: opacity 0.12s; } .letters[data-live] .letters-steps li[data-on] { opacity: 1; transition: opacity 0.3s 0.12s; } }
-  @media (max-width: 63.99rem) and (max-height: 41rem) { .letters[data-live] .letters-stage { gap: 0.25rem; padding-top: 4.75rem; } .letters[data-live] .letters-sheet > .letters-join { font-size: 6.4rem; } .letters[data-live] .letters-sheet > .letters-small { font-size: 3.1rem; } .letters[data-live] .letters-next { height: 4.5rem; } .letters .lead { margin-top: 0.4rem; } .letters[data-live] .letters-steps { margin-top: 0.9rem; } }
-  @media (max-width: 63.99rem) and (max-height: 30rem) and (orientation: landscape) { .letters[data-live] .letters-stage { grid-template: 1fr / 0.9fr 1fr; gap: 1.5rem; padding-top: 4.5rem; } .letters .title { font-size: 1.6rem; } .letters[data-live] .letters-sheet > .letters-join { font-size: 7rem; } .letters[data-live] .letters-next { height: 3.4rem; } }
+
+  /* what the courses lead to: each goal is shown as the thing itself, beside a line the sun goes down */
+  .goals { --tail: 6.5rem; padding-block: 3.5rem var(--tail); }
+  .goals-list { position: relative; display: grid; gap: clamp(3.5rem, 9vw, 7rem); margin-top: 3rem; padding-inline-start: 2.6rem; }
+  .goals-way { position: absolute; inset-block: 0 calc(var(--tail) * -1); inset-inline-start: 0; width: 1.8rem; color: var(--color-secondary); }
+  .goals-way::before { content: ""; position: absolute; inset-block: 0.9rem 0; inset-inline-start: calc(50% - 1.5px); width: 3px; border-radius: 3px; background: linear-gradient(var(--color-secondary), var(--color-secondary)) 0 0 / 100% calc((100% - var(--tail)) * var(--gone, 1)) no-repeat, var(--color-line); }
+  .goals-sun { position: relative; display: block; width: 100%; height: 1.8rem; border-radius: 50%; background: var(--color-paper); will-change: transform; }
+  .goal { display: grid; gap: 1.3rem; align-items: center; }
+  .goal h3 { font-size: clamp(1.6rem, 1.3rem + 1.3vw, 2.4rem); line-height: 1.12; font-weight: 600; letter-spacing: -0.018em; color: var(--color-ink); text-wrap: balance; }
+  [dir="rtl"] .goal h3 { letter-spacing: 0; line-height: 1.5; }
+  .goal-words p { margin-top: 0.5rem; max-width: 34ch; font-size: 1.1rem; line-height: 1.55; }
+  .goal-show { font-family: var(--font-naskh), serif; }
+  .goal-show small { display: block; font-family: var(--font-plex), var(--font-plex-arabic), sans-serif; font-size: 0.98rem; line-height: 1.4; }
+  .goal-show small:empty { display: none; }
+  .show-letters { display: grid; grid-template-columns: repeat(7, 1fr); padding: 0.9rem 0.7rem 1.3rem; border-radius: 1.25rem; background: var(--color-pine); color: var(--color-secondary); text-align: center; font-size: clamp(1.75rem, 7.6vw, 3.1rem); line-height: 1.75; }
+  .show-vowels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; text-align: center; color: var(--color-ink); }
+  .show-vowels span { display: grid; border-radius: 1.25rem; padding: 0.4rem 0 0.9rem; background: var(--color-secondary); } .show-vowels span:nth-child(2) { background: #cfe8dc; } .show-vowels span:nth-child(3) { background: var(--color-secondary-light); }
+  .show-vowels b { font-weight: 500; font-size: clamp(3.6rem, 17vw, 6.4rem); line-height: 1.62; } .show-vowels i { font: 600 1.15rem var(--font-plex), sans-serif; }
+  .show-talk { display: grid; gap: 0.8rem; } .show-talk p { width: fit-content; max-width: 92%; padding: 0.5rem 1.2rem 0.9rem; border-radius: 1.5rem 1.5rem 1.5rem 0.35rem; background: #cfe8dc; color: var(--color-ink); }
+  .show-talk p:last-child { justify-self: end; border-radius: 1.5rem 1.5rem 0.35rem 1.5rem; background: var(--color-pine); color: #fff; }
+  .show-talk span { display: block; font-size: clamp(1.7rem, 7vw, 2.5rem); line-height: 1.75; }
+  .show-text { padding: 1rem 1.3rem 1.3rem; border-radius: 1.25rem; background: var(--color-secondary-light); color: var(--color-ink); } .show-text p { font-size: clamp(1.75rem, 7.2vw, 2.7rem); line-height: 1.95; } .show-text small { margin-top: 0.5rem; }
+  .show-book { overflow: hidden; border-radius: 1.25rem; } .show-book img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+  /* in their own time, once they are in view */
+  .goals-list[data-live] .show-letters span { opacity: 0.2; transition: opacity 0.7s calc(var(--i) * 65ms); }
+  .goals-list[data-live] .show-vowels span { opacity: 0; translate: 0 1.6rem; transition: opacity 0.8s calc(var(--i) * 260ms), translate 1s calc(var(--i) * 260ms) var(--ease); }
+  .goals-list[data-live] .show-talk p { opacity: 0; translate: 0 1.4rem; transition: opacity 0.7s calc(var(--i) * 900ms), translate 0.9s calc(var(--i) * 900ms) var(--ease); }
+  .goals-list[data-live] .show-text p span { opacity: 0.22; transition: opacity 0.6s calc(var(--i) * 260ms); }
+  .goals-list[data-live] .show-book img { scale: 1.12; transition: scale 2.4s var(--ease); }
+  .goals-list[data-live] .goal-show[data-on] :is(span, p) { opacity: 1; translate: none; } .goals-list[data-live] .show-book[data-on] img { scale: 1; }
+  @media (min-width: 64rem) {
+    .goals { --tail: 11rem; } .goals-list { padding-inline-start: 0; margin-top: 5rem; } .goals-way { inset-inline-start: calc(50% - 0.9rem); }
+    .goal { grid-template-columns: 1fr 1fr; gap: 9rem; } .goal:nth-child(even) .goal-words { order: 2; } .goal:nth-child(odd) .goal-words { justify-self: end; width: min(100%, 24rem); }
+    .show-letters { font-size: 2.9rem; padding: 1.4rem 1.2rem 2rem; }
+  }
 
   /* the app between two classes: its screens fan out like the pages of the book */
   .app-home { position: relative; background: #cfe8dc; scroll-margin-top: 3rem; }
