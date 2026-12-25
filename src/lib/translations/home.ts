@@ -32,7 +32,7 @@ export interface HomeTranslations {
     rows: { arabic: ProgramRow[]; beyond: ProgramRow[] };
     none: string;
   };
-  method: { title: string; body: string; steps: { title: string; body: string }[] };
+  method: { title: string; body: string; steps: { title: string; body: string }[]; next: string };
   app: { title: string; body: string; points: { title: string; body: string }[]; parents: string; free: string; tryIt: string; card: string; alt: string };
   centre: { title: string; body: string; photo: string; room: string; door: string; address: string; map: string; stats: { val: string; label: string }[] };
   parents: { title: string; items: { name: string; quote: string }[] };
@@ -80,6 +80,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         { title: 'A word', body: 'Letters join. This one is “door”.' },
         { title: 'A sentence', body: '“The door is big.” Now you are reading.' },
       ],
+      next: 'Next: the free Minna app',
     },
     app: {
       title: 'Practice at home with the free Minna app',
@@ -169,6 +170,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         { title: 'Un mot', body: 'Les lettres se lient. Celui-ci veut dire « porte ».' },
         { title: 'Une phrase', body: '« La porte est grande. » Vous lisez.' },
       ],
+      next: 'Ensuite : l’application Minna, gratuite',
     },
     app: {
       title: 'Exercez-vous à la maison avec l’application Minna, gratuite',
@@ -258,6 +260,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
         { title: 'كلمة', body: 'تتصل الحروف فتصير كلمة.' },
         { title: 'جملة', body: 'وها أنت تقرأ.' },
       ],
+      next: 'التالي: تطبيق «مِنّا» المجاني',
     },
     app: {
       title: 'تدرّب في البيت مع تطبيق «مِنّا» المجاني',
