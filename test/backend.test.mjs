@@ -73,7 +73,7 @@ async function family(email) {
   assert.equal(r.status, 200, r.text);
   return r;
 }
-const soon = (days) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+const soon = (days) => new Date(Date.now() + days * 864e5).toLocaleDateString('sv-SE', { timeZone: 'America/Toronto' });
 const slot = (day) => ([0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? '11:00' : '18:00');
 
 test('family: account, learner, course, meeting', async (t) => {
@@ -245,7 +245,7 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
   await t.test('from a registration to a class, attendance, notes and money, seen by the family', async () => {
     const names = await office.ok('staff.names');
     const classId = (await office.ok('classes.save', { title: 'Arabic 8-12', courseId: 'arabic-language-8-12', teacherId: names.find((n) => n.name === 'Teacher').id, room: '2', capacity: 1, priceCents: 1500 })).id;
-    const today = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    const today = soon(-1);
     assert.equal((await office.ok('sessions.add', { classId, from: today, to: soon(20), weekdays: [0, 1, 2, 3, 4, 5, 6], starts: '18:00', ends: '20:00' })).added, 22);
     const list = await office.ok('registrations.list', {});
     const lina = list.find((r) => r.studentName === 'Lina A');
@@ -257,6 +257,13 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
     const c = await teacher.ok('classes.get', { id: classId });
     assert.equal(c.students.length, 1);
     const marks = [{ studentId: placed.studentId, mark: 'late' }];
+    // Placed today: yesterday's class is not hers, so nothing is missing and it cannot be marked or charged...
+    assert.equal(c.sessions[0].enrolled, 0);
+    assert.deepEqual((await teacher.ok('overview')).attendanceMissing, []);
+    assert.equal((await teacher.act('attendance.save', { sessionId: c.sessions[0].id, marks })).status, 404);
+    // ...unless the centre says she already came then.
+    await office.ok('enrolments.set', { classId, studentId: placed.studentId, active: true, since: c.sessions[0].date });
+    assert.equal((await teacher.ok('overview')).attendanceMissing.length, 1);
     await teacher.ok('attendance.save', { sessionId: c.sessions[0].id, marks });
     assert.equal((await teacher.act('attendance.save', { sessionId: c.sessions.at(-1).id, marks })).error, 'closed', 'a class to come');
     await teacher.ok('notes.add', { classId, studentId: placed.studentId, body: 'Reads well.', shared: true });
@@ -297,6 +304,12 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
     assert.equal(await owes(), 14000);
     await teacher.ok('sessions.update', { id: c.sessions[1].id, cancelled: false });
     await teacher.ok('attendance.save', { sessionId: c.sessions[1].id, marks: [{ studentId: placed.studentId, mark: 'absent' }] });
+    assert.equal(await owes(), 14000);
+
+    // She leaves and comes back: the old day keeps its mark, can be corrected, and is not missing.
+    for (const active of [false, true]) await office.ok('enrolments.set', { classId, studentId: placed.studentId, active });
+    assert.deepEqual((await teacher.ok('overview')).attendanceMissing, []);
+    await teacher.ok('attendance.save', { sessionId: c.sessions[0].id, marks });
     assert.equal(await owes(), 14000);
 
     const planned = await office.ok('meetings.book', { accountId: placed.accountId, date: soon(15), time: slot(soon(15)), kind: 'in-person' });
