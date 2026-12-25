@@ -1,0 +1,331 @@
+// The whole backend against a throwaway Postgres, both sites built and running, a pretend mailbox and a pretend Cloudflare.
+// Run it with test/run.sh, which starts all of that.
+import assert from 'node:assert/strict';
+import { createServer as tcp } from 'node:net';
+import { createServer as http } from 'node:http';
+import { createRequire } from 'node:module';
+import { after, before, test } from 'node:test';
+import { SignJWT, exportJWK, generateKeyPair } from 'jose';
+import pg from 'pg';
+
+const { SITE_URL, ADMIN_URL, TEST_DB, SMTP_PORT, CF_PORT } = process.env;
+const { chromium } = createRequire(import.meta.url)('playwright');
+const db = new pg.Client({ connectionString: TEST_DB });
+const mails = [];
+let keys, wrong, mailServer, cloudflare, browser;
+
+before(async () => {
+  await db.connect();
+  mailServer = tcp((s) => {
+    let data = null;
+    s.write('220 test\r\n');
+    s.on('error', () => {});
+    s.on('data', (b) => {
+      const t = b.toString();
+      if (data !== null || /^DATA/i.test(t)) {
+        if (data === null) { data = ''; return s.write('354 go\r\n'); }
+        data += t;
+        if (data.endsWith('\r\n.\r\n')) { mails.push(data); data = null; s.write('250 ok\r\n'); }
+      } else if (/^EHLO/i.test(t)) s.write('250-test\r\n250 AUTH PLAIN\r\n');
+      else if (/^AUTH/i.test(t)) s.write('235 ok\r\n');
+      else if (/^QUIT/i.test(t)) s.end('221 bye\r\n');
+      else s.write('250 ok\r\n');
+    });
+  }).listen(SMTP_PORT);
+  keys = await generateKeyPair('RS256');
+  wrong = await generateKeyPair('RS256');
+  const jwk = { ...(await exportJWK(keys.publicKey)), kid: 'k', alg: 'RS256', use: 'sig' };
+  cloudflare = http((_q, r) => r.setHeader('Content-Type', 'application/json').end(JSON.stringify({ keys: [jwk] }))).listen(CF_PORT);
+  await db.query("insert into centre.staff (email, name, role) values ('owner@test.ca','Owner','owner'),('office@test.ca','Office','office'),('teacher@test.ca','Teacher','teacher'),('other@test.ca','Other','teacher')");
+  browser = await chromium.launch();
+});
+after(async () => {
+  await browser?.close();
+  await db.end();
+  mailServer.close();
+  cloudflare.close();
+});
+
+const pass = (email, { key = keys.privateKey, aud = 'aud-test', iss = `http://localhost:${CF_PORT}`, exp = '1h' } = {}) =>
+  new SignJWT({ email }).setProtectedHeader({ alg: 'RS256', kid: 'k' }).setIssuer(iss).setAudience(aud).setIssuedAt().setExpirationTime(exp).sign(key);
+
+async function call(base, path, { body, cookie, headers = {}, origin = base } = {}) {
+  const res = await fetch(base + path, {
+    method: body === undefined ? 'GET' : 'POST', redirect: 'manual',
+    headers: { ...(body === undefined ? {} : { 'Content-Type': 'application/json', Origin: origin }), ...(cookie ? { Cookie: cookie } : {}), ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch {}
+  return { status: res.status, data, text, cookie: res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; '), setCookie: res.headers.getSetCookie().join('\n') };
+}
+const site = (path, o) => call(SITE_URL, path, o);
+const codeFor = (email) => {
+  const m = mails.findLast((x) => x.includes(`To: ${email}`));
+  // The code is on a line of its own part; an encoded French or Arabic text part is decoded first
+  const parts = [m, ...(m.match(/(?:^[A-Za-z0-9+/=]{20,}\r\n)+/gm) ?? []).map((p) => Buffer.from(p, 'base64').toString())];
+  return parts.join('\n').match(/(?:is|est|هو) (\d{6})/)?.[1];
+};
+async function family(email) {
+  assert.equal((await site('/api/family/code/', { body: { email, language: 'en' } })).status, 200);
+  const r = await site('/api/family/verify/', { body: { email, code: codeFor(email), language: 'en' } });
+  assert.equal(r.status, 200, r.text);
+  return r;
+}
+const soon = (days) => new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+const slot = (day) => ([0, 6].includes(new Date(`${day}T12:00:00`).getDay()) ? '11:00' : '18:00');
+
+test('family: account, learner, course, meeting', async (t) => {
+  const { cookie, setCookie } = await family('mother@test.ca');
+  assert.match(setCookie, /HttpOnly/);
+  assert.match(setCookie, /Secure/);
+  let r = await site('/api/family/dashboard/', { cookie });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.data.students, []);
+
+  const child = { fullName: 'Lina A', dateOfBirth: `${new Date().getFullYear() - 10}-01-02`, gender: 'female', isSelf: false };
+  const studentId = (await site('/api/family/student/', { cookie, body: child })).data.id;
+  assert.ok(studentId);
+  const reg = (courseId, id = studentId, c = cookie) => site('/api/family/register/', { cookie: c, body: { courseId, studentId: id } });
+  assert.equal((await reg('arabic-language-8-12')).data.error, 'profile_incomplete');
+  await site('/api/family/profile/', { cookie, body: { name: 'Mother <b>A</b>', phone: '514 555 0100', language: 'fr' } });
+  const before = mails.length;
+  r = await reg('arabic-language-8-12');
+  assert.equal(r.status, 200, r.text);
+  assert.equal(mails.length, before + 2, 'the centre and the family are told');
+  assert.equal((await reg('arabic-language-8-12')).data.error, 'already_registered');
+  assert.equal((await reg('reading-skills-boys-12-14')).data.error, 'not_eligible');
+  assert.equal((await reg('foundation-arabic-16-plus')).data.error, 'not_eligible');
+  assert.equal((await reg('nothing')).status, 404);
+  assert.equal((await site('/api/family/student/', { cookie, body: { ...child, isSelf: true } })).data.error, 'needs_parent');
+
+  await t.test('another family sees and touches nothing of it', async () => {
+    const other = (await family('stranger@test.ca')).cookie;
+    await site('/api/family/profile/', { cookie: other, body: { name: 'S', phone: '1', language: 'en' } });
+    assert.deepEqual((await site('/api/family/dashboard/', { cookie: other })).data.registrations, []);
+    assert.equal((await reg('arabic-language-8-12', studentId, other)).status, 404);
+    assert.equal((await site('/api/family/student/', { cookie: other, body: { ...child, id: studentId } })).status, 404);
+    assert.equal((await site('/api/family/withdraw/', { cookie: other, body: { id: r.data.id } })).status, 409);
+  });
+
+  const day = soon(9);
+  const book = (c, date = day) => site('/api/family/appointment/', { cookie: c, body: { action: 'book', date, time: slot(date), kind: 'virtual', virtualOption: 'phone' } });
+  const booked = await book(cookie);
+  assert.equal(booked.status, 200, booked.text);
+  assert.equal((await book(cookie, soon(10))).data.error, 'meeting_exists');
+  assert.equal((await site('/api/family/appointment/', { cookie, body: { action: 'move', id: booked.data.id, date: soon(-2), time: slot(soon(-2)) } })).data.error, 'slot_passed');
+  assert.equal((await site('/api/family/appointment/', { cookie, body: { action: 'move', id: booked.data.id, date: day, time: '03:00' } })).data.error, 'no_such_slot');
+
+  await t.test('two at most in a slot, even all at once', async () => {
+    const people = [];
+    for (const n of [1, 2, 3, 4]) {
+      const c = (await family(`race${n}@test.ca`)).cookie;
+      await site('/api/family/profile/', { cookie: c, body: { name: `R${n}`, phone: '1', language: 'en' } });
+      people.push(c);
+    }
+    const all = await Promise.all(people.map((c) => book(c)));
+    assert.deepEqual(all.map((x) => x.status).sort(), [200, 409, 409, 409]);
+    const s = (await site(`/api/appointments/?date=${day}`)).data.slots.find((x) => x.time === slot(day));
+    assert.equal(s.spotsLeft, 0);
+  });
+  assert.equal((await site('/api/family/appointment/', { cookie, body: { action: 'cancel', id: booked.data.id } })).status, 200);
+  assert.equal((await site('/api/family/appointment/', { cookie, body: { action: 'cancel', id: booked.data.id } })).data.error, 'closed');
+
+  await site('/api/family/sign-out/', { cookie, body: {} });
+  assert.equal((await site('/api/family/dashboard/', { cookie })).status, 401);
+});
+
+test('family sign-in cannot be guessed, flooded or forged', async () => {
+  const email = 'target@test.ca';
+  await site('/api/family/code/', { body: { email, language: 'en' } });
+  const code = codeFor(email);
+  const bad = code === '000000' ? '000001' : '000000';
+  for (let i = 0; i < 5; i++) assert.equal((await site('/api/family/verify/', { body: { email, code: bad, language: 'en' } })).data.error, 'wrong_code');
+  assert.equal((await site('/api/family/verify/', { body: { email, code, language: 'en' } })).data.error, 'wrong_code', 'the right code after five wrong ones');
+  for (let i = 0; i < 4; i++) await site('/api/family/code/', { body: { email, language: 'en' }, headers: { 'cf-connecting-ip': `9.9.9.${i}` } });
+  assert.equal((await site('/api/family/code/', { body: { email, language: 'en' }, headers: { 'cf-connecting-ip': '8.8.8.8' } })).status, 429);
+  assert.equal((await site('/api/family/code/', { body: { email: 'x@test.ca', language: 'en' }, origin: 'https://evil.example' })).status, 403);
+  assert.equal((await site('/api/family/dashboard/', { cookie: 'as_family=made-up' })).status, 401);
+  const used = 'used@test.ca';
+  await family(used);
+  assert.equal((await site('/api/family/verify/', { body: { email: used, code: codeFor(used), language: 'en' } })).data.error, 'wrong_code', 'a code works once');
+});
+
+test('Google: a made-up return is refused, keys missing sends back', async () => {
+  const go = await fetch(`${SITE_URL}/api/family/google/`, { redirect: 'manual' });
+  const to = new URL(go.headers.get('location'));
+  assert.equal(to.host, 'accounts.google.com');
+  assert.equal(to.searchParams.get('code_challenge_method'), 'S256');
+  assert.equal(to.searchParams.get('redirect_uri'), `${SITE_URL}/api/family/google/callback/`);
+  const back = await fetch(`${SITE_URL}/api/family/google/callback/?code=x&state=y`, { redirect: 'manual', headers: { Cookie: go.headers.getSetCookie()[0].split(';')[0] } });
+  assert.match(back.headers.get('location'), /google=failed/);
+  assert.doesNotMatch(back.headers.getSetCookie().join(), /as_family=/);
+});
+
+test('the old public forms are kept, once', async () => {
+  const body = {
+    type: 'registration', registrationPathway: 'parent', guardianName: 'Father', email: 'Father@Test.ca', phone: '514', relationship: 'Father', preferredLanguage: 'Arabic',
+    students: [{ fullName: 'Omar <a href="https://evil.example">x</a>', dateOfBirth: '2016-02-03', gender: 'Male', courses: ['Chess'], courseId: 'chess-beginners-9-14', courseName: 'Chess' }],
+    appointmentDate: soon(12), appointmentTime: slot(soon(12)), appointmentType: 'in-person',
+  };
+  for (let i = 0; i < 2; i++) assert.equal((await site('/api/send-email/', { body })).status, 200);
+  const one = async (q) => Number((await db.query(q)).rows[0].count);
+  assert.equal(await one("select count(*) from centre.registrations where contact_email = 'father@test.ca'"), 1);
+  assert.equal(await one("select count(*) from centre.appointments p join centre.accounts a on a.id = p.account_id where a.email = 'father@test.ca'"), 1);
+  const mail = mails.findLast((m) => /^To: centre@test.ca/m.test(m));
+  const part = mail.split(/\r\n--+_NmP/).find((x) => /Content-Type: text\/html/i.test(x));
+  const [head, ...rest] = part.split('\r\n\r\n');
+  const coded = rest.join('\r\n\r\n');
+  const html = /base64/i.test(head) ? Buffer.from(coded, 'base64').toString() : coded.replace(/=\r\n/g, '').replace(/=3D/g, '=');
+  assert.ok(html.includes('Omar &lt;a href'), 'typed HTML stays text');
+  assert.ok(!html.includes('<a href="https://evil'));
+  const ask = { submissionId: 'sub-1', program: 'arabic-non-speakers-16', learner: { level: 'none' }, day: 'sun', contact: { name: 'Sam', replyBy: 'phone', phone: '+15145550123' }, consent: { given: true }, language: 'en' };
+  assert.equal((await site('/api/class-request/', { body: ask })).status, 200);
+  assert.equal(await one("select count(*) from centre.registrations where source = 'learn-arabic'"), 1);
+});
+
+test('the public site holds no admin route', async () => {
+  for (const p of ['/api/admin/session/', '/api/admin/do/', '/api/admin/passkey/', '/admin/']) assert.equal((await site(p)).status, 404, p);
+});
+
+test('admin: nothing without the gate, the passkey and the role', async (t) => {
+  const admin = async (path, email, o = {}) => call(ADMIN_URL, path, { ...o, headers: email ? { 'cf-access-jwt-assertion': typeof email === 'string' && email.includes('@') ? await pass(email) : await email } : {} });
+  const p = '/api/admin/session/';
+  assert.equal((await admin(p)).status, 404, 'no pass');
+  assert.equal((await admin('/')).status, 404);
+  assert.equal((await admin(p, pass('owner@test.ca', { key: wrong.privateKey }))).status, 404, 'signed by someone else');
+  assert.equal((await admin(p, pass('owner@test.ca', { aud: 'another-app' }))).status, 404, 'for another application');
+  assert.equal((await admin(p, pass('owner@test.ca', { iss: 'https://evil.cloudflareaccess.com' }))).status, 404, 'another team');
+  assert.equal((await admin(p, pass('owner@test.ca', { exp: Math.floor(Date.now() / 1000) - 60 }))).status, 404, 'expired');
+  assert.equal((await admin(p, 'nobody@test.ca')).data.error, 'not_staff');
+  assert.deepEqual((await admin(p, 'owner@test.ca')).data, { name: 'Owner', email: 'owner@test.ca', role: 'owner', passkeys: 0, signedIn: false });
+  assert.equal((await admin('/api/admin/do/', 'owner@test.ca', { body: { action: 'overview' } })).status, 401, 'the gate alone is not enough');
+
+  /** A person with a real browser and a pretend fingerprint reader. */
+  async function person(email) {
+    const context = await browser.newContext({ extraHTTPHeaders: { 'cf-access-jwt-assertion': await pass(email) } });
+    const page = await context.newPage();
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('WebAuthn.enable');
+    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+    await page.goto(`${ADMIN_URL}/api/admin/session/`);
+    const key = (purpose) => page.evaluate(async (purpose) => {
+      const post = (b) => fetch('/api/admin/passkey/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ purpose, ...b }) }).then((r) => r.json());
+      const o = await post({});
+      if (o.error) return o;
+      const c = purpose === 'register'
+        ? await navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(o) })
+        : await navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(o) });
+      const out = await post({ response: c.toJSON(), label: 'Test phone' });
+      const again = await post({ response: c.toJSON() });
+      return { ...out, replay: again.error };
+    }, purpose);
+    const act = (action, input = {}) => page.evaluate(async ([action, input]) => {
+      const r = await fetch('/api/admin/do/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, input }) });
+      return { status: r.status, ...(await r.json()) };
+    }, [action, input]);
+    const ok = async (action, input) => { const r = await act(action, input); assert.equal(r.status, 200, `${action}: ${r.error}`); return r.data; };
+    return { context, key, act, ok };
+  }
+  const owner = await person('owner@test.ca');
+  assert.deepEqual(await owner.key('register'), { ok: true, replay: 'try_again' });
+  await owner.ok('overview');
+  const thief = await person('owner@test.ca'); // the mailbox is stolen, the phone is not
+  assert.equal((await thief.key('register')).error, 'passkey_exists');
+  assert.equal((await thief.act('overview')).status, 401);
+  await owner.context.clearCookies();
+  assert.equal((await owner.act('overview')).status, 401);
+  assert.deepEqual(await owner.key('sign-in'), { ok: true, replay: 'try_again' });
+  await owner.ok('overview');
+
+  const [office, teacher, other] = await Promise.all(['office', 'teacher', 'other'].map((n) => person(`${n}@test.ca`)));
+  for (const x of [office, teacher, other]) assert.equal((await x.key('register')).ok, true);
+
+  await t.test('from a registration to a class, attendance, notes and money, seen by the family', async () => {
+    const names = await office.ok('staff.names');
+    const classId = (await office.ok('classes.save', { title: 'Arabic 8-12', courseId: 'arabic-language-8-12', teacherId: names.find((n) => n.name === 'Teacher').id, room: '2', capacity: 1, priceCents: 1500 })).id;
+    const today = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    assert.equal((await office.ok('sessions.add', { classId, from: today, to: soon(20), weekdays: [0, 1, 2, 3, 4, 5, 6], starts: '18:00', ends: '20:00' })).added, 22);
+    const list = await office.ok('registrations.list', {});
+    const lina = list.find((r) => r.studentName === 'Lina A');
+    const placed = await office.ok('registrations.place', { id: lina.id, classId });
+    assert.equal((await office.act('registrations.place', { id: list.find((r) => r.contactName === 'Father').id, classId })).error, 'class_full');
+    const sam = list.find((r) => r.contactName === 'Sam');
+    assert.equal((await office.act('registrations.place', { id: sam.id, classId })).error, 'invalid:email');
+
+    const c = await teacher.ok('classes.get', { id: classId });
+    assert.equal(c.students.length, 1);
+    const marks = [{ studentId: placed.studentId, mark: 'late' }];
+    await teacher.ok('attendance.save', { sessionId: c.sessions[0].id, marks });
+    assert.equal((await teacher.act('attendance.save', { sessionId: c.sessions.at(-1).id, marks })).error, 'closed', 'a class to come');
+    await teacher.ok('notes.add', { classId, studentId: placed.studentId, body: 'Reads well.', shared: true });
+    await teacher.ok('notes.add', { classId, studentId: placed.studentId, body: 'STAFF ONLY', shared: false });
+    await teacher.ok('sessions.update', { id: c.sessions.at(-1).id, cancelled: true, note: 'Holiday' });
+    assert.equal((await teacher.act('sessions.update', { id: c.sessions.at(-1).id, room: '9' })).error, 'not_allowed');
+    assert.equal(c.students[0].dateOfBirth, null);
+    assert.equal(c.priceCents, null);
+    await office.ok('announcements.add', { classId, texts: { fr: { title: 'Apportez le livre', body: 'Page 3' } } });
+    assert.equal((await office.act('announcements.add', { texts: {} })).error, 'invalid:texts');
+    await office.ok('money.add', { accountId: placed.accountId, kind: 'charge', cents: 15000, date: today, description: '10 sessions' });
+    const paid = await office.ok('money.add', { accountId: placed.accountId, kind: 'payment', cents: 5000, date: today, method: 'cash' });
+    await office.ok('money.add', { accountId: placed.accountId, kind: 'payment', cents: 2500, date: today, method: 'e-transfer' });
+    await office.ok('money.void', { id: paid.id, voided: true });
+
+    const { cookie } = await family('mother@test.ca');
+    const seen = await site('/api/family/dashboard/', { cookie });
+    assert.equal(seen.data.registrations[0].status, 'placed');
+    assert.equal(seen.data.classes[0].teacher, 'Teacher');
+    assert.equal(seen.data.attendance[0].mark, 'late');
+    assert.equal(seen.data.announcements[0].texts.fr.title, 'Apportez le livre');
+    assert.equal(seen.data.sessions.at(-1).cancelled, true);
+    assert.equal(seen.data.money.balanceCents, 15000 + 1500 - 2500);
+    assert.deepEqual(seen.data.notes.map((n) => n.body), ['Reads well.']);
+    assert.ok(!seen.text.includes('STAFF ONLY'));
+    assert.equal((await site('/api/family/student/', { cookie, body: { id: placed.studentId, fullName: 'X', dateOfBirth: '2016-01-01', gender: 'female', isSelf: false } })).data.error, 'ask_centre');
+
+    // A brother joins: 10% less from the next class on. Absent or cancelled costs nothing, and a price change never touches the past.
+    const owes = async () => (await office.ok('families.get', { id: placed.accountId })).money.balanceCents;
+    const brother = (await office.ok('students.save', { accountId: placed.accountId, fullName: 'Adam A' })).id;
+    const chess = (await office.ok('classes.save', { title: 'Chess' })).id;
+    await office.ok('enrolments.set', { classId: chess, studentId: brother, active: true });
+    await office.ok('classes.save', { id: classId, priceCents: 2000 });
+    assert.equal(await owes(), 14000);
+    await teacher.ok('attendance.save', { sessionId: c.sessions[1].id, marks: [{ studentId: placed.studentId, mark: 'present' }] });
+    assert.equal(await owes(), 15800);
+    await teacher.ok('sessions.update', { id: c.sessions[1].id, cancelled: true });
+    assert.equal(await owes(), 14000);
+    await teacher.ok('sessions.update', { id: c.sessions[1].id, cancelled: false });
+    await teacher.ok('attendance.save', { sessionId: c.sessions[1].id, marks: [{ studentId: placed.studentId, mark: 'absent' }] });
+    assert.equal(await owes(), 14000);
+
+    const planned = await office.ok('meetings.book', { accountId: placed.accountId, date: soon(15), time: slot(soon(15)), kind: 'in-person' });
+    await office.ok('meetings.change', { id: planned.id, to: 'cancel' });
+
+    assert.equal((await other.act('classes.get', { id: classId })).status, 404, "another teacher's class");
+    assert.equal((await other.act('attendance.save', { sessionId: c.sessions[0].id, marks })).status, 404);
+    for (const a of ['registrations.list', 'families.list', 'money.add', 'meetings.book', 'announcements.add', 'staff.list', 'audit.list']) assert.equal((await teacher.act(a)).error, 'not_allowed', a);
+    for (const a of ['staff.list', 'staff.save', 'audit.list']) assert.equal((await office.act(a)).error, 'not_allowed', a);
+
+    await office.ok('families.save', { id: placed.accountId, email: 'new@test.ca' });
+    assert.equal((await site('/api/family/dashboard/', { cookie })).status, 401, 'a changed address signs the old holder out');
+    assert.equal((await office.ok('families.get', { id: placed.accountId })).notes.length, 2);
+  });
+
+  const team = await owner.ok('staff.list');
+  assert.equal((await owner.act('staff.save', { id: team.find((s) => s.role === 'owner').id, active: false })).error, 'yourself');
+  await owner.ok('staff.save', { id: team.find((s) => s.name === 'Other').id, active: false });
+  assert.equal((await other.act('overview')).error, 'not_staff', 'out at once');
+  const log = JSON.stringify(await owner.ok('audit.list'));
+  assert.match(log, /money.add/);
+  assert.doesNotMatch(log, /STAFF ONLY|Reads well/, 'the log holds no contents');
+});
+
+test('the public login of the database cannot read staff matters', async () => {
+  const c = new pg.Client({ connectionString: process.env.TEST_SITE_DB });
+  await c.connect();
+  for (const q of ['centre.staff', 'centre.staff_passkeys', 'centre.staff_sessions', 'centre.audit_log', 'centre.notes']) await assert.rejects(c.query(`select * from ${q}`), /permission denied/, q);
+  await assert.rejects(c.query('select staff_note from centre.registrations'), /permission denied/);
+  await assert.rejects(c.query('delete from centre.money'), /permission denied/);
+  await c.end();
+});

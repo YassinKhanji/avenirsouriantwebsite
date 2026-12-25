@@ -1,0 +1,217 @@
+-- The centre's records: families, students, registrations, meetings, classes, attendance, notes, announcements, payments,
+-- staff and the audit log. Everything lives in the schema "centre"; the old tables in "public" are not touched.
+-- Two logins use it: avenir_site (the public website) and avenir_admin (the private admin site). See 002_roles.sql.
+begin;
+create schema if not exists centre;
+
+create table if not exists centre.staff (
+  id          bigint generated always as identity primary key,
+  email       text not null unique check (email = lower(email)),
+  name        text not null,
+  role        text not null check (role in ('owner', 'office', 'teacher')),
+  active      boolean not null default true,
+  created_at  timestamptz not null default now()
+);
+create table if not exists centre.staff_passkeys (
+  id           text primary key,
+  staff_id     bigint not null references centre.staff(id) on delete cascade,
+  public_key   bytea not null,
+  counter      bigint not null default 0,
+  transports   text[] not null default '{}',
+  label        text not null default '',
+  created_at   timestamptz not null default now(),
+  last_used_at timestamptz
+);
+-- One open challenge per person and purpose; used once.
+create table if not exists centre.staff_challenges (
+  staff_id   bigint not null references centre.staff(id) on delete cascade,
+  purpose    text not null check (purpose in ('register', 'sign-in')),
+  challenge  text not null,
+  expires_at timestamptz not null,
+  primary key (staff_id, purpose)
+);
+create table if not exists centre.staff_sessions (
+  token_hash text primary key,
+  staff_id   bigint not null references centre.staff(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  seen_at    timestamptz not null default now()
+);
+
+create table if not exists centre.accounts (
+  id              uuid primary key default gen_random_uuid(),
+  email           text not null unique check (email = lower(email)),
+  name            text not null default '',
+  phone           text not null default '',
+  language        text not null default 'fr' check (language in ('en', 'fr', 'ar')),
+  google_sub      text unique,
+  disabled        boolean not null default false,
+  created_at      timestamptz not null default now(),
+  last_sign_in_at timestamptz
+);
+create table if not exists centre.account_sessions (
+  token_hash text primary key,
+  account_id uuid not null references centre.accounts(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  seen_at    timestamptz not null default now()
+);
+create table if not exists centre.email_codes (
+  id         bigint generated always as identity primary key,
+  email      text not null,
+  ip_hash    text not null,
+  code_hash  text not null,
+  attempts   int not null default 0,
+  used       boolean not null default false,
+  created_at timestamptz not null default now()
+);
+create index if not exists email_codes_email on centre.email_codes (email, created_at desc);
+create index if not exists email_codes_ip on centre.email_codes (ip_hash, created_at desc);
+
+create table if not exists centre.students (
+  id            uuid primary key default gen_random_uuid(),
+  account_id    uuid not null references centre.accounts(id),
+  full_name     text not null,
+  date_of_birth date,
+  gender        text check (gender in ('female', 'male')), -- some courses are for girls or for boys only
+  is_self       boolean not null default false,            -- the account holder, 18 or older, learns too
+  created_at    timestamptz not null default now()
+);
+create index if not exists students_account on centre.students (account_id);
+
+create table if not exists centre.registrations (
+  id            uuid primary key default gen_random_uuid(),
+  source        text not null check (source in ('website', 'learn-arabic', 'staff')),
+  submission_id text unique,
+  account_id    uuid references centre.accounts(id),
+  student_id    uuid references centre.students(id),
+  contact_name  text not null,
+  contact_email text not null default '',
+  contact_phone text not null default '',
+  language      text not null default 'fr',
+  course_id     text not null default '',
+  course_title  text not null,
+  answers       jsonb not null default '{}',
+  status        text not null default 'new' check (status in ('new', 'contacted', 'waitlist', 'placed', 'declined', 'withdrawn')),
+  staff_note    text not null default '',
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+create index if not exists registrations_status on centre.registrations (status, created_at desc);
+create index if not exists registrations_account on centre.registrations (account_id);
+
+create table if not exists centre.appointments (
+  id                uuid primary key default gen_random_uuid(),
+  account_id        uuid not null references centre.accounts(id),
+  on_date           date not null,
+  at_time           time not null,
+  kind              text not null check (kind in ('virtual', 'in-person')),
+  virtual_option    text check (virtual_option in ('meet', 'phone')),
+  meeting_link      text,
+  calendar_event_id text,
+  contact_name      text not null,
+  contact_phone     text not null default '',
+  students          text not null default '',
+  status            text not null default 'booked' check (status in ('booked', 'cancelled', 'done', 'missed')),
+  created_at        timestamptz not null default now(),
+  updated_at        timestamptz not null default now()
+);
+create index if not exists appointments_slot on centre.appointments (on_date, at_time) where status = 'booked';
+create index if not exists appointments_account on centre.appointments (account_id);
+
+create table if not exists centre.classes (
+  id         uuid primary key default gen_random_uuid(),
+  course_id  text not null default '',
+  title      text not null,
+  teacher_id bigint references centre.staff(id),
+  room       text not null default '',
+  capacity   int check (capacity > 0),
+  price_cents int check (price_cents > 0), -- per class attended; null: nothing is counted by itself
+  active     boolean not null default true,
+  created_at timestamptz not null default now()
+);
+create table if not exists centre.sessions (
+  id        uuid primary key default gen_random_uuid(),
+  class_id  uuid not null references centre.classes(id) on delete cascade,
+  on_date   date not null,
+  starts    time not null,
+  ends      time not null check (ends > starts),
+  room      text not null default '',
+  cancelled boolean not null default false,
+  note      text not null default '',
+  unique (class_id, on_date, starts)
+);
+create index if not exists sessions_date on centre.sessions (on_date);
+create table if not exists centre.enrolments (
+  class_id   uuid not null references centre.classes(id) on delete cascade,
+  student_id uuid not null references centre.students(id),
+  active     boolean not null default true,
+  created_at timestamptz not null default now(),
+  primary key (class_id, student_id)
+);
+create index if not exists enrolments_student on centre.enrolments (student_id);
+create table if not exists centre.attendance (
+  session_id uuid not null references centre.sessions(id) on delete cascade,
+  student_id uuid not null references centre.students(id),
+  mark       text not null check (mark in ('present', 'late', 'absent', 'excused')),
+  cents      int not null default 0, -- owed for this class, fixed when it is marked: a later price never changes it
+  marked_by  bigint not null references centre.staff(id),
+  marked_at  timestamptz not null default now(),
+  primary key (session_id, student_id)
+);
+create table if not exists centre.notes (
+  id         uuid primary key default gen_random_uuid(),
+  student_id uuid not null references centre.students(id),
+  class_id   uuid references centre.classes(id),
+  body       text not null,
+  shared     boolean not null default true, -- false: staff only, never sent to the family
+  written_by bigint not null references centre.staff(id),
+  created_at timestamptz not null default now()
+);
+create index if not exists notes_student on centre.notes (student_id, created_at desc);
+create table if not exists centre.announcements (
+  id         uuid primary key default gen_random_uuid(),
+  class_id   uuid references centre.classes(id), -- null: every family
+  texts      jsonb not null, -- { "fr": { "title", "body" }, ... } in one or more of en, fr, ar
+  archived   boolean not null default false,
+  written_by bigint not null references centre.staff(id),
+  created_at timestamptz not null default now()
+);
+
+-- Money, in cents. Classes attended are owed through centre.attendance; here are the payments received and any other charge
+-- (a book, a deposit). A mistake is voided, never deleted.
+create table if not exists centre.money (
+  id          uuid primary key default gen_random_uuid(),
+  account_id  uuid not null references centre.accounts(id),
+  student_id  uuid references centre.students(id),
+  kind        text not null check (kind in ('charge', 'payment')),
+  cents       int not null check (cents > 0),
+  on_date     date not null, -- charge: due date; payment: day received
+  method      text check (method in ('cash', 'e-transfer', 'other')),
+  description text not null default '',
+  voided      boolean not null default false,
+  entered_by  bigint not null references centre.staff(id),
+  created_at  timestamptz not null default now(),
+  check ((kind = 'payment') = (method is not null))
+);
+create index if not exists money_account on centre.money (account_id, on_date);
+
+create table if not exists centre.audit_log (
+  id       bigint generated always as identity primary key,
+  at       timestamptz not null default now(),
+  staff_id bigint references centre.staff(id),
+  action   text not null,
+  detail   jsonb not null default '{}' -- ids and the names of the changed fields, never their contents
+);
+
+-- What the public website may know about a class: the teacher's name, not the staff table.
+create or replace view centre.class_info as
+  select c.id, c.course_id, c.title, c.room, c.active, s.name as teacher
+  from centre.classes c left join centre.staff s on s.id = c.teacher_id;
+
+-- Every line of a family's account: classes attended (never a cancelled one), other charges, payments.
+create or replace view centre.money_lines as
+  select id::text as id, account_id, student_id, null::uuid as class_id, kind, cents, on_date, method, description from centre.money where not voided
+  union all
+  select a.session_id || ':' || a.student_id, s.account_id, a.student_id, x.class_id, 'class', a.cents, x.on_date, null, ''
+  from centre.attendance a join centre.sessions x on x.id = a.session_id join centre.students s on s.id = a.student_id
+  where a.cents > 0 and not x.cancelled;
+commit;
