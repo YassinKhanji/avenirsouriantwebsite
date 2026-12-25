@@ -42,7 +42,7 @@ export async function bookMeeting(account: Account, input: Input) {
   const words = `${day}, ${at}\n${account.name}${meetingLink ? `\n${meetingLink}` : ''}`;
   await Promise.all([
     meetingMail({ to, cc, replyTo: account.email, subject: `Meeting booked — ${account.name}`, text: `${words}\n${account.email}, ${account.phone}\n${kind}${virtualOption ? ` (${virtualOption})` : ''}\n${students}`, ics }),
-    meetingMail({ to: account.email, replyTo: to, subject: { en: 'Your meeting with Avenir Souriant', fr: 'Votre rencontre avec Avenir Souriant', ar: 'موعدكم مع أفونير سوريان' }[account.language], text: words, ics }),
+    meetingMail({ to: account.email, replyTo: to, subject: { en: 'Your meeting with Avenir Souriant', fr: 'Votre rencontre avec Avenir Souriant', ar: 'موعدكم مع المستقبل الباسم' }[account.language], text: words, ics }),
   ]);
   return { id: booking.id, meetingLink: meetingLink ?? null };
 }

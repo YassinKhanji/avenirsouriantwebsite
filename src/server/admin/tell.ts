@@ -11,24 +11,28 @@ const UNDO_MS = 10_000; // the screens offer Undo for 7 seconds: what is undone 
 const NOW = "now() at time zone 'America/Toronto'";
 const ACCOUNT = 'https://www.avenirsouriant.com/family/';
 
-const LOCALE = { en: 'en-CA', fr: 'fr-CA', ar: 'ar-MA' };
-const when = (l: Language, d: Day) =>
-  `${new Date(`${d.date}T12:00:00Z`).toLocaleDateString(LOCALE[l], { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}, ${d.starts.slice(0, 5)}–${d.ends.slice(0, 5)}`;
+const LOCALE = { en: 'en-CA', fr: 'fr-CA', ar: 'ar-u-nu-latn' };
+const colon = (l: Language) => (l === 'fr' ? '\u00a0: ' : ': ');
+const when = (l: Language, d: Day) => {
+  const day = new Date(`${d.date}T12:00:00Z`).toLocaleDateString(LOCALE[l], { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const [from, to] = [d.starts.slice(0, 5), d.ends.slice(0, 5)];
+  return l === 'ar' ? `${day}، من ${from} إلى ${to}` : `${day}, ${from}–${to}`; // a dash can swap the hours in right-to-left text
+};
 
 const END = {
   en: `Everything is in your account: ${ACCOUNT}\n\nAvenir Souriant`,
-  fr: `Tout est dans votre compte : ${ACCOUNT}\n\nAvenir Souriant`,
-  ar: `كل التفاصيل في حسابكم: ${ACCOUNT}\n\nأفونير سوريان`,
+  fr: `Tout est dans votre compte : ${ACCOUNT}\n\nAvenir Souriant`,
+  ar: `كل التفاصيل في حسابكم: ${ACCOUNT}\n\nالمستقبل الباسم`,
 };
 const PLACED = {
   en: { subject: 'Place confirmed', line: (who: string, c: string) => `${who} has a place in "${c}".`, first: 'Next class', room: 'Room' },
   fr: { subject: 'Place confirmée', line: (who: string, c: string) => `${who} a une place dans « ${c} ».`, first: 'Prochain cours', room: 'Salle' },
-  ar: { subject: 'تم تأكيد المكان', line: (who: string, c: string) => `${who}: تم حجز مكان في «${c}».`, first: 'الحصة القادمة', room: 'القاعة' },
+  ar: { subject: 'تم تأكيد المكان', line: (who: string, c: string) => `${who}: تم حجز مكان في «${c}».`, first: 'الدرس القادم', room: 'القاعة' },
 };
 const CANCELLED = {
   en: { off: 'Class cancelled', on: 'The class is on after all', reason: 'Reason' },
   fr: { off: 'Cours annulé', on: 'Le cours aura bien lieu', reason: 'Raison' },
-  ar: { off: 'أُلغيت الحصة', on: 'الحصة قائمة في موعدها', reason: 'السبب' },
+  ar: { off: 'أُلغي الدرس', on: 'الدرس قائم في موعده', reason: 'السبب' },
 };
 
 /** Runs once the answer has gone out and the time to undo is over. The change is saved already: a fault is only logged. */
@@ -49,8 +53,8 @@ export const tellPlaced = (classId: string, studentId: string) =>
        where e.active`, [classId, studentId]);
     if (!p) return;
     const t = PLACED[p.language];
-    const next = p.date ? `\n${t.first}: ${when(p.language, p as Day)}${p.room ? `\n${t.room}: ${p.room}` : ''}` : '';
-    await meetingMail({ to: p.email, replyTo: getRecipients().to, subject: `${t.subject}: ${p.title}`, text: `${t.line(p.student, p.title)}${next}\n\n${END[p.language]}` });
+    const next = p.date ? `\n${t.first}${colon(p.language)}${when(p.language, p as Day)}${p.room ? `\n${t.room}${colon(p.language)}${p.room}` : ''}` : '';
+    await meetingMail({ to: p.email, replyTo: getRecipients().to, subject: `${t.subject}${colon(p.language)}${p.title}`, text: `${t.line(p.student, p.title)}${next}\n\n${END[p.language]}` });
   });
 
 /** A class day to come was cancelled, or is on again after families were told it was not. `told` makes each email go out once. */
@@ -67,7 +71,7 @@ export const tellSession = (sessionId: string) =>
     for (const f of families) {
       const t = CANCELLED[f.language];
       const headline = s.cancelled ? t.off : t.on;
-      const reason = s.cancelled && s.note ? `\n${t.reason}: ${s.note}` : '';
-      await meetingMail({ to: f.email, replyTo: getRecipients().to, subject: `${headline}: ${s.title}`, text: `${headline}: ${s.title}\n${when(f.language, s)}${reason}\n\n${END[f.language]}` });
+      const reason = s.cancelled && s.note ? `\n${t.reason}${colon(f.language)}${s.note}` : '';
+      await meetingMail({ to: f.email, replyTo: getRecipients().to, subject: `${headline}${colon(f.language)}${s.title}`, text: `${headline}${colon(f.language)}${s.title}\n${when(f.language, s)}${reason}\n\n${END[f.language]}` });
     }
   });

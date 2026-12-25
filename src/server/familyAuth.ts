@@ -21,7 +21,7 @@ export interface Account {
 const MAIL = {
   en: { subject: 'Your Avenir Souriant code', line: 'Your sign-in code is', end: `It works for ${CODE_MINUTES} minutes. If you did not ask for it, ignore this email and never share the code.` },
   fr: { subject: 'Votre code Avenir Souriant', line: 'Votre code de connexion est', end: `Il fonctionne pendant ${CODE_MINUTES} minutes. Si vous ne l’avez pas demandé, ignorez ce courriel et ne partagez jamais le code.` },
-  ar: { subject: 'رمز الدخول إلى أفونير سوريان', line: 'رمز الدخول الخاص بك هو', end: `يعمل الرمز لمدة ${CODE_MINUTES} دقائق. إن لم تطلبه فتجاهل هذه الرسالة، ولا تشارك الرمز مع أحد.` },
+  ar: { subject: 'رمز الدخول إلى المستقبل الباسم', line: 'رمز الدخول الخاص بك هو', end: `يعمل الرمز لمدة ${CODE_MINUTES} دقائق. إن لم تطلبه فتجاهل هذه الرسالة، ولا تشارك الرمز مع أحد.` },
 } as const;
 
 /** Emails a six-digit code. The answer is the same whether or not the address is known to the centre. */
