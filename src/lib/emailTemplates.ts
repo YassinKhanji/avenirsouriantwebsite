@@ -41,11 +41,22 @@ export interface ContactBody {
   comment: string;
 }
 
+/** Typed text goes into an email as text: a name such as "<a href=...>" must not become a link in the centre's mailbox. */
+function safe<T>(value: T): T {
+  if (typeof value === 'string') {
+    return value.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!) as T;
+  }
+  if (Array.isArray(value)) return value.map(safe) as T;
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, safe(v)])) as T;
+  return value;
+}
+
 /**
  * 1. Confirmation Email sent to the Registrant
  * Designed strictly following free-html-email-template
  */
 export function generateConfirmationEmail(body: RegistrationBody): string {
+  body = safe(body);
   const isAdultSelf = body.registrationPathway === 'adult' || body.relationship === 'Does not apply';
   const recipientGreetingName = isAdultSelf
     ? (body.students[0]?.fullName || 'Student')
@@ -442,6 +453,7 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
  * Designed strictly following free-html-email-template
  */
 export function generateAdminRegistrationEmail(body: RegistrationBody): string {
+  body = safe(body);
   const isAdultSelf = body.registrationPathway === 'adult' || body.relationship === 'Does not apply';
   const subjectName = isAdultSelf
     ? (body.students[0]?.fullName || 'Adult Student')
@@ -812,6 +824,7 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
  * Designed strictly following free-html-email-template
  */
 export function generateAdminContactEmail(body: ContactBody): string {
+  body = safe(body);
   return `<!-- Free to use, HTML email template designed & built by FullSphere. Learn more about us at www.fullsphere.co.uk -->
 
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional //EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">

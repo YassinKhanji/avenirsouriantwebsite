@@ -9,7 +9,16 @@ import {
 } from '@/lib/emailTemplates';
 import { generateICS } from '@/lib/icsGenerator';
 import { getRecipients, getTransporter } from '@/lib/mailer';
-import { bookSlot, resolveAppointmentMeetingLink } from '@/lib/appointments';
+import { bookSlot, resolveAppointmentMeetingLink, saveMeetingLink } from '@/lib/appointments';
+import { databaseConfigured } from '@/server/db';
+import { Refusal, fault } from '@/server/http';
+import { saveRegistration } from '@/server/registrations';
+
+const SLOT_ERRORS: Record<string, string> = {
+  no_such_slot: 'This time slot does not exist. Please select another slot.',
+  slot_passed: 'This time has already passed. Please select another slot.',
+  slot_full: 'This time slot is now fully booked (maximum 2 participants). Please choose another time slot.',
+};
 
 type RequestBody = RegistrationBody | ContactBody;
 
@@ -61,7 +70,7 @@ export async function POST(request: Request) {
       const isAdultSelf = body.registrationPathway === 'adult' || body.relationship === 'Does not apply';
 
       // Validate required contact fields
-      if (!body.email) {
+      if (typeof body.email !== 'string' || !/^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;.]{2,}$/.test(body.email.trim())) {
         return Response.json(
           { error: 'Please provide a valid email address.' },
           { status: 400 }
@@ -114,6 +123,16 @@ export async function POST(request: Request) {
         }
       }
 
+      // Keep the registration first. If the database is down the emails still go, so no family is lost.
+      let account: string | undefined;
+      if (databaseConfigured()) {
+        try {
+          account = await saveRegistration(body);
+        } catch (e) {
+          console.error('Registration not saved:', fault(e));
+        }
+      }
+
       const { to: recipient, cc: ccRecipient } = getRecipients();
 
       const subjectName = isAdultSelf
@@ -133,8 +152,28 @@ export async function POST(request: Request) {
           })
           .join(', ');
 
-        let meetingLink: string | undefined = undefined;
-        if (body.appointmentType === 'virtual' && body.virtualOption !== 'phone') {
+        // Hold the slot before the calendar event is made, so a full slot leaves no event behind.
+        let booking: { id: string; meetingLink: string | null } | undefined;
+        if (account) {
+          try {
+            booking = await bookSlot({
+              account,
+              date: body.appointmentDate,
+              time: body.appointmentTime,
+              kind: body.appointmentType === 'in-person' ? 'in-person' : 'virtual',
+              virtualOption: body.virtualOption === 'phone' ? 'phone' : 'meet',
+              name: subjectName,
+              phone: body.phone ?? '',
+              students: body.students.map((s) => s.fullName).join(', '),
+            });
+          } catch (e) {
+            if (e instanceof Refusal) return Response.json({ error: SLOT_ERRORS[e.code] ?? SLOT_ERRORS.slot_full }, { status: 409 });
+            console.error('Appointment not saved:', fault(e));
+          }
+        }
+
+        let meetingLink = booking?.meetingLink ?? undefined;
+        if (!meetingLink && body.appointmentType === 'virtual' && body.virtualOption !== 'phone') {
           const resolved = await resolveAppointmentMeetingLink({
             date: body.appointmentDate,
             time: body.appointmentTime,
@@ -146,31 +185,11 @@ export async function POST(request: Request) {
             virtualOption: body.virtualOption,
           });
           meetingLink = resolved.meetingLink;
-          body.meetingLink = meetingLink;
+          if (booking) {
+            await saveMeetingLink(booking.id, meetingLink, resolved.calendarEventId).catch((e) => console.error('Meeting link not saved:', fault(e)));
+          }
         }
-
-        // Atomically book the appointment slot and check 2-capacity limit
-        const bookingResult = bookSlot({
-          date: body.appointmentDate,
-          time: body.appointmentTime,
-          type: body.appointmentType,
-          virtualOption: body.virtualOption,
-          meetingLink,
-          registrantName: subjectName,
-          registrantEmail: body.email,
-          registrantPhone: body.phone,
-          students: body.students.map((s) => ({
-            fullName: s.fullName,
-            dateOfBirth: s.dateOfBirth,
-          })),
-        });
-
-        if (!bookingResult.success) {
-          return Response.json(
-            { error: bookingResult.error || 'This time slot is no longer available. Please select another slot.' },
-            { status: 409 }
-          );
-        }
+        body.meetingLink = meetingLink;
 
         const icsContent = generateICS({
           date: body.appointmentDate,

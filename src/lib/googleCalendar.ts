@@ -184,3 +184,28 @@ export async function createGoogleCalendarAppointment(
     };
   }
 }
+
+/** Moves or removes the calendar event of a meeting. The meeting itself is already changed: a failure here is only logged. */
+export async function changeGoogleCalendarAppointment(eventId: string, to: { date: string; time: string } | 'cancel'): Promise<void> {
+  if (!isGoogleCalendarConfigured()) return;
+  try {
+    const auth = new google.auth.OAuth2(process.env.GOOGLE_CLIENT_ID, process.env.GOOGLE_CLIENT_SECRET);
+    auth.setCredentials({ refresh_token: process.env.GOOGLE_REFRESH_TOKEN });
+    const calendar = google.calendar({ version: 'v3', auth });
+    const event = { calendarId: process.env.GOOGLE_CALENDAR_ID || 'primary', eventId, sendUpdates: 'all' as const };
+    if (to === 'cancel') {
+      await calendar.events.delete(event);
+    } else {
+      const timeZone = process.env.APPOINTMENT_TIMEZONE || 'America/Montreal';
+      await calendar.events.patch({
+        ...event,
+        requestBody: {
+          start: { dateTime: `${to.date}T${to.time}:00`, timeZone },
+          end: { dateTime: `${to.date}T${calculateEndTime(to.time)}:00`, timeZone },
+        },
+      });
+    }
+  } catch (error: any) {
+    console.error('[GoogleCalendar] Could not change the event:', error?.code || error?.name);
+  }
+}

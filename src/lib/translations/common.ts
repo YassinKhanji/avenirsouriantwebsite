@@ -8,6 +8,7 @@ export interface CommonTranslations {
     centre: string;
     menu: string;
     contact: string;
+    account: string;
     register: string;
     registerNow: string;
   };
@@ -56,6 +57,7 @@ export const COMMON_TRANSLATIONS: Record<Language, CommonTranslations> = {
       centre: 'The centre',
       menu: 'Menu',
       contact: 'Contact',
+      account: 'My account',
       register: 'Register',
       registerNow: 'Register Now',
     },
@@ -103,6 +105,7 @@ export const COMMON_TRANSLATIONS: Record<Language, CommonTranslations> = {
       centre: 'Le centre',
       menu: 'Menu',
       contact: 'Contact',
+      account: 'Mon compte',
       register: 'S’inscrire',
       registerNow: 'S’inscrire maintenant',
     },
@@ -150,6 +153,7 @@ export const COMMON_TRANSLATIONS: Record<Language, CommonTranslations> = {
       centre: 'المركز',
       menu: 'القائمة',
       contact: 'تواصل معنا',
+      account: 'حسابي',
       register: 'سجّل الآن',
       registerNow: 'سجّل الآن',
     },

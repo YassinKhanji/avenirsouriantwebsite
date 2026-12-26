@@ -1,8 +1,5 @@
-import fs from 'fs';
-import path from 'path';
 import {
   type SlotInfo,
-  type BookingRecord,
   CAPACITY_PER_SLOT,
   generateBaseSlots,
   pad,
@@ -11,126 +8,45 @@ import {
   createGoogleCalendarAppointment,
   type CalendarAppointmentParams,
 } from './googleCalendar';
+import { databaseConfigured, rows, tx, type Db } from '@/server/db';
+import { Refusal } from '@/server/http';
 
 export * from './appointmentSlots';
 
-// In-memory fallback and cache
-let inMemoryBookings: BookingRecord[] = [];
-let hasLoadedFromFile = false;
-
-function getStoragePath(): string {
-  const projectDataDir = path.join(process.cwd(), 'data');
-  const projectFilePath = path.join(projectDataDir, 'bookings.json');
-
-  try {
-    if (!fs.existsSync(projectDataDir)) {
-      fs.mkdirSync(projectDataDir, { recursive: true });
-    }
-    fs.accessSync(projectDataDir, fs.constants.W_OK);
-    return projectFilePath;
-  } catch {
-    const tmpDir = process.env.TMPDIR || '/tmp';
-    return path.join(tmpDir, 'as_bookings.json');
-  }
+/** How many meetings are booked per date and time. Without a database (a preview) every slot is free. */
+async function bookedBetween(from: string, to: string): Promise<Map<string, number>> {
+  if (!databaseConfigured()) return new Map();
+  const found = await rows<{ date: string; time: string; n: number }>(
+    "select on_date as date, at_time as time, count(*) as n from centre.appointments where status = 'booked' and on_date between $1 and $2 group by 1, 2",
+    [from, to]
+  );
+  return new Map(found.map((r) => [`${r.date} ${r.time}`, r.n]));
 }
 
-/**
- * Loads all bookings from disk
- */
-export function loadBookings(): BookingRecord[] {
-  const filePath = getStoragePath();
-  try {
-    if (fs.existsSync(filePath)) {
-      const data = fs.readFileSync(filePath, 'utf-8');
-      const parsed = JSON.parse(data);
-      if (Array.isArray(parsed)) {
-        inMemoryBookings = parsed;
-        hasLoadedFromFile = true;
-        return inMemoryBookings;
-      }
-    }
-  } catch (err) {
-    console.warn('Could not read bookings file, using in-memory store:', err);
-  }
-  hasLoadedFromFile = true;
-  return inMemoryBookings;
-}
-
-/**
- * Saves all bookings to disk
- */
-function saveBookings(bookings: BookingRecord[]): boolean {
-  inMemoryBookings = bookings;
-  const filePath = getStoragePath();
-  try {
-    const dir = path.dirname(filePath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
-    fs.writeFileSync(filePath, JSON.stringify(bookings, null, 2), 'utf-8');
-    return true;
-  } catch (err) {
-    console.warn('Could not write bookings file, keeping in-memory:', err);
-    return false;
-  }
-}
-
-/**
- * Returns slot info with current booked count and availability for a date
- */
-export function getSlotsForDate(dateStr: string): SlotInfo[] {
-  if (!hasLoadedFromFile) {
-    loadBookings();
-  }
-
-  const baseSlots = generateBaseSlots(dateStr);
-  const bookingsForDate = inMemoryBookings.filter((b) => b.date === dateStr);
-
-  const counts: Record<string, number> = {};
-  for (const b of bookingsForDate) {
-    counts[b.time] = (counts[b.time] || 0) + 1;
-  }
-
-  return baseSlots.map((slot) => {
-    const booked = counts[slot.time] || 0;
-    const available = booked < CAPACITY_PER_SLOT;
-    const spotsLeft = Math.max(0, CAPACITY_PER_SLOT - booked);
-
-    return {
-      ...slot,
-      booked,
-      capacity: CAPACITY_PER_SLOT,
-      available,
-      spotsLeft,
-    };
+const withCounts = (date: string, booked: Map<string, number>): SlotInfo[] =>
+  generateBaseSlots(date).map((slot) => {
+    const n = booked.get(`${date} ${slot.time}`) ?? 0;
+    return { ...slot, booked: n, available: n < CAPACITY_PER_SLOT, spotsLeft: Math.max(0, CAPACITY_PER_SLOT - n) };
   });
+
+export async function getSlotsForDate(date: string): Promise<SlotInfo[]> {
+  return withCounts(date, await bookedBetween(date, date));
 }
 
-/**
- * Returns calendar day overview for an entire month (e.g. "2026-10")
- */
-export function getMonthAvailability(yearMonth: string): Record<string, { totalSlots: number; availableSlots: number; isFull: boolean }> {
-  if (!hasLoadedFromFile) {
-    loadBookings();
-  }
-
+/** Calendar overview of a month ("2026-10"). */
+export async function getMonthAvailability(
+  yearMonth: string
+): Promise<Record<string, { totalSlots: number; availableSlots: number; isFull: boolean }>> {
   const [y, m] = yearMonth.split('-').map(Number);
-  const daysInMonth = new Date(y, m, 0).getDate();
-  const result: Record<string, { totalSlots: number; availableSlots: number; isFull: boolean }> = {};
-
-  for (let d = 1; d <= daysInMonth; d++) {
-    const dateStr = `${y}-${pad(m)}-${pad(d)}`;
-    const slots = getSlotsForDate(dateStr);
-    const totalSlots = slots.length;
-    const availableSlots = slots.filter((s) => s.available).length;
-    result[dateStr] = {
-      totalSlots,
-      availableSlots,
-      isFull: totalSlots > 0 && availableSlots === 0,
-    };
-  }
-
-  return result;
+  const days = Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => `${y}-${pad(m)}-${pad(i + 1)}`);
+  const booked = await bookedBetween(days[0], days[days.length - 1]);
+  return Object.fromEntries(
+    days.map((day) => {
+      const slots = withCounts(day, booked);
+      const availableSlots = slots.filter((s) => s.available).length;
+      return [day, { totalSlots: slots.length, availableSlots, isFull: slots.length > 0 && availableSlots === 0 }];
+    })
+  );
 }
 
 /**
@@ -172,40 +88,74 @@ export async function resolveAppointmentMeetingLink(
   return {};
 }
 
-/**
- * Atomically checks capacity and books a slot
- */
-export function bookSlot(bookingData: Omit<BookingRecord, 'id' | 'createdAt'>): { success: boolean; error?: string; booking?: BookingRecord } {
-  loadBookings();
+/** Refuses a slot that does not exist, has passed or is full. Holds the slot until the transaction ends. */
+async function holdSlot(db: Db, date: string, time: string, except?: string): Promise<void> {
+  if (!generateBaseSlots(date).some((s) => s.time === time)) throw new Refusal(400, 'no_such_slot');
+  await rows('select pg_advisory_xact_lock(hashtext($1))', [`slot:${date} ${time}`], db);
+  const [now] = await rows<{ past: boolean; n: number }>(
+    `select $1::date + $2::time <= now() at time zone 'America/Toronto' as past,
+       (select count(*) from centre.appointments where status = 'booked' and on_date = $1 and at_time = $2 and id is distinct from $3::uuid) as n`,
+    [date, time, except ?? null], db);
+  if (now.past) throw new Refusal(409, 'slot_passed');
+  if (now.n >= CAPACITY_PER_SLOT) throw new Refusal(409, 'slot_full');
+}
 
-  const slots = getSlotsForDate(bookingData.date);
-  const targetSlot = slots.find((s) => s.time === bookingData.time);
+export interface NewAppointment {
+  account: string;
+  date: string;
+  time: string;
+  kind: 'virtual' | 'in-person';
+  virtualOption?: 'meet' | 'phone';
+  name: string;
+  phone: string;
+  students: string;
+}
 
-  if (!targetSlot) {
-    return {
-      success: false,
-      error: `Invalid time slot selected (${bookingData.time}).`,
-    };
-  }
+/** Books a slot, two at most. Sending the same form again returns the meeting already booked. */
+export async function bookSlot(b: NewAppointment): Promise<{ id: string; meetingLink: string | null }> {
+  return tx(async (db) => {
+    await rows('select pg_advisory_xact_lock(hashtext($1))', [`booking:${b.account}`], db);
+    const [again] = await rows<{ id: string; meetingLink: string | null }>(
+      `select id, meeting_link as "meetingLink" from centre.appointments where account_id = $1 and on_date = $2 and at_time = $3 and status = 'booked'`,
+      [b.account, b.date, b.time], db);
+    if (again) return again;
+    await holdSlot(db, b.date, b.time);
+    const [made] = await rows<{ id: string }>(
+      `insert into centre.appointments (account_id, on_date, at_time, kind, virtual_option, contact_name, contact_phone, students)
+       values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+      [b.account, b.date, b.time, b.kind, b.kind === 'virtual' ? (b.virtualOption ?? 'meet') : null, b.name, b.phone, b.students.slice(0, 500)], db);
+    return { id: made.id, meetingLink: null };
+  });
+}
 
-  if (targetSlot.booked >= CAPACITY_PER_SLOT) {
-    return {
-      success: false,
-      error: `The ${targetSlot.label} time slot on ${bookingData.date} is now fully booked (maximum 2 participants). Please choose another time slot.`,
-    };
-  }
+export async function saveMeetingLink(id: string, link: string | undefined, eventId: string | undefined): Promise<void> {
+  await rows('update centre.appointments set meeting_link = $2, calendar_event_id = $3, updated_at = now() where id = $1', [id, link ?? null, eventId ?? null]);
+}
 
-  const newBooking: BookingRecord = {
-    ...bookingData,
-    id: `apt_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`,
-    createdAt: new Date().toISOString(),
-  };
+export interface ChangedAppointment {
+  name: string;
+  email: string;
+  oldDate: string;
+  oldTime: string;
+  calendarEventId: string | null;
+}
 
-  const updatedBookings = [...inMemoryBookings, newBooking];
-  saveBookings(updatedBookings);
-
-  return {
-    success: true,
-    booking: newBooking,
-  };
+/** A family (its own meetings only, `account`) or the office moves or cancels a meeting that has not started. */
+export async function changeAppointment(id: string, to: { date: string; time: string } | 'cancel', account?: string): Promise<ChangedAppointment> {
+  return tx(async (db) => {
+    const [a] = await rows<ChangedAppointment & { open: boolean }>(
+      `select p.contact_name as name, c.email, p.on_date as "oldDate", p.at_time as "oldTime", p.calendar_event_id as "calendarEventId",
+         p.status = 'booked' and p.on_date + p.at_time > now() at time zone 'America/Toronto' as open
+       from centre.appointments p join centre.accounts c on c.id = p.account_id
+       where p.id = $1 and ($2::uuid is null or p.account_id = $2) for update of p`, [id, account ?? null], db);
+    if (!a) throw new Refusal(404, 'not_found');
+    if (!a.open) throw new Refusal(409, 'closed');
+    if (to === 'cancel') {
+      await rows("update centre.appointments set status = 'cancelled', updated_at = now() where id = $1", [id], db);
+    } else {
+      await holdSlot(db, to.date, to.time, id);
+      await rows('update centre.appointments set on_date = $2, at_time = $3, updated_at = now() where id = $1', [id, to.date, to.time], db);
+    }
+    return a;
+  });
 }

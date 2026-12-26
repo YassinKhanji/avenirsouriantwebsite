@@ -1,5 +1,8 @@
 import { classRequestEmail, parseClassRequest } from '@/lib/classRequest';
 import { getRecipients, getTransporter } from '@/lib/mailer';
+import { databaseConfigured } from '@/server/db';
+import { fault } from '@/server/http';
+import { saveClassRequest } from '@/server/registrations';
 
 /** Registrations already emailed by this server instance, so "Try again" does not send a second copy. */
 const sent = new Set<string>();
@@ -17,6 +20,11 @@ export async function POST(request: Request) {
   const registration = parseClassRequest(body);
   if (!registration) return Response.json({ error: 'Some answers are missing or not valid.' }, { status: 400 });
   if (sent.has(registration.submissionId)) return Response.json({ success: true });
+
+  if (databaseConfigured()) {
+    // The email still goes when the database is down, so no request is lost.
+    await saveClassRequest(registration).catch((e) => console.error('Class request not saved:', fault(e)));
+  }
 
   try {
     const { to, cc } = getRecipients();

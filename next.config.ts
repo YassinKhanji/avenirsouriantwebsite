@@ -2,7 +2,12 @@ import type { NextConfig } from "next";
 
 import path from "path";
 
+// One codebase, two sites. The private admin site is its own Vercel project with SITE=admin: it builds only the files named
+// *.admin.ts(x) (page.admin.tsx, layout.admin.tsx, route.admin.ts, proxy.admin.ts). The public site never contains them.
+const pageExtensions = process.env.SITE === 'admin' ? ['admin.tsx', 'admin.ts'] : ['tsx', 'ts'];
+
 const nextConfig: NextConfig = {
+  pageExtensions,
   trailingSlash: true,
   experimental: { viewTransition: true },
   images: {
