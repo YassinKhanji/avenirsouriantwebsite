@@ -63,6 +63,14 @@ export function StaffArea({ children }: { children: ReactNode }) {
     else if (blank) setTrouble(true);
     else setToast({ text: t.troubleText });
   }, [t, leave, router]);
+  // what families did meanwhile shows on coming back to the page. No timer here: it would keep an unattended session open
+  useEffect(() => {
+    if (!me) return;
+    let left = Date.now();
+    const back = () => { if (document.hidden) left = Date.now(); else if (Date.now() - left > 1e4) void refresh(); };
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [me]);
   if (!me) return <Door t={t} open={setMe} />;
   const undo = async () => { const back = toast!.undo!; setToast(null); try { await back(); await refresh(); setToast({ text: t.undone }); } catch (e) { failed(e); } };
   return (

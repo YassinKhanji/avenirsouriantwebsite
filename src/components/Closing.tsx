@@ -17,7 +17,7 @@ export function Closing() {
           <h2 className="title">{t.title}</h2>
           <p className="lead mt-3">{t.body}</p>
           <p className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 text-ink">
-            <Link href="/register-now/" className="btn btn-ink">{t.register}</Link>
+            <Link href="/family/register/" className="btn btn-ink">{t.register}</Link>
             <span>{t.or} <a href="tel:+15145815305" dir="ltr" className="whitespace-nowrap font-semibold underline underline-offset-4">(514) 581-5305</a></span>
           </p>
         </div>

@@ -87,7 +87,7 @@ export default function CourseDetailClient({ course: source }: { course: CourseD
               ))}
             </dl>
             {WITH_APP.includes(source.slug) && <Link href="/#app" className="mt-5 block border-t border-line pt-4 font-semibold text-primary underline underline-offset-4 hover:text-ink">{HOME_TRANSLATIONS[language].app.card}</Link>}
-            <Link href="/register-now/" className="btn btn-ink mt-7 w-full">{t.register}</Link>
+            <Link href="/family/register/" className="btn btn-ink mt-7 w-full">{t.register}</Link>
             {!!c.contactPhones?.length && (
               <p className="mt-5 leading-relaxed">{t.questions}<br />
                 {c.contactPhones.slice(0, 2).map((p) => <a key={p} href={`tel:${digits(p)}`} dir="ltr" className="me-5 inline-block py-1 font-medium text-primary underline underline-offset-4 hover:text-ink">{p}</a>)}

@@ -104,7 +104,7 @@ export default function Home() {
           <div className="wrap sky-words">
             <h2 className="display">{t.closing.title}</h2>
             <p className="lead mx-auto mt-4">{t.closing.body}</p>
-            <p className="mt-7"><Link href="/register-now/" className="btn btn-ink">{t.closing.register}</Link></p>
+            <p className="mt-7"><Link href="/family/register/" className="btn btn-ink">{t.closing.register}</Link></p>
             <p className="mt-4 text-ink">{t.closing.or} {PHONE}</p>
           </div>
         </section>

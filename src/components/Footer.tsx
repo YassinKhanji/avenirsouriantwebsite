@@ -49,7 +49,7 @@ export default function Footer() {
             <li><Link href="/programs/" className={line}>{t.nav.programs}</Link></li>
             <li><Link href="/#centre" className={line}>{t.nav.centre}</Link></li>
             <li><Link href="/register/" className={line}>{t.nav.contact}</Link></li>
-            <li><Link href="/register-now/" className={line}>{t.nav.register}</Link></li>
+            <li><Link href="/family/register/" className={line}>{t.nav.register}</Link></li>
           </ul>
         </nav>
       </div>

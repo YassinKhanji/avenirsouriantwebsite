@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  // Registering is done in the family's own account only. Old links and bookmarks still arrive.
+  async redirects() {
+    return [{ source: '/register-now/', destination: '/family/register/', permanent: false }];
+  },
   // The Arabic class landing page is one plain HTML file, without the site's header or popup.
   async rewrites() {
     return [{ source: '/learn-arabic/', destination: '/learn-arabic/index.html' }];
