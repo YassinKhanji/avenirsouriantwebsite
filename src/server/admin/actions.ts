@@ -42,16 +42,16 @@ export type Registration = {
   status: 'new' | 'contacted' | 'waitlist' | 'placed' | 'declined' | 'withdrawn'; staffNote: string; createdAt: string;
 };
 export const REGISTRATIONS = `select r.id, r.source, r.account_id as "accountId", r.student_id as "studentId", s.full_name as "studentName", s.date_of_birth as "dateOfBirth",
-  r.contact_name as "contactName", r.contact_email as "contactEmail", r.contact_phone as "contactPhone", r.language, r.course_id as "courseId", r.course_title as "courseTitle",
+  coalesce(nullif(f.name, ''), r.contact_name) as "contactName", coalesce(f.email, r.contact_email) as "contactEmail", coalesce(nullif(f.phone, ''), r.contact_phone) as "contactPhone", r.language, r.course_id as "courseId", r.course_title as "courseTitle",
   r.answers, r.status, r.staff_note as "staffNote", r.created_at as "createdAt"
-  from centre.registrations r left join centre.students s on s.id = r.student_id`;
+  from centre.registrations r left join centre.students s on s.id = r.student_id left join centre.accounts f on f.id = r.account_id`; // the family's details of today
 
 export type Meeting = {
   id: string; accountId: string; date: string; time: string; kind: 'virtual' | 'in-person'; virtualOption: 'meet' | 'phone' | null; meetingLink: string | null;
   contactName: string; contactPhone: string; contactEmail: string; students: string; status: 'booked' | 'cancelled' | 'done' | 'missed';
 };
 const MEETINGS = `select p.id, p.account_id as "accountId", p.on_date as date, p.at_time as time, p.kind, p.virtual_option as "virtualOption", p.meeting_link as "meetingLink",
-  p.contact_name as "contactName", p.contact_phone as "contactPhone", a.email as "contactEmail", p.students, p.status
+  coalesce(nullif(a.name, ''), p.contact_name) as "contactName", coalesce(nullif(a.phone, ''), p.contact_phone) as "contactPhone", a.email as "contactEmail", p.students, p.status
   from centre.appointments p join centre.accounts a on a.id = p.account_id`;
 
 export type ClassSession = {

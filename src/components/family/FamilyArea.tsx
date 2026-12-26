@@ -15,6 +15,8 @@ interface Area { data: FamilyData; t: FamilyWords; lang: Language; reload: () =>
 const FamilyContext = createContext<Area | null>(null);
 export const useFamily = () => use(FamilyContext)!;
 const PLACES = ['home', 'schedule', 'payments', 'account'] as const;
+/** Someone who pressed Register and had to sign in first (by code or by Google) goes on to the registration, not to the home page. */
+const AFTER = 'fam-after-sign-in';
 const signedOut = (e: unknown) => e instanceof FamilyError && e.code === 'signed_out';
 
 export function FamilyArea({ children }: { children: ReactNode }) {
@@ -29,18 +31,23 @@ export function FamilyArea({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let wanted = true;
-    const read = () => familyApi.load().then((d) => { if (wanted) { setData(d); setTrouble(false); } }, (e) => { if (!wanted) return; if (signedOut(e)) router.replace('/family/sign-in'); else setTrouble((had) => had || !document.querySelector('.fam h1')); });
+    const read = () => familyApi.load().then((d) => { if (wanted) { setData(d); setTrouble(false); } }, (e) => { if (!wanted) return; if (signedOut(e)) { if (location.pathname.startsWith('/family/register')) sessionStorage.setItem(AFTER, '1'); router.replace('/family/sign-in'); } else setTrouble((had) => had || !document.querySelector('.fam h1')); });
     void read();
-    // a phone taken out again hours later shows today, not yesterday
+    // what the centre changes shows by itself: every minute while the page is looked at, and on coming back to it
+    const minute = setInterval(() => { if (!document.hidden) void read(); }, 6e4);
     let left = Date.now();
-    const back = () => { if (document.hidden) left = Date.now(); else if (Date.now() - left > 6e4) void read(); };
+    const back = () => { if (document.hidden) left = Date.now(); else if (Date.now() - left > 1e4) void read(); };
     document.addEventListener('visibilitychange', back);
-    return () => { wanted = false; document.removeEventListener('visibilitychange', back); };
+    return () => { wanted = false; clearInterval(minute); document.removeEventListener('visibilitychange', back); };
   }, [tries, router]);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(null), 5000); return () => clearTimeout(timer); }, [toast]);
   // a first visit starts with the few questions the centre needs
   const newcomer = !!data && (!data.person.name || !data.person.phone), asking = path === '/family/register';
-  useEffect(() => { if (newcomer && !asking) router.replace('/family/register'); }, [newcomer, asking, router]);
+  useEffect(() => {
+    if (!data) return;
+    const after = sessionStorage.getItem(AFTER); sessionStorage.removeItem(AFTER);
+    if ((newcomer || after) && !asking) router.replace('/family/register');
+  }, [data, newcomer, asking, router]);
 
   const failed = (e: unknown) => {
     if (signedOut(e)) return router.replace('/family/sign-in');
