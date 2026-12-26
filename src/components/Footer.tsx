@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { COMMON_TRANSLATIONS } from '@/lib/translations/common';
+import { PRIVACY_PAGE } from '@/lib/translations/privacyPage';
 
 const line = 'underline-offset-4 hover:underline';
 
@@ -52,7 +53,10 @@ export default function Footer() {
           </ul>
         </nav>
       </div>
-      <p suppressHydrationWarning className="wrap pb-10 text-[0.95rem] text-white/80">© {new Date().getFullYear()} {t.brandName}. {t.footer.copyright}</p>
+      <div className="wrap flex flex-wrap items-center gap-x-8 pb-8 text-[0.95rem] text-white/80">
+        <p suppressHydrationWarning>© {new Date().getFullYear()} {t.brandName}. {t.footer.copyright}</p>
+        <Link href="/privacy/" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">{PRIVACY_PAGE[language].title}</Link>
+      </div>
     </footer>
   );
 }
