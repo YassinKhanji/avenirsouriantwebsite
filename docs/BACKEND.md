@@ -21,6 +21,13 @@ receives phone numbers, addresses, birth dates, prices or payments.
 
 ## Rules for pages
 - Addresses end with `/`. Writes are `POST` with a JSON body, from a page of the same site. Errors are `{ "error": "<code>" }`: the page puts the code into words.
+- Papers: `GET /api/admin/paper/?kind=...&lang=en|fr|ar`, a black and white page to print or save as a PDF. `registration` (blank, or filled in with `&id=` of a
+  registration), `idea` (a course proposal for someone who is not staff), `attendance` (`&id=` of a class; teachers too, their own classes), `list` (all registrations, a file
+  for Excel). Each one with families' information leaves an audit line. The blank ones are also real PDFs: `/forms/avenir-registration-fr.pdf`, `/forms/avenir-idea-ar.pdf`...
+  After a change of courses or words write them again: `FORMS_DIR=$PWD/public/forms test/run.sh`.
+- `registrations.add` types in a paper registration: `email, contactName, contactPhone, language, self?, studentName, dateOfBirth, gender, relationship?, education?, payment?,
+  courseId?, courseTitle` (relationship and payment as on the website: `Mother`, `Father`, `Legal Guardian`; `Cash`, `e-Transfer`; anything else is "other").
+- The staff entrance: `401 gate` until this device has typed its emailed code.
 - Any route: `401 signed_out`, `400 invalid` or `invalid:<field>`, `404 not_found`, `500 unavailable`.
 - Dates `"2026-10-04"`, times `"18:15"`, both Toronto time and already text: do not turn them into a JavaScript `Date` to show them. `createdAt` is an ISO moment. Money is in cents.
 - Admin pages are `page.admin.tsx`, `layout.admin.tsx`. Shared components keep normal names. Never import `src/server/admin/*` (except `import type`) from a public file.

@@ -59,8 +59,8 @@ function CodeStep({ done }: { done: () => void }) {
   };
   return (
     <form noValidate className="w-full max-w-sm text-start" onSubmit={(e: FormEvent) => { e.preventDefault(); void send(sent ? numbers : undefined); }}>
-      <h1 className="text-center">{sent ? d.codeTitle : 'Avenir Souriant'}</h1>
-      {sent && <p className="mt-2 text-center">{d.codeText(email.trim())}</p>}
+      <h1>{sent ? d.codeTitle : 'Avenir Souriant'}</h1>
+      {sent && <p className="mt-2">{d.codeText(email.trim())}</p>}
       <label htmlFor="gate" className="mt-4 block font-medium text-ink">{sent ? d.code : d.email}</label>
       {sent ? <input key="code" id="gate" autoFocus className="fam-field fam-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={7} aria-describedby="gate-says" value={numbers} onChange={(e) => setNumbers(e.target.value.replace(/\D/g, '').slice(0, 6))} />
         : <input key="email" id="gate" className="fam-field" type="email" dir="ltr" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} aria-describedby="gate-says" value={email} onChange={(e) => setEmail(e.target.value)} />}

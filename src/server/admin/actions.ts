@@ -41,7 +41,7 @@ export type Registration = {
   contactName: string; contactEmail: string; contactPhone: string; language: string; courseId: string; courseTitle: string; answers: Record<string, string>;
   status: 'new' | 'contacted' | 'waitlist' | 'placed' | 'declined' | 'withdrawn'; staffNote: string; createdAt: string;
 };
-const REGISTRATIONS = `select r.id, r.source, r.account_id as "accountId", r.student_id as "studentId", s.full_name as "studentName", s.date_of_birth as "dateOfBirth",
+export const REGISTRATIONS = `select r.id, r.source, r.account_id as "accountId", r.student_id as "studentId", s.full_name as "studentName", s.date_of_birth as "dateOfBirth",
   r.contact_name as "contactName", r.contact_email as "contactEmail", r.contact_phone as "contactPhone", r.language, r.course_id as "courseId", r.course_title as "courseTitle",
   r.answers, r.status, r.staff_note as "staffNote", r.created_at as "createdAt"
   from centre.registrations r left join centre.students s on s.id = r.student_id`;
@@ -113,6 +113,25 @@ export const actions = {
   'registrations.list': read(OFFICE, (_s, i) =>
     rows<Registration>(`${REGISTRATIONS} where ($1::text is null or r.status = $1) order by r.created_at desc limit 500`,
       [maybe(i, 'status', () => oneOf(i, 'status', ['new', 'contacted', 'waitlist', 'placed', 'declined', 'withdrawn'])) ?? null])),
+  /** Types in a paper form (kind=registration of /api/admin/paper/). The family gets no email until the student is placed. */
+  'registrations.add': write(OFFICE, async (_s, i) => {
+    const who = { email: email(i), name: text(i, 'contactName', 120), phone: text(i, 'contactPhone', 40), language: oneOf(i, 'language', ['en', 'fr', 'ar']) };
+    const self = maybe(i, 'self', () => flag(i, 'self')) ?? false;
+    const student = self ? who.name : text(i, 'studentName', 120), born = date(i, 'dateOfBirth'), gender = oneOf(i, 'gender', ['female', 'male']);
+    const answers = {
+      relationship: self ? 'Does not apply' : text(i, 'relationship', 80, true), gender: gender === 'female' ? 'Female' : 'Male',
+      education: text(i, 'education', 120, true), payment: text(i, 'payment', 80, true),
+    };
+    return tx(async (db) => {
+      const account = await accountFor(db, who);
+      const studentId = await studentFor(db, account, student, born, gender, self);
+      const [made] = await rows<{ id: string }>(
+        `insert into centre.registrations (source, account_id, student_id, contact_name, contact_email, contact_phone, language, course_id, course_title, answers)
+         values ('staff', $1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
+        [account, studentId, who.name, who.email, who.phone, who.language, text(i, 'courseId', 80, true), text(i, 'courseTitle', 300), JSON.stringify(answers)], db);
+      return { id: made.id };
+    });
+  }),
   /** "placed" is reached only through registrations.place. */
   'registrations.update': write(OFFICE, async (_s, i) => {
     await patch('registrations', id(i), {

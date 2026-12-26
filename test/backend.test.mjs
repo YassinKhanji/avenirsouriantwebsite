@@ -357,6 +357,40 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
     assert.equal((await office.ok('families.get', { id: placed.accountId })).notes.length, 2);
   });
 
+  await t.test('papers: forms, a filled one, the attendance sheet and the list for Excel', async () => {
+    const get = async (who, q) => {
+      const r = await who.context.request.get(`${ADMIN_URL}/api/admin/paper/?${q}`);
+      return { status: r.status(), body: await r.body(), text: await r.text() };
+    };
+    assert.equal((await call(ADMIN_URL, '/api/admin/paper/?kind=idea&lang=fr')).data.error, 'gate');
+    const typed = { contactName: '=Mona <b>', email: 'mona@test.ca', contactPhone: '514 555-0000', language: 'ar', studentName: 'سارة', dateOfBirth: '2017-03-04', gender: 'female', relationship: 'Aunt', payment: 'Cash', courseId: 'arabic-language-8-12', courseTitle: 'Arabic' };
+    const { id } = await office.ok('registrations.add', typed);
+    const row = (await office.ok('registrations.list', {})).find((r) => r.id === id);
+    assert.deepEqual([row.source, row.studentName, row.dateOfBirth, row.status], ['staff', 'سارة', '2017-03-04', 'new']);
+    assert.equal((await teacher.act('registrations.add', typed)).error, 'not_allowed');
+    const filled = await get(office, `kind=registration&lang=fr&id=${id}`);
+    assert.match(filled.text, /سارة/); assert.match(filled.text, /&#60;b&#62;/); assert.doesNotMatch(filled.text, /Mona <b>/); assert.match(filled.text, /✕<\/i>Argent comptant/); assert.match(filled.text, /✕<\/i>Autre\s: Aunt/);
+    const csv = await get(office, 'kind=list&lang=fr');
+    const sheet = csv.body.toString('utf16le');
+    assert.equal(sheet.charCodeAt(0), 0xfeff); assert.match(sheet, /"'=Mona <b>"/); assert.match(sheet, /سارة/);
+    const [mine] = await teacher.ok('classes.list');
+    assert.match((await get(teacher, `kind=attendance&lang=en&id=${mine.id}`)).text, /Lina A/);
+    assert.equal((await get(other, `kind=attendance&lang=en&id=${mine.id}`)).status, 404, "another teacher's class");
+    for (const q of ['kind=registration&lang=en', `kind=registration&lang=en&id=${id}`, 'kind=list&lang=en']) assert.equal((await get(teacher, q)).status, 403, q);
+    assert.equal((await get(office, 'kind=registration&lang=en&id=1')).status, 400);
+    assert.match(JSON.stringify(await owner.ok('audit.list')), /paper.list/);
+    // each paper fits on its sheets; `FORMS_DIR=public/forms test/run.sh` writes the blank ones again after a change of courses or words
+    const context = await browser.newContext({ bypassCSP: true, storageState: await office.context.storageState() }), page = await context.newPage();
+    for (const [q, most] of [['kind=registration', 1], ['kind=idea', 2], [`kind=registration&id=${id}`, 1], [`kind=attendance&id=${mine.id}`, 1]]) for (const lang of ['en', 'fr', 'ar']) {
+      await page.goto(`${ADMIN_URL}/api/admin/paper/?${q}&lang=${lang}`);
+      const blankOne = !q.includes('&'), dir = process.env.FORMS_DIR;
+      if (dir) await page.addStyleTag({ url: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=block' }).then(() => page.evaluate(() => document.fonts.ready));
+      const pdf = await page.pdf({ preferCSSPageSize: true, ...(dir && { path: blankOne ? `${dir}/avenir-${q.slice(5)}-${lang}.pdf` : `/tmp/avenir-${q.split('&')[0].slice(5)}-filled-${lang}.pdf` }) });
+      assert.ok((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length <= most, `${q} ${lang} is longer than ${most} page`);
+    }
+    await context.close();
+  });
+
   const team = await owner.ok('staff.list');
   assert.equal((await owner.act('staff.save', { id: team.find((s) => s.role === 'owner').id, active: false })).error, 'yourself');
   await owner.ok('staff.save', { id: team.find((s) => s.name === 'Other').id, active: false });
