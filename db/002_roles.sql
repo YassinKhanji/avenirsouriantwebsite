@@ -20,6 +20,6 @@ create or replace view centre.shared_notes as
 grant select on centre.shared_notes to avenir_site;
 
 grant select, insert, update on all tables in schema centre to avenir_admin;
-grant delete on centre.staff_passkeys, centre.staff_challenges, centre.staff_sessions, centre.account_sessions to avenir_admin;
+grant delete on centre.staff_passkeys, centre.staff_challenges, centre.staff_sessions, centre.account_sessions, centre.email_codes to avenir_admin;
 revoke update on centre.audit_log from avenir_admin; -- append only
 commit;

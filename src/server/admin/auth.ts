@@ -27,17 +27,17 @@ function site() {
   return { origin, host: new URL(origin).hostname };
 }
 
-/** The staff member behind Cloudflare's pass: step one only, not signed in yet. */
+/** The staff member whose emailed code opened this device: step one only, not signed in yet. */
 export async function staffAtGate(req: Request): Promise<Staff & { passkeys: number }> {
-  const email = await gateEmail(req.headers);
-  if (!email) throw new Refusal(404, 'not_found');
+  const email = await gateEmail(req);
+  if (!email) throw new Refusal(401, 'gate');
   const [s] = await rows<Staff & { passkeys: number }>(
     'select id, email, name, role, (select count(*) from centre.staff_passkeys where staff_id = s.id) as passkeys from centre.staff s where email = $1 and active', [email]);
   if (!s) throw new Refusal(403, 'not_staff');
   return s;
 }
 
-/** Both steps passed: Cloudflare's pass and a session opened with a passkey, for the same person. */
+/** Both steps passed: the device's pass and a session opened with a passkey, for the same person. */
 export async function signedInStaff(req: Request): Promise<Staff | null> {
   const s = await staffAtGate(req);
   const token = readCookie(req, COOKIE);

@@ -1,18 +1,17 @@
-// The whole backend against a throwaway Postgres, both sites built and running, a pretend mailbox and a pretend Cloudflare.
+// The whole backend against a throwaway Postgres, both sites built and running, and a pretend mailbox.
 // Run it with test/run.sh, which starts all of that.
 import assert from 'node:assert/strict';
 import { createServer as tcp } from 'node:net';
-import { createServer as http } from 'node:http';
 import { createRequire } from 'node:module';
 import { after, before, test } from 'node:test';
-import { SignJWT, exportJWK, generateKeyPair } from 'jose';
+import { SignJWT } from 'jose';
 import pg from 'pg';
 
-const { SITE_URL, ADMIN_URL, TEST_DB, SMTP_PORT, CF_PORT } = process.env;
+const { SITE_URL, ADMIN_URL, TEST_DB, SMTP_PORT, STAFF_GATE_SECRET } = process.env;
 const { chromium } = createRequire(import.meta.url)('playwright');
 const db = new pg.Client({ connectionString: TEST_DB });
 const mails = [];
-let keys, wrong, mailServer, cloudflare, browser;
+let mailServer, browser;
 
 before(async () => {
   await db.connect();
@@ -32,10 +31,6 @@ before(async () => {
       else s.write('250 ok\r\n');
     });
   }).listen(SMTP_PORT);
-  keys = await generateKeyPair('RS256');
-  wrong = await generateKeyPair('RS256');
-  const jwk = { ...(await exportJWK(keys.publicKey)), kid: 'k', alg: 'RS256', use: 'sig' };
-  cloudflare = http((_q, r) => r.setHeader('Content-Type', 'application/json').end(JSON.stringify({ keys: [jwk] }))).listen(CF_PORT);
   await db.query("insert into centre.staff (email, name, role) values ('owner@test.ca','Owner','owner'),('office@test.ca','Office','office'),('teacher@test.ca','Teacher','teacher'),('other@test.ca','Other','teacher')");
   browser = await chromium.launch();
 });
@@ -43,11 +38,10 @@ after(async () => {
   await browser?.close();
   await db.end();
   mailServer.close();
-  cloudflare.close();
 });
 
-const pass = (email, { key = keys.privateKey, aud = 'aud-test', iss = `http://localhost:${CF_PORT}`, exp = '1h' } = {}) =>
-  new SignJWT({ email }).setProtectedHeader({ alg: 'RS256', kid: 'k' }).setIssuer(iss).setAudience(aud).setIssuedAt().setExpirationTime(exp).sign(key);
+const pass = async (email, { key = STAFF_GATE_SECRET, aud = 'avenir-staff-gate', exp = '1h' } = {}) =>
+  `as_gate=${await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(email).setAudience(aud).setIssuedAt().setExpirationTime(exp).sign(new TextEncoder().encode(key))}`;
 
 async function call(base, path, { body, cookie, headers = {}, origin = base } = {}) {
   const res = await fetch(base + path, {
@@ -196,21 +190,35 @@ test('the public site holds no admin route', async () => {
 });
 
 test('admin: nothing without the gate, the passkey and the role', async (t) => {
-  const admin = async (path, email, o = {}) => call(ADMIN_URL, path, { ...o, headers: email ? { 'cf-access-jwt-assertion': typeof email === 'string' && email.includes('@') ? await pass(email) : await email } : {} });
-  const p = '/api/admin/session/';
-  assert.equal((await admin(p)).status, 404, 'no pass');
-  assert.equal((await admin('/')).status, 404);
-  assert.equal((await admin(p, pass('owner@test.ca', { key: wrong.privateKey }))).status, 404, 'signed by someone else');
-  assert.equal((await admin(p, pass('owner@test.ca', { aud: 'another-app' }))).status, 404, 'for another application');
-  assert.equal((await admin(p, pass('owner@test.ca', { iss: 'https://evil.cloudflareaccess.com' }))).status, 404, 'another team');
-  assert.equal((await admin(p, pass('owner@test.ca', { exp: Math.floor(Date.now() / 1000) - 60 }))).status, 404, 'expired');
+  const admin = async (path, who, o = {}) => call(ADMIN_URL, path, { ...o, cookie: typeof who === 'string' ? await pass(who) : await who });
+  const p = '/api/admin/session/', gate = (body) => call(ADMIN_URL, '/api/admin/gate/', { body });
+  assert.equal((await admin(p)).data.error, 'gate', 'no pass');
+  assert.equal((await admin('/api/admin/do/', undefined, { body: { action: 'overview' } })).data.error, 'gate');
+  assert.equal((await admin(p, pass('owner@test.ca', { key: 'x'.repeat(40) }))).data.error, 'gate', 'signed by someone else');
+  assert.equal((await admin(p, pass('owner@test.ca', { aud: 'another-use' }))).data.error, 'gate', 'for another use');
+  assert.equal((await admin(p, pass('owner@test.ca', { exp: Math.floor(Date.now() / 1000) - 60 }))).data.error, 'gate', 'expired');
+  // the emailed code: the same answer for a stranger, who gets no email
+  const known = await gate({ email: 'Owner@test.ca', language: 'en' }), unknown = await gate({ email: 'nobody@test.ca', language: 'en' });
+  assert.deepEqual([known.status, known.data], [unknown.status, unknown.data]);
+  for (let i = 0; i < 40 && !lettersTo('owner@test.ca').length; i++) await new Promise((r) => setTimeout(r, 100));
+  const code = codeFor('owner@test.ca');
+  assert.match(code, /^\d{6}$/);
+  assert.equal(lettersTo('nobody@test.ca').length, 0);
+  assert.equal((await gate({ email: 'owner@test.ca', code: code === '000000' ? '111111' : '000000' })).data.error, 'wrong_code');
+  assert.equal((await gate({ email: 'nobody@test.ca', code })).data.error, 'wrong_code');
+  const opened = await gate({ email: 'owner@test.ca', code });
+  assert.match(opened.setCookie, /as_gate=.*HttpOnly; SameSite=Strict/);
+  assert.equal((await gate({ email: 'owner@test.ca', code })).data.error, 'wrong_code', 'a code works once');
+  assert.equal((await admin(p, Promise.resolve(opened.cookie))).data.email, 'owner@test.ca');
   assert.equal((await admin(p, 'nobody@test.ca')).data.error, 'not_staff');
   assert.deepEqual((await admin(p, 'owner@test.ca')).data, { name: 'Owner', email: 'owner@test.ca', role: 'owner', passkeys: 0, signedIn: false });
   assert.equal((await admin('/api/admin/do/', 'owner@test.ca', { body: { action: 'overview' } })).status, 401, 'the gate alone is not enough');
 
   /** A person with a real browser and a pretend fingerprint reader. */
   async function person(email) {
-    const context = await browser.newContext({ extraHTTPHeaders: { 'cf-access-jwt-assertion': await pass(email) } });
+    const context = await browser.newContext();
+    const step = { name: 'as_gate', value: (await pass(email)).slice(8), url: ADMIN_URL };
+    await context.addCookies([step]);
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
     await cdp.send('WebAuthn.enable');
@@ -232,7 +240,7 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
       return { status: r.status, ...(await r.json()) };
     }, [action, input]);
     const ok = async (action, input) => { const r = await act(action, input); assert.equal(r.status, 200, `${action}: ${r.error}`); return r.data; };
-    return { context, key, act, ok };
+    return { context, step, key, act, ok };
   }
   const owner = await person('owner@test.ca');
   assert.deepEqual(await owner.key('register'), { ok: true, replay: 'try_again' });
@@ -241,6 +249,8 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
   assert.equal((await thief.key('register')).error, 'passkey_exists');
   assert.equal((await thief.act('overview')).status, 401);
   await owner.context.clearCookies();
+  assert.equal((await owner.act('overview')).error, 'gate');
+  await owner.context.addCookies([owner.step]);
   assert.equal((await owner.act('overview')).status, 401);
   assert.deepEqual(await owner.key('sign-in'), { ok: true, replay: 'try_again' });
   await owner.ok('overview');
