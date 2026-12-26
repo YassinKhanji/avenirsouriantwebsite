@@ -12,8 +12,8 @@ One codebase, two sites, one Neon database (project "avenirsouriant website", sc
 **Why two sites.** The public site contains no admin page, route or link, so there is nothing on it to find or attack. A fault there cannot
 open the admin, because its database login has no right to staff matters.
 
-**The admin's two steps, checked on every request.** 1) Cloudflare Access lets only listed addresses through and signs a pass; without a valid
-pass every address answers 404, the hosting address included (`src/proxy.admin.ts`, `src/server/admin/gate.ts`). 2) A passkey (fingerprint, face
+**The admin's two steps, checked on every request.** 1) A code emailed to a listed staff member opens this device for 30 days
+(`POST /api/admin/gate/` with `email` and `language`, then with `code`; the answer is the same for a stranger; `src/server/admin/gate.ts`). 2) A passkey (fingerprint, face
 or device PIN) opens a session of at most 12 hours, 30 minutes idle (`src/server/admin/auth.ts`). The first passkey needs only step 1; every later
 one needs a session, so a stolen mailbox cannot add its own. Then the role, checked by the server field by field: `owner` everything; `office`
 everything except staff and the log; `teacher` only their own classes: names, attendance, notes, cancelling a class with a reason. A teacher never
@@ -90,14 +90,14 @@ Every write leaves a line in the log: who, when, which action, which record, whi
 ## Settings (names only; values live in Vercel)
 - Both: `DATABASE_URL` (each its own login), `SMTP_*`, `CONTACT_EMAIL`, the calendar's `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `GOOGLE_CALENDAR_ID`.
 - Public: `SITE_ORIGIN` (`https://www.avenirsouriant.com`), `GOOGLE_SIGNIN_CLIENT_ID`, `GOOGLE_SIGNIN_CLIENT_SECRET`. Return address at Google: `<SITE_ORIGIN>/api/family/google/callback/`.
-- Admin: `SITE=admin`, `ADMIN_ORIGIN`, `CF_ACCESS_TEAM` (`https://<team>.cloudflareaccess.com`), `CF_ACCESS_AUD`. `ADMIN_DEV_EMAIL` works in `next dev` only.
+- Admin: `SITE=admin`, `ADMIN_ORIGIN`, `STAFF_GATE_SECRET` (32 random characters or more), the same `SMTP_*` as the public site. `ADMIN_DEV_EMAIL` works in `next dev` only.
 
 Without `DATABASE_URL` the public forms still send their emails, as before.
 
 ## Setting it up
 1. Create the two logins, then run `db/001_centre.sql` and `db/002_roles.sql` (safe to run again). Add the owner: `insert into centre.staff (email, name, role) values (...)`; everyone else is added on the admin site.
-2. Create the admin's Vercel project with its settings, its address in Cloudflare (proxied) and a Cloudflare Access application on that address with the staff's emails.
-3. Test: `test/run.sh` (a throwaway Postgres, both sites built, a pretend mailbox and Cloudflare).
+2. Create the staff site's Vercel project with its settings. During a trial it also stays behind the Vercel login.
+3. Test: `test/run.sh` (a throwaway Postgres, both sites built, a pretend mailbox).
 
 ## Made-up sample: `GET /api/family/dashboard/`
 ```json
