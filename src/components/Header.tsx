@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { LivingLogo } from '@/components/LivingLogo';
+import { ThemeButton, ThemeSwitch } from '@/components/ThemeSwitch';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { COMMON_TRANSLATIONS } from '@/lib/translations/common';
 
@@ -72,7 +73,7 @@ export default function Header() {
         <nav aria-label={t.nav.menu} className="hidden items-center gap-6 lg:flex xl:gap-8">
           {links.map((l) => <Link key={l.href} href={l.href} aria-current={current(l.href)} className="nav-link">{l.label}</Link>)}
         </nav>
-        <LanguageSwitcher className="hidden lg:flex" />
+        <div className="hidden items-center lg:flex"><LanguageSwitcher /><ThemeButton className="grid" /></div>
         <Link href="/family/register/" className="btn btn-ink btn-small">{t.nav.register}</Link>
         <button ref={toggle} type="button" aria-expanded={open} aria-controls="menu" aria-label={t.nav.menu} onClick={() => setOpen(!open)} className="-me-2 grid size-12 cursor-pointer place-items-center text-ink lg:hidden">
           <svg aria-hidden viewBox="0 0 24 24" className="menu-mark size-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8h16" /><path d="M4 16h16" /></svg>
@@ -85,6 +86,7 @@ export default function Header() {
             <a href="tel:+15145815305" dir="ltr" className="py-3 font-medium text-ink underline underline-offset-4">(514) 581-5305</a>
             <LanguageSwitcher />
           </div>
+          <ThemeSwitch className="theme-pick -mx-4 pb-6 text-ink" />
         </nav>
       </div>
     </header>

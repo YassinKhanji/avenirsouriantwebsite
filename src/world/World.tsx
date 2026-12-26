@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { LivingLogo } from '@/components/LivingLogo';
+import { isDark } from '@/lib/theme';
 import type { World as Scene } from './scene';
 
 /** Asked for as soon as this file runs, not once the page has settled: the opening should be over before anyone scrolls. */
@@ -36,6 +37,7 @@ export function World() {
       if (still) cancelAnimationFrame(frame);
     };
     const watch = new ResizeObserver(() => resize());
+    const light = () => { scene?.night(isDark()); if (still) frame = requestAnimationFrame(draw); };
     const point = (e: PointerEvent) => { if (e.pointerType === 'mouse' && !still) scene?.set({ x: (e.clientX / innerWidth) * 2 - 1, y: (e.clientY / innerHeight) * 2 - 1 }); };
     const words = () => Math.max(...['sky', 'dusk'].map((id) => { const s = document.getElementById(id), w = s?.querySelector('.sky-words'); return s && w ? (w.getBoundingClientRect().bottom - s.getBoundingClientRect().top) / view() : 0.5; }));
     const resize = () => { scene?.resize(words(), view()); if (still) frame = requestAnimationFrame(draw); };
@@ -43,6 +45,7 @@ export function World() {
     coming!.then(({ startWorld }) => {
       if (gone) return;
       try { scene = startWorld(el); } catch { el.parentElement!.dataset.still = ''; return; } // no WebGL: the drawn logo takes its place
+      scene.night(isDark());
       watch.observe(document.querySelector('.sky-words')!);
       born = performance.now();
       el.dataset.ready = '';
@@ -51,7 +54,8 @@ export function World() {
     if (still) addEventListener('scroll', resize, { passive: true });
     addEventListener('pointermove', point, { passive: true });
     addEventListener('resize', turned);
-    return () => { gone = true; watch.disconnect(); cancelAnimationFrame(frame); scene?.stop(); removeEventListener('scroll', resize); removeEventListener('pointermove', point); removeEventListener('resize', turned); };
+    addEventListener('themechange', light);
+    return () => { gone = true; watch.disconnect(); cancelAnimationFrame(frame); scene?.stop(); removeEventListener('scroll', resize); removeEventListener('pointermove', point); removeEventListener('resize', turned); removeEventListener('themechange', light); };
   }, []);
   return <div aria-hidden className="world"><canvas ref={canvas} /><LivingLogo className="world-still" /></div>;
 }

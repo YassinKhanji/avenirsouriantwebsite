@@ -2,6 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
+import { THEME_WORDS } from '@/lib/theme';
 import { useFamily } from '@/components/family/FamilyArea';
 import { useLanguage, type Language } from '@/contexts/LanguageContext';
 import { familyApi } from '@/lib/family/api';
@@ -33,6 +35,8 @@ export default function AccountPage() {
         </>}
         <h2 className="mt-9">{t.language}</h2><p>{t.languageText}</p>
         <div className="fam-pick" role="group" aria-label={t.language}>{NAMES.map(([l, n]) => <button key={l} type="button" lang={l} aria-pressed={l === lang} onClick={() => speak(l)}>{n}</button>)}</div>
+        <h2 className="mt-9">{THEME_WORDS[lang].label}</h2>
+        <ThemeSwitch className="fam-pick" />
         <h2 className="mt-9">{t.centre}</h2><p className="mt-1"><bdi dir="ltr">1325 Rue Cartier, Saint-Laurent</bdi></p>
         <div className="mt-5 flex flex-wrap gap-3"><a href="tel:+15145815305" className="btn btn-ink">{t.call}&nbsp;<bdi dir="ltr">(514) 581-5305</bdi></a><button type="button" className="btn fam-soft" onClick={() => void familyApi.signOut().then(() => router.replace('/family/sign-in'), failed)}>{t.signOut}</button></div>
       </div>

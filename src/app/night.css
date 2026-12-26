@@ -1,0 +1,51 @@
+/* The hour before sunrise. The papers turn to evening green; the small sun-coloured pieces stay lit, with the day's dark letters on them.
+   Only on a screen: what is printed stays white. */
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --color-ink: #f4efe1; --color-body: #cbd8d1; --color-muted: #a3b8b0; --color-line: #2c4b44; --color-paper: #0f2723; --color-tint: #18362f; --color-sheet: #18362f;
+    --color-pine: #1c4c40; --color-field: #7f9a93; --color-danger: #ffa296; --color-primary: #6ad3ad; --color-primary-light: #1f4c40; --color-secondary-light: #1b444c;
+    --mint-paper: #1a433a; --sky-paper: #12383f;
+  }
+  html[data-theme="dark"] body { background: linear-gradient(#0a2226, #17444a 46%, #8a6a35 82%, #c98a35) fixed; }
+  /* lit pieces: sun, mint and picture papers keep the colours of the day */
+  html[data-theme="dark"] :is(.btn-sun, .course, .course-top, .show-vowels span, .fam-bar [aria-current] > span, .fam-day[data-today] > p, .fam-choices li:first-child button, .fam-face,
+    :is(.fam-pick, .fam-times, .fam-days, .staff-switch, .staff-week, .staff-pick, .theme-pick) [aria-pressed="true"], .staff-top > [aria-current], .staff-todos a:not([data-quiet]), .staff-moving,
+    .staff-rail .staff-logo ~ [aria-current], .staff-rail-end [aria-current]),
+  html[data-theme="dark"] body:has(.course-top:not([data-dark])) .site-head:not([data-paper], [data-open]) {
+    --color-ink: #0b3a31; --color-body: #2f4f48; --color-muted: #46635c; --color-paper: #fffdf6; --color-primary: #0a6a52; --color-pine: #0b4a3e; --color-line: #d5dfd8; --color-secondary-light: #fff0cf; color: var(--color-ink);
+  }
+  html[data-theme="dark"] :is(.course-foot, .course-top .facts) { --color-ink: #f4efe1; --color-body: #cbd8d1; --color-muted: #a3b8b0; --color-line: #2c4b44; --color-paper: #0f2723; --color-primary: #6ad3ad; color: var(--color-ink); }
+  html[data-theme="dark"] .course-top .facts :is(.btn-ink) { background: #f4efe1; color: #0f2723; }
+  /* the pictures and the papers they stand on are dimmed by the same amount, so no edge shows */
+  html[data-theme="dark"] :is(.course, .course-top):not(#_) { --color-ink: #06261f; --color-body: #06261f; --color-muted: #06261f; color: #06261f; }
+  html[data-theme="dark"] :is(.course, .course > .course-face) { background: color-mix(in srgb, var(--paper) 86%, #000); }
+  html[data-theme="dark"] .course-top { background: linear-gradient(color-mix(in srgb, var(--paper-top) 86%, #000), color-mix(in srgb, var(--paper) 86%, #000) 90%); }
+  html[data-theme="dark"] body:has(.course-top[data-dark]) .site-head:not([data-paper], [data-open]) .btn-ink { color: #0b3a31; }
+  html[data-theme="dark"] body:has(.course-top:not([data-dark])) .site-head:not([data-paper], [data-open]) .logo-book { fill: #00664b; }
+  /* a wide field of yellow would dazzle: it becomes the sky before sunrise */
+  html[data-theme="dark"] :is(.centre, .fam-sun, .fam-head[data-sunny]) { background: var(--sky-paper); }
+  html[data-theme="dark"] .closing { background: linear-gradient(#0f2723, #17444a); }
+  html[data-theme="dark"] .app-home { background: var(--mint-paper); }
+  html[data-theme="dark"] .app-home .text-\[\#1e4a4f\] { color: var(--color-ink); }
+  html[data-theme="dark"] .show-talk p:first-child { background: #28594c; }
+  html[data-theme="dark"] .phone { border-color: #071512; background: #071512; }
+  html[data-theme="dark"] :is(img.object-cover, .photo-band img, .photo-real, .show-book img) { filter: brightness(0.88); }
+  html[data-theme="dark"] .course-face > img { filter: brightness(0.86); }
+  html[data-theme="dark"] .logo-book { fill: #35bd93; }
+  html[data-theme="dark"] footer { background: #091b18; }
+  html[data-theme="dark"] .fam { --edge: #78958d; --mint: #1f4c40; }
+  html[data-theme="dark"] .fam-tag { background: #453716; color: #ffd48a; }
+  html[data-theme="dark"] .fam-tag[data-is="placed"] { background: #1f4c40; color: #a6ecd2; }
+  html[data-theme="dark"] .fam-tag[data-is="waitlist"] { background: #27403a; color: #d0ddd7; }
+  html[data-theme="dark"] .fam-tag[data-is="declined"] { background: #4c2420; color: #ffc1b9; }
+  html[data-theme="dark"] .staff-switch { background: #27403a; } html[data-theme="dark"] .staff-switch button:not([aria-pressed="true"]) { color: #cbd8d1; }
+  html[data-theme="dark"] .staff nav i { color: #3a0b07; }
+  html[data-theme="dark"] .fam-sheet::backdrop { background: rgb(3 12 11 / 0.66); }
+}
+/* the change itself: one soft fade of the whole page */
+html[data-changing]::view-transition-group(*) { animation-duration: 0.45s; }
+
+.theme-pick { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.theme-pick button { min-height: 2.75rem; cursor: pointer; padding-inline: 1rem; border-radius: 99px; font-weight: 500; transition: background-color 0.25s, color 0.25s; }
+.theme-pick [aria-pressed="true"] { background: var(--color-secondary); color: #0b3a31; }
