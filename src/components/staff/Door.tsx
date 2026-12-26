@@ -80,7 +80,7 @@ function Numbers({ t, at, done }: { t: StaffWords; at: Extract<Entrance, { step:
         }} />
       <div id="gate-says" role="alert">{wrong && <p className="field-error">{wrong}</p>}</div>
       <button className="btn btn-ink" disabled={busy}>{t.keyUseDo}</button>
-      <p className="text-muted"><bdi dir="ltr" className="[overflow-wrap:anywhere]">{at.email}</bdi>{' · '}<a className="fam-link" href="/api/admin/google/">{t.googleOther}</a></p>
+      <p className="text-muted"><bdi dir="ltr" className="[overflow-wrap:anywhere]">{at.email}</bdi><br /><a className="fam-link" href="/api/admin/google/">{t.googleOther}</a></p>
       {!first && <p className="text-muted">{t.appLost}</p>}
     </form>
   );
