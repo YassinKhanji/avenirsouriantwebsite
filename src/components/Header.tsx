@@ -19,6 +19,7 @@ export default function Header() {
     { label: t.nav.programs, href: '/programs/' },
     { label: t.nav.centre, href: '/#centre' },
     { label: t.nav.contact, href: '/register/' },
+    { label: t.nav.account, href: '/family/' },
   ];
 
   // Chrome and in-app browsers on an iPhone resize the page itself when their bars slide away, and even svh moves:
@@ -68,7 +69,7 @@ export default function Header() {
           <LivingLogo className="h-11 w-auto sm:h-[3.25rem]" />
           <span className="text-[1.05rem] font-semibold tracking-tight text-ink max-[23rem]:sr-only sm:text-xl">{t.brandName}</span>
         </Link>
-        <nav aria-label={t.nav.menu} className="hidden items-center gap-8 lg:flex">
+        <nav aria-label={t.nav.menu} className="hidden items-center gap-6 lg:flex xl:gap-8">
           {links.map((l) => <Link key={l.href} href={l.href} aria-current={current(l.href)} className="nav-link">{l.label}</Link>)}
         </nav>
         <LanguageSwitcher className="hidden lg:flex" />
