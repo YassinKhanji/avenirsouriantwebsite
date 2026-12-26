@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
 
     if (date) {
       // Validate date format YYYY-MM-DD
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)) || new Date(date).toISOString().slice(0, 10) !== date) {
         return NextResponse.json({ error: 'Invalid date format. Expected YYYY-MM-DD.' }, { status: 400 });
       }
       const slots = await getSlotsForDate(date);
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
 
     if (month) {
       // Validate month format YYYY-MM
-      if (!/^\d{4}-\d{2}$/.test(month)) {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
         return NextResponse.json({ error: 'Invalid month format. Expected YYYY-MM.' }, { status: 400 });
       }
       const days = await getMonthAvailability(month);

@@ -1,17 +1,20 @@
 // The whole backend against a throwaway Postgres, both sites built and running, and a pretend mailbox.
 // Run it with test/run.sh, which starts all of that.
 import assert from 'node:assert/strict';
+import { createHmac } from 'node:crypto';
+import { createServer as http } from 'node:http';
 import { createServer as tcp } from 'node:net';
 import { createRequire } from 'node:module';
 import { after, before, test } from 'node:test';
-import { SignJWT } from 'jose';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import pg from 'pg';
 
-const { SITE_URL, ADMIN_URL, TEST_DB, SMTP_PORT, STAFF_GATE_SECRET } = process.env;
+const { SITE_URL, ADMIN_URL, TEST_DB, SMTP_PORT, GOOGLE_PORT, STAFF_GATE_SECRET } = process.env;
 const { chromium } = createRequire(import.meta.url)('playwright');
 const db = new pg.Client({ connectionString: TEST_DB });
 const mails = [];
-let mailServer, browser;
+let mailServer, googleServer, browser;
+const google = await generateKeyPair('RS256');
 
 before(async () => {
   await db.connect();
@@ -31,6 +34,8 @@ before(async () => {
       else s.write('250 ok\r\n');
     });
   }).listen(SMTP_PORT);
+  const keys = JSON.stringify({ keys: [{ ...(await exportJWK(google.publicKey)), alg: 'RS256', use: 'sig', kid: 'test' }] });
+  googleServer = http((_q, r) => { r.setHeader('Content-Type', 'application/json'); r.end(keys); }).listen(GOOGLE_PORT);
   await db.query("insert into centre.staff (email, name, role) values ('owner@test.ca','Owner','owner'),('office@test.ca','Office','office'),('teacher@test.ca','Teacher','teacher'),('other@test.ca','Other','teacher')");
   browser = await chromium.launch();
 });
@@ -38,10 +43,20 @@ after(async () => {
   await browser?.close();
   await db.end();
   mailServer.close();
+  googleServer.close();
 });
 
-const pass = async (email, { key = STAFF_GATE_SECRET, aud = 'avenir-staff-gate', exp = '1h' } = {}) =>
-  `as_gate=${await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject(email).setAudience(aud).setIssuedAt().setExpirationTime(exp).sign(new TextEncoder().encode(key))}`;
+/** What Google hands back: signed by its key, for this site and this visit. */
+const idToken = (email, nonce, { key = google.privateKey, aud = 'id', iss = 'https://accounts.google.com', verified = true, exp = '1h' } = {}) =>
+  new SignJWT({ email, nonce, email_verified: verified }).setProtectedHeader({ alg: 'RS256', kid: 'test' }).setSubject(email).setAudience(aud).setIssuer(iss).setIssuedAt().setExpirationTime(exp).sign(key);
+/** The numbers an authenticator app shows, worked out here on its own. */
+function appCode(key, later = 0) {
+  const bits = [...key].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const step = Buffer.alloc(8);
+  step.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30000) + later));
+  const mac = createHmac('sha1', Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)))).update(step).digest(), at = mac[19] & 15;
+  return String(((mac.readUInt32BE(at) & 0x7fffffff) % 1e6)).padStart(6, '0');
+}
 
 async function call(base, path, { body, cookie, headers = {}, origin = base } = {}) {
   const res = await fetch(base + path, {
@@ -189,77 +204,91 @@ test('the Arabic class form is kept, once', async () => {
 });
 
 test('the public site holds no admin route', async () => {
-  for (const p of ['/api/admin/session/', '/api/admin/do/', '/api/admin/passkey/', '/admin/']) assert.equal((await site(p)).status, 404, p);
+  for (const p of ['/api/admin/session/', '/api/admin/do/', '/api/admin/google/', '/api/admin/google/callback/', '/api/admin/code/', '/admin/']) assert.equal((await site(p)).status, 404, p);
 });
 
-test('admin: nothing without the gate, the passkey and the role', async (t) => {
-  const admin = async (path, who, o = {}) => call(ADMIN_URL, path, { ...o, cookie: typeof who === 'string' ? await pass(who) : await who });
-  const p = '/api/admin/session/', gate = (body) => call(ADMIN_URL, '/api/admin/gate/', { body });
-  assert.equal((await admin(p)).data.error, 'gate', 'no pass');
-  assert.equal((await admin('/api/admin/do/', undefined, { body: { action: 'overview' } })).data.error, 'gate');
-  assert.equal((await admin(p, pass('owner@test.ca', { key: 'x'.repeat(40) }))).data.error, 'gate', 'signed by someone else');
-  assert.equal((await admin(p, pass('owner@test.ca', { aud: 'another-use' }))).data.error, 'gate', 'for another use');
-  assert.equal((await admin(p, pass('owner@test.ca', { exp: Math.floor(Date.now() / 1000) - 60 }))).data.error, 'gate', 'expired');
-  // the emailed code: the same answer for a stranger, who gets no email
-  const known = await gate({ email: 'Owner@test.ca', language: 'en' }), unknown = await gate({ email: 'nobody@test.ca', language: 'en' });
-  assert.deepEqual([known.status, known.data], [unknown.status, unknown.data]);
-  for (let i = 0; i < 40 && !lettersTo('owner@test.ca').length; i++) await new Promise((r) => setTimeout(r, 100));
-  const code = codeFor('owner@test.ca');
-  assert.match(code, /^\d{6}$/);
-  assert.equal(lettersTo('nobody@test.ca').length, 0);
-  assert.equal((await gate({ email: 'owner@test.ca', code: code === '000000' ? '111111' : '000000' })).data.error, 'wrong_code');
-  assert.equal((await gate({ email: 'nobody@test.ca', code })).data.error, 'wrong_code');
-  const opened = await gate({ email: 'owner@test.ca', code });
-  assert.match(opened.setCookie, /as_gate=.*HttpOnly; SameSite=Strict/);
-  assert.equal((await gate({ email: 'owner@test.ca', code })).data.error, 'wrong_code', 'a code works once');
-  assert.equal((await admin(p, Promise.resolve(opened.cookie))).data.email, 'owner@test.ca');
-  assert.equal((await admin(p, 'nobody@test.ca')).data.error, 'not_staff');
-  assert.deepEqual((await admin(p, 'owner@test.ca')).data, { name: 'Owner', email: 'owner@test.ca', role: 'owner', passkeys: 0, signedIn: false });
-  assert.equal((await admin('/api/admin/do/', 'owner@test.ca', { body: { action: 'overview' } })).status, 401, 'the gate alone is not enough');
+test('admin: nothing without Google, the authenticator and the role', async (t) => {
+  const p = '/api/admin/session/';
+  assert.deepEqual((await call(ADMIN_URL, p)).data, { step: 'google' });
+  assert.equal((await call(ADMIN_URL, '/api/admin/do/', { body: { action: 'overview' } })).status, 401);
+  /** Step 1 by hand: to Google and back, with whatever Google is made to say. */
+  async function toGoogle(email, o = {}) {
+    const go = await fetch(`${ADMIN_URL}/api/admin/google/`, { redirect: 'manual' });
+    const q = new URL(go.headers.get('location')).searchParams, cookie = go.headers.getSetCookie()[0].split(';')[0];
+    assert.equal(q.get('redirect_uri'), `${ADMIN_URL}/api/admin/google/callback/`);
+    return call(ADMIN_URL, '/api/admin/google/callback/', { cookie: o.cookie ?? cookie, body: { token: await idToken(email, o.nonce ?? q.get('nonce'), o), state: o.state ?? q.get('state') } });
+  }
+  const stranger = (await generateKeyPair('RS256')).privateKey;
+  for (const [why, o] of Object.entries({ 'signed by someone else': { key: stranger }, 'for another site': { aud: 'other' }, 'not from Google': { iss: 'https://evil.test' }, 'an address Google did not check': { verified: false }, 'an old visit': { nonce: 'x' }, 'another state': { state: 'x' }, 'no visit': { cookie: 'as_admin_google=' }, expired: { exp: Math.floor(Date.now() / 1000) - 600 } }))
+    assert.deepEqual([(await toGoogle('owner@test.ca', o)).data], [{ error: 'google' }], why);
+  assert.equal((await toGoogle('nobody@test.ca')).data.error, 'not_staff');
+  const half = await toGoogle('owner@test.ca');
+  assert.equal(half.data.ok, true);
+  assert.match(half.setCookie, /as_admin_half=[^;]+; Path=\/; HttpOnly; SameSite=Strict/);
+  assert.equal((await call(ADMIN_URL, '/api/admin/do/', { cookie: half.cookie, body: { action: 'overview' } })).status, 401, 'Google alone is not enough');
+  const forged = await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject('owner@test.ca').setAudience('as_admin_half').setExpirationTime('1h').sign(new TextEncoder().encode('x'.repeat(40)));
+  assert.deepEqual((await call(ADMIN_URL, p, { cookie: `as_admin_half=${forged}` })).data, { step: 'google' });
+  const trustAsHalf = await new SignJWT({}).setProtectedHeader({ alg: 'HS256' }).setSubject('owner@test.ca').setAudience('as_admin_trust').setExpirationTime('1h').sign(new TextEncoder().encode(STAFF_GATE_SECRET));
+  assert.deepEqual((await call(ADMIN_URL, p, { cookie: `as_admin_half=${trustAsHalf}` })).data, { step: 'google' }, 'a trusted device still needs Google');
 
-  /** A person with a real browser and a pretend fingerprint reader. */
-  async function person(email) {
-    const context = await browser.newContext();
-    const step = { name: 'as_gate', value: (await pass(email)).slice(8), url: ADMIN_URL };
-    await context.addCookies([step]);
-    const page = await context.newPage();
-    const cdp = await context.newCDPSession(page);
-    await cdp.send('WebAuthn.enable');
-    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
-    await page.goto(`${ADMIN_URL}/api/admin/session/`);
-    const key = (purpose) => page.evaluate(async (purpose) => {
-      const post = (b) => fetch('/api/admin/passkey/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ purpose, ...b }) }).then((r) => r.json());
-      const o = await post({});
-      if (o.error) return o;
-      const c = purpose === 'register'
-        ? await navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(o) })
-        : await navigator.credentials.get({ publicKey: PublicKeyCredential.parseRequestOptionsFromJSON(o) });
-      const out = await post({ response: c.toJSON(), label: 'Test phone' });
-      const again = await post({ response: c.toJSON() });
-      return { ...out, replay: again.error };
-    }, purpose);
-    const act = (action, input = {}) => page.evaluate(async ([action, input]) => {
+  /** A person with a real browser, the staff site's own screens, a pretend Google and an authenticator app. */
+  async function person(email, key) {
+    const context = await browser.newContext(), page = await context.newPage();
+    page.setDefaultTimeout(8000);
+    // the browser follows our redirect by itself, so the pretend Google answers in its place, one step earlier
+    await page.route('**/api/admin/google/', async (r) => {
+      const went = await r.fetch({ maxRedirects: 0 }), q = new URL(went.headers().location).searchParams;
+      await r.fulfill({ status: 302, headers: { 'set-cookie': went.headers()['set-cookie'], location: `${q.get('redirect_uri')}#state=${q.get('state')}&id_token=${await idToken(email, q.get('nonce'))}` } });
+    });
+    const me = { context, page, key };
+    me.google = async () => { await page.goto(`${ADMIN_URL}/`); await page.locator('.staff-google').click(); };
+    me.type = async (code) => { await page.locator('#gate').fill(code); };
+    me.inside = () => page.locator('nav').first().waitFor();
+    me.act = (action, input = {}) => page.evaluate(async ([action, input]) => {
       const r = await fetch('/api/admin/do/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, input }) });
       return { status: r.status, ...(await r.json()) };
     }, [action, input]);
-    const ok = async (action, input) => { const r = await act(action, input); assert.equal(r.status, 200, `${action}: ${r.error}`); return r.data; };
-    return { context, step, key, act, ok };
+    me.ok = async (action, input) => { const r = await me.act(action, input); assert.equal(r.status, 200, `${action}: ${r.error}`); return r.data; };
+    me.setUp = async () => {
+      await me.google();
+      me.key = (await page.locator('.staff-key').textContent()).replaceAll(' ', '');
+      assert.match(await page.locator('.staff-qr').getAttribute('src'), /^data:image\/svg/);
+      await me.type(appCode(me.key));
+      await me.inside();
+      return me;
+    };
+    return me;
   }
-  const owner = await person('owner@test.ca');
-  assert.deepEqual(await owner.key('register'), { ok: true, replay: 'try_again' });
+  const owner = await (await person('owner@test.ca')).setUp();
   await owner.ok('overview');
-  const thief = await person('owner@test.ca'); // the mailbox is stolen, the phone is not
-  assert.equal((await thief.key('register')).error, 'passkey_exists');
-  assert.equal((await thief.act('overview')).status, 401);
-  await owner.context.clearCookies();
-  assert.equal((await owner.act('overview')).error, 'gate');
-  await owner.context.addCookies([owner.step]);
-  assert.equal((await owner.act('overview')).status, 401);
-  assert.deepEqual(await owner.key('sign-in'), { ok: true, replay: 'try_again' });
-  await owner.ok('overview');
+  assert.doesNotMatch(JSON.stringify((await db.query('select * from centre.staff_totp')).rows), new RegExp(owner.key), 'the key lies sealed');
 
-  const [office, teacher, other] = await Promise.all(['office', 'teacher', 'other'].map((n) => person(`${n}@test.ca`)));
-  for (const x of [office, teacher, other]) assert.equal((await x.key('register')).ok, true);
+  // another device: Google, then the numbers; used ones and wrong ones are refused
+  const second = await person('owner@test.ca');
+  await second.google();
+  await second.page.locator('#gate').waitFor();
+  assert.equal(await second.page.locator('.staff-key').count(), 0, 'the key is shown once only');
+  await second.type(appCode(owner.key));
+  await second.page.locator('.field-error').waitFor();
+  assert.equal((await second.act('overview')).status, 401);
+  await second.type(appCode(owner.key, 1));
+  await second.inside();
+  // the same device again: Google alone, for 30 days
+  await second.page.evaluate(() => fetch('/api/admin/sign-out/', { method: 'POST' }));
+  assert.equal((await second.act('overview')).status, 401);
+  await second.google();
+  await second.inside();
+
+  // guessing: five tries, then a pause, even for the right numbers; tries sent together count too
+  const guess = await toGoogle('other@test.ca');
+  const { key } = (await call(ADMIN_URL, p, { cookie: guess.cookie })).data;
+  const right = appCode(key), bad = right === '000000' ? '111111' : '000000';
+  const tries = await Promise.all(Array.from({ length: 12 }, () => call(ADMIN_URL, '/api/admin/code/', { cookie: guess.cookie, body: { code: bad } })));
+  assert.equal(tries.filter((r) => r.data.error === 'wrong_code').length, 5);
+  assert.equal((await call(ADMIN_URL, '/api/admin/code/', { cookie: guess.cookie, body: { code: right } })).data.error, 'too_many');
+  await db.query("update centre.staff_totp set tried_at = now() - interval '16 minutes'");
+
+  const [office, teacher, other] = await Promise.all(['office', 'teacher', 'other'].map(async (n) => (await person(`${n}@test.ca`)).setUp()));
 
   await t.test('from a registration to a class, attendance, notes and money, seen by the family', async () => {
     const names = await office.ok('staff.names');
@@ -353,7 +382,29 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
     assert.ok(!/Holiday/.test(letters().at(-1)));
 
     const planned = await office.ok('meetings.book', { accountId: placed.accountId, date: soon(15), time: slot(soon(15)), kind: 'in-person' });
+    const later = slot(soon(16));
+    await office.ok('meetings.change', { id: planned.id, to: 'move', date: soon(16), time: later });
     await office.ok('meetings.change', { id: planned.id, to: 'cancel' });
+    for (const subject of [/has moved|a changé d’heure/, /is cancelled|est annulée/]) assert.ok(lettersTo('mother@test.ca').some((m) => subject.test(m) && m.includes(later)), `the family hears that it ${subject}: ${lettersTo('mother@test.ca').slice(-2).join(' | ')}`);
+    // "Did they come?" and its Undo
+    await db.query("insert into centre.appointments (account_id, on_date, at_time, kind, contact_name, contact_phone, students) values ($1, $2, '10:00', 'in-person', 'M', '1', '')", [placed.accountId, soon(-3)]);
+    const past = (await db.query('select id from centre.appointments where on_date = $1', [soon(-3)])).rows[0].id;
+    for (const status of ['missed', 'booked']) {
+      await office.ok('meetings.mark', { id: past, status });
+      assert.equal((await db.query('select status from centre.appointments where id = $1', [past])).rows[0].status, status);
+    }
+
+    // a class day keeps the price it had, even when its marks come after a price change
+    const dear = (await office.ok('classes.save', { title: 'Drawing', priceCents: 1000 })).id;
+    await office.ok('sessions.add', { classId: dear, from: soon(-2), to: soon(1), weekdays: [0, 1, 2, 3, 4, 5, 6], starts: '09:00', ends: '10:00' });
+    await office.ok('classes.save', { id: dear, priceCents: 9000 });
+    assert.deepEqual((await db.query('select price_cents from centre.sessions where class_id = $1 order by on_date', [dear])).rows.map((x) => x.price_cents), [1000, 1000, 9000, 9000]);
+    const days = (await office.ok('classes.get', { id: dear })).sessions;
+    assert.equal((await office.act('sessions.update', { id: days[3].id, date: days[2].date })).error, 'already_there');
+    assert.equal((await office.act('sessions.update', { id: days[3].id, ends: '08:00' })).error, 'invalid');
+    // an older screen of a colleague cannot un-place someone who is in a class
+    assert.equal((await office.act('registrations.update', { id: lina.id, status: 'declined' })).error, 'closed');
+    assert.equal((await office.act('students.save', { accountId: placed.accountId, fullName: 'Not born', dateOfBirth: soon(30) })).error, 'invalid:dateOfBirth');
 
     assert.equal((await other.act('classes.get', { id: classId })).status, 404, "another teacher's class");
     assert.equal((await other.act('attendance.save', { sessionId: c.sessions[0].id, marks })).status, 404);
@@ -370,7 +421,7 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
       const r = await who.context.request.get(`${ADMIN_URL}/api/admin/paper/?${q}`);
       return { status: r.status(), body: await r.body(), text: await r.text() };
     };
-    assert.equal((await call(ADMIN_URL, '/api/admin/paper/?kind=idea&lang=fr')).data.error, 'gate');
+    assert.equal((await call(ADMIN_URL, '/api/admin/paper/?kind=idea&lang=fr')).data.error, 'signed_out');
     const typed = { contactName: '=Mona <b>', email: 'mona@test.ca', contactPhone: '514 555-0000', language: 'ar', studentName: 'سارة', dateOfBirth: '2017-03-04', gender: 'female', relationship: 'Aunt', payment: 'Cash', courseId: 'arabic-language-8-12', courseTitle: 'Arabic' };
     const { id } = await office.ok('registrations.add', typed);
     const row = (await office.ok('registrations.list', {})).find((r) => r.id === id);
@@ -402,16 +453,38 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
   const team = await owner.ok('staff.list');
   assert.equal((await owner.act('staff.save', { id: team.find((s) => s.role === 'owner').id, active: false })).error, 'yourself');
   await owner.ok('staff.save', { id: team.find((s) => s.name === 'Other').id, active: false });
-  assert.equal((await other.act('overview')).error, 'not_staff', 'out at once');
+  assert.equal((await other.act('overview')).status, 401, 'out at once');
+  assert.equal((await toGoogle('other@test.ca')).data.error, 'not_staff');
+  // a lost phone: everything starts again for that person, and a device trusted before is not any more
+  await owner.ok('staff.resetAuthenticator', { id: team.find((s) => s.name === 'Office').id });
+  assert.equal((await office.act('overview')).status, 401);
+  const old = office.key;
+  await office.setUp();
+  assert.notEqual(office.key, old);
   const log = JSON.stringify(await owner.ok('audit.list'));
   assert.match(log, /money.add/);
   assert.doesNotMatch(log, /STAFF ONLY|Reads well/, 'the log holds no contents');
 });
 
+test('odd requests get an answer, not a fault', async () => {
+  assert.equal((await site('/api/family/dashboard/', { cookie: 'as_family=%E0%A4%A' })).status, 401);
+  for (const q of ['month=2026-99', 'date=2026-02-31', 'date=2026-13-01']) assert.equal((await site(`/api/appointments/?${q}`)).status, 400, q);
+});
+
+test('two tabs cannot book two meetings, and an Arabic family is answered in Arabic', async () => {
+  const { cookie } = await family('twice@test.ca');
+  await site('/api/family/profile/', { cookie, body: { name: 'Twice', phone: '514 555 0333', language: 'ar' } });
+  const made = await Promise.all([20, 21, 22, 23].map((n) => site('/api/family/appointment/', { cookie, body: { action: 'book', date: soon(n), time: slot(soon(n)), kind: 'in-person' } })));
+  assert.deepEqual(made.map((m) => m.status).sort(), [200, 409, 409, 409]);
+  const child = await site('/api/family/student/', { cookie, body: { fullName: 'Nour', dateOfBirth: '2016-01-01', gender: 'female', isSelf: false } });
+  assert.equal((await site('/api/family/register/', { cookie, body: { studentId: child.data.id, courseId: 'arabic-language-8-12' } })).status, 200);
+  assert.ok(lettersTo('twice@test.ca').some((m) => /وصلنا تسجيل/.test(m)), lettersTo('twice@test.ca').join('\n---\n').slice(0, 900));
+});
+
 test('the public login of the database cannot read staff matters', async () => {
   const c = new pg.Client({ connectionString: process.env.TEST_SITE_DB });
   await c.connect();
-  for (const q of ['centre.staff', 'centre.staff_passkeys', 'centre.staff_sessions', 'centre.audit_log', 'centre.notes']) await assert.rejects(c.query(`select * from ${q}`), /permission denied/, q);
+  for (const q of ['centre.staff', 'centre.staff_totp', 'centre.staff_sessions', 'centre.audit_log', 'centre.notes']) await assert.rejects(c.query(`select * from ${q}`), /permission denied/, q);
   await assert.rejects(c.query('select staff_note from centre.registrations'), /permission denied/);
   await assert.rejects(c.query('delete from centre.money'), /permission denied/);
   await c.end();

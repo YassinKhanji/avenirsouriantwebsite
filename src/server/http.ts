@@ -50,6 +50,10 @@ export function route(run: (req: Request, input: Input) => Promise<unknown>) {
       return out instanceof Response ? out : json(out ?? { ok: true });
     } catch (e) {
       if (e instanceof Refusal) return json({ error: e.code }, e.status);
+      // the database's own rules: a day that exists already, an end before its start
+      const code = (e as { code?: string } | null)?.code;
+      if (code === '23505') return json({ error: 'already_there' }, 409);
+      if (code === '23514') return json({ error: 'invalid' }, 400);
       console.error('Request failed:', new URL(req.url).pathname, fault(e));
       return json({ error: 'unavailable' }, 500);
     }
@@ -59,7 +63,8 @@ export function route(run: (req: Request, input: Input) => Promise<unknown>) {
 export function readCookie(req: Request, name: string): string | undefined {
   for (const part of (req.headers.get('cookie') ?? '').split(';')) {
     const [k, ...v] = part.trim().split('=');
-    if (k === name) return decodeURIComponent(v.join('='));
+    if (k !== name) continue;
+    try { return decodeURIComponent(v.join('=')); } catch { return undefined; } // damaged: as if it were not there
   }
   return undefined;
 }

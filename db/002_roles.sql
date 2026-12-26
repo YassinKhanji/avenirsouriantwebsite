@@ -1,5 +1,5 @@
 -- The two logins. Create them first (their passwords are set outside this file): avenir_site, avenir_admin.
--- The public website cannot read the staff, their passkeys, the audit log, staff-only notes or the staff notes on a registration.
+-- The public website cannot read the staff, their authenticators, the audit log, staff-only notes or the staff notes on a registration.
 begin;
 revoke all on all tables in schema centre from avenir_site, avenir_admin;
 grant usage on schema centre to avenir_site, avenir_admin;
@@ -20,6 +20,7 @@ create or replace view centre.shared_notes as
 grant select on centre.shared_notes to avenir_site;
 
 grant select, insert, update on all tables in schema centre to avenir_admin;
-grant delete on centre.staff_passkeys, centre.staff_challenges, centre.staff_sessions, centre.account_sessions, centre.email_codes to avenir_admin;
+grant delete on centre.staff_totp, centre.staff_sessions, centre.account_sessions to avenir_admin;
+revoke all on centre.email_codes from avenir_admin; -- the families' codes open nothing on the staff side
 revoke update on centre.audit_log from avenir_admin; -- append only
 commit;

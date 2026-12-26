@@ -1,144 +1,141 @@
 import 'server-only';
-import {
-  generateAuthenticationOptions, generateRegistrationOptions, verifyAuthenticationResponse, verifyRegistrationResponse,
-  type AuthenticationResponseJSON, type RegistrationResponseJSON,
-} from '@simplewebauthn/server';
+import { SignJWT, jwtVerify } from 'jose';
 import { rows, tx, type Db } from '../db';
+import { googleIdentity } from '../familyAuth';
 import { Refusal, cookie, readCookie } from '../http';
-import { hash, newToken } from '../secrets';
-import { gateEmail } from './gate';
+import { hash, newToken, same } from '../secrets';
+import { newSecret, seal, stepOf, unseal } from './totp';
 
-const COOKIE = 'as_admin';
+// The staff entrance: 1) Google says who it is, 2) six digits from an authenticator app, asked once every 30 days on a device.
+const SESSION = 'as_admin', GOOGLE = 'as_admin_google', HALF = 'as_admin_half', TRUST = 'as_admin_trust';
 const IDLE_MINUTES = 30;
 const DAY_HOURS = 12;
+const TRUST_DAYS = 30;
+const TRIES = 5; // then a pause of 15 minutes for that person
 
 export type Role = 'owner' | 'office' | 'teacher';
-export interface Staff {
-  id: number;
-  email: string;
-  name: string;
-  role: Role;
-}
+export interface Staff { id: number; email: string; name: string; role: Role }
 
-/** ADMIN_ORIGIN is the admin site's own address ("https://..."): passkeys work there and nowhere else. */
-function site() {
-  const origin = process.env.ADMIN_ORIGIN;
-  if (!origin) throw new Error('ADMIN_ORIGIN is not set');
-  return { origin, host: new URL(origin).hostname };
-}
-
-/** The staff member whose emailed code opened this device: step one only, not signed in yet. */
-export async function staffAtGate(req: Request): Promise<Staff & { passkeys: number }> {
-  const email = await gateEmail(req);
-  if (!email) throw new Refusal(401, 'gate');
-  const [s] = await rows<Staff & { passkeys: number }>(
-    'select id, email, name, role, (select count(*) from centre.staff_passkeys where staff_id = s.id) as passkeys from centre.staff s where email = $1 and active', [email]);
-  if (!s) throw new Refusal(403, 'not_staff');
+/** STAFF_GATE_SECRET: 32 random characters or more, on the staff site only. Changing it means every authenticator is set up again. */
+function master() {
+  const s = process.env.STAFF_GATE_SECRET ?? '';
+  if (s.length < 32) throw new Error('STAFF_GATE_SECRET is not set');
   return s;
 }
-
-/** Both steps passed: the device's pass and a session opened with a passkey, for the same person. */
-export async function signedInStaff(req: Request): Promise<Staff | null> {
-  const s = await staffAtGate(req);
-  const token = readCookie(req, COOKIE);
-  if (!token) return null;
-  const [ok] = await rows(
-    `update centre.staff_sessions set seen_at = now() where token_hash = $1 and staff_id = $2
-       and seen_at > now() - make_interval(mins => $3) and created_at > now() - make_interval(hours => $4) returning staff_id`,
-    [hash(token), s.id, IDLE_MINUTES, DAY_HOURS]);
-  return ok ? { id: s.id, email: s.email, name: s.name, role: s.role } : null;
+const signed = (audience: string, subject: string, life: string, claims: Record<string, unknown> = {}) =>
+  new SignJWT(claims).setProtectedHeader({ alg: 'HS256' }).setSubject(subject).setAudience(audience).setIssuedAt().setExpirationTime(life).sign(new TextEncoder().encode(master()));
+async function opened(req: Request, name: string) {
+  const pass = readCookie(req, name), key = new TextEncoder().encode(master());
+  if (!pass) return null;
+  return jwtVerify(pass, key, { audience: name, algorithms: ['HS256'], requiredClaims: ['exp', 'sub'] }).then((v) => v.payload, () => null);
 }
 
 export async function audit(db: Db | undefined, staff: number, action: string, detail: Record<string, unknown> = {}) {
   await rows('insert into centre.audit_log (staff_id, action, detail) values ($1, $2, $3)', [staff, action, JSON.stringify(detail)], db);
 }
 
+/** Who holds an open session. A person taken off the list is out at once. */
+export async function signedInStaff(req: Request): Promise<Staff | null> {
+  const token = readCookie(req, SESSION);
+  if (!token) return null;
+  const [s] = await rows<Staff>(
+    `update centre.staff_sessions x set seen_at = now() from centre.staff s
+     where x.token_hash = $1 and s.id = x.staff_id and s.active
+       and x.seen_at > now() - make_interval(mins => $2) and x.created_at > now() - make_interval(hours => $3)
+     returning s.id, s.email, s.name, s.role`, [hash(token), IDLE_MINUTES, DAY_HOURS]);
+  return s ?? null;
+}
+
 async function openSession(db: Db, staff: number): Promise<string> {
   const token = newToken();
   await rows('delete from centre.staff_sessions where created_at < now() - make_interval(hours => $1)', [DAY_HOURS], db);
   await rows('insert into centre.staff_sessions (token_hash, staff_id) values ($1, $2)', [hash(token), staff], db);
-  return cookie(COOKIE, token, DAY_HOURS * 3600, 'Strict');
+  await rows('update centre.staff set last_sign_in_at = now() where id = $1', [staff], db);
+  await audit(db, staff, 'sign-in');
+  return cookie(SESSION, token, DAY_HOURS * 3600, 'Strict');
 }
 
-/** The first passkey needs only the gate; every later one needs a session, so a stolen mailbox cannot add its own. */
-async function mayRegister(req: Request, s: Staff & { passkeys: number }) {
-  if (s.passkeys > 0 && !(await signedInStaff(req))) throw new Refusal(403, 'passkey_exists');
+// ---- Step 1: Google. It hands a signed identity to our page (no secret needed), which posts it back here. ----
+export function toGoogle(): { url: string; cookie: string } | null {
+  const client = process.env.GOOGLE_SIGNIN_CLIENT_ID;
+  const site = process.env.ADMIN_ORIGIN; // the staff site's own address, "https://..."
+  if (!client || !site) return null;
+  const state = newToken(), nonce = newToken();
+  const url = `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
+    client_id: client, redirect_uri: `${site}/api/admin/google/callback/`, response_type: 'id_token', scope: 'openid email', state, nonce, prompt: 'select_account' })}`;
+  return { url, cookie: cookie(GOOGLE, `${state}.${nonce}`, 600) };
 }
 
-const keepChallenge = (staff: number, purpose: string, challenge: string) =>
-  rows(`insert into centre.staff_challenges (staff_id, purpose, challenge, expires_at) values ($1, $2, $3, now() + interval '5 minutes')
-        on conflict (staff_id, purpose) do update set challenge = excluded.challenge, expires_at = excluded.expires_at`, [staff, purpose, challenge]);
+const known = async (email: string) =>
+  (await rows<Staff & { confirmed: boolean; made: string | null }>(
+    `select s.id, s.email, s.name, s.role, t.confirmed_at is not null as confirmed, extract(epoch from t.confirmed_at)::text as made
+     from centre.staff s left join centre.staff_totp t on t.staff_id = s.id where s.email = $1 and s.active`, [email]))[0];
 
-async function takeChallenge(staff: number, purpose: string): Promise<string> {
-  const [c] = await rows<{ challenge: string; live: boolean }>(
-    'delete from centre.staff_challenges where staff_id = $1 and purpose = $2 returning challenge, expires_at > now() as live', [staff, purpose]);
-  if (!c?.live) throw new Refusal(400, 'try_again');
-  return c.challenge;
+/** The cookies to set: a session at once on a device that gave the code in the last 30 days, else the way to step 2. */
+export async function fromGoogle(req: Request, token: string, state: string): Promise<string[]> {
+  const [wanted, nonce] = (readCookie(req, GOOGLE) ?? '').split('.');
+  if (!nonce || !same(wanted, state)) throw new Refusal(400, 'google');
+  const { email } = await googleIdentity(token, nonce).catch(() => { throw new Refusal(400, 'google'); });
+  const s = await known(email);
+  if (!s) throw new Refusal(403, 'not_staff');
+  const spent = cookie(GOOGLE, '', 0), trust = await opened(req, TRUST);
+  if (s.confirmed && trust?.sub === email && trust.made === s.made) return [spent, await tx((db) => openSession(db, s.id))];
+  return [spent, cookie(HALF, await signed(HALF, email, '10m'), 600, 'Strict')];
 }
 
-export async function registerOptions(req: Request) {
-  const s = await staffAtGate(req);
-  await mayRegister(req, s);
-  const have = await rows<{ id: string; transports: string[] }>('select id, transports from centre.staff_passkeys where staff_id = $1', [s.id]);
-  const options = await generateRegistrationOptions({
-    rpName: 'Avenir Souriant admin', rpID: site().host, userName: s.email, userDisplayName: s.name, excludeCredentials: have,
-    authenticatorSelection: { residentKey: 'preferred', userVerification: 'required' },
+/** Someone past step 1. `next dev` alone may name a person in ADMIN_DEV_EMAIL instead. */
+async function pastGoogle(req: Request) {
+  const email = process.env.NODE_ENV === 'development' && process.env.ADMIN_DEV_EMAIL ? process.env.ADMIN_DEV_EMAIL : (await opened(req, HALF))?.sub;
+  return email ? known(email) : undefined;
+}
+
+// ---- Step 2: the authenticator app ----
+export type Entrance =
+  | { step: 'in'; name: string; email: string; role: Role }
+  | { step: 'google' }
+  | { step: 'code'; email: string }
+  | { step: 'setup'; email: string; key: string; link: string }; // `link` is the QR code, or opens the app on a phone
+
+export async function entrance(req: Request): Promise<Entrance> {
+  const me = await signedInStaff(req);
+  if (me) return { step: 'in', name: me.name, email: me.email, role: me.role };
+  const s = await pastGoogle(req);
+  if (!s) return { step: 'google' };
+  if (s.confirmed) return { step: 'code', email: s.email };
+  // the same key until it is confirmed, so a page opened twice shows the same picture
+  await rows('insert into centre.staff_totp (staff_id, secret) values ($1, $2) on conflict (staff_id) do nothing', [s.id, seal(newSecret(), master())]);
+  const [t] = await rows<{ secret: string }>('select secret from centre.staff_totp where staff_id = $1', [s.id]);
+  const key = unseal(t.secret, master());
+  return { step: 'setup', email: s.email, key, link: `otpauth://totp/${encodeURIComponent(`Avenir Souriant:${s.email}`)}?secret=${key}&issuer=${encodeURIComponent('Avenir Souriant')}` };
+}
+
+/** The first right code also confirms the app. The row is locked while a try is judged, so guesses sent together gain nothing. */
+export async function checkAuthenticator(req: Request, code: string): Promise<string[]> {
+  const s = await pastGoogle(req);
+  if (!s) throw new Refusal(401, 'signed_out');
+  const out = await tx(async (db) => {
+    const [t] = await rows<{ secret: string; last: string; paused: boolean }>(
+      `select secret, last_step as last, tries >= $2 and tried_at > now() - interval '15 minutes' as paused from centre.staff_totp where staff_id = $1 for update`, [s.id, TRIES], db);
+    if (!t) return 'signed_out';
+    if (t.paused) return 'too_many';
+    const step = /^\d{6}$/.test(code) ? stepOf(unseal(t.secret, master()), code, Number(t.last)) : null;
+    if (step === null) {
+      await rows('update centre.staff_totp set tries = case when tries >= $2 then 1 else tries + 1 end, tried_at = now() where staff_id = $1', [s.id, TRIES], db);
+      await audit(db, s.id, 'sign-in.refused');
+      return 'wrong_code'; // returned, not thrown: the count must be kept
+    }
+    const [now] = await rows<{ made: string; first: boolean }>(
+      `update centre.staff_totp set last_step = $2, tries = 0, confirmed_at = coalesce(confirmed_at, now()) where staff_id = $1
+       returning extract(epoch from confirmed_at)::text as made, confirmed_at = now() as first`, [s.id, step], db);
+    if (now.first) await audit(db, s.id, 'authenticator.added');
+    return { made: now.made, session: await openSession(db, s.id) };
   });
-  await keepChallenge(s.id, 'register', options.challenge);
-  return options;
-}
-
-export async function register(req: Request, response: RegistrationResponseJSON, label: string): Promise<string> {
-  const s = await staffAtGate(req);
-  await mayRegister(req, s);
-  const expectedChallenge = await takeChallenge(s.id, 'register');
-  const v = await verifyRegistrationResponse({
-    response, expectedChallenge, expectedOrigin: site().origin, expectedRPID: site().host, requireUserVerification: true,
-  }).catch(() => null);
-  if (!v?.verified) throw new Refusal(400, 'try_again');
-  const c = v.registrationInfo.credential;
-  return tx(async (db) => {
-    await rows('select id from centre.staff where id = $1 for update', [s.id], db);
-    const [n] = await rows<{ n: number }>('select count(*) as n from centre.staff_passkeys where staff_id = $1', [s.id], db);
-    if (n.n !== s.passkeys) throw new Refusal(409, 'try_again'); // another one was added meanwhile
-    await rows('insert into centre.staff_passkeys (id, staff_id, public_key, counter, transports, label) values ($1, $2, $3, $4, $5, $6)',
-      [c.id, s.id, Buffer.from(c.publicKey), c.counter, response.response.transports ?? [], label], db);
-    await audit(db, s.id, 'passkey.added', { label });
-    return openSession(db, s.id);
-  });
-}
-
-export async function signInOptions(req: Request) {
-  const s = await staffAtGate(req);
-  const have = await rows<{ id: string; transports: string[] }>('select id, transports from centre.staff_passkeys where staff_id = $1', [s.id]);
-  if (!have.length) throw new Refusal(409, 'no_passkey');
-  const options = await generateAuthenticationOptions({ rpID: site().host, allowCredentials: have, userVerification: 'required' });
-  await keepChallenge(s.id, 'sign-in', options.challenge);
-  return options;
-}
-
-export async function signInStaff(req: Request, response: AuthenticationResponseJSON): Promise<string> {
-  const s = await staffAtGate(req);
-  const expectedChallenge = await takeChallenge(s.id, 'sign-in');
-  const [key] = await rows<{ id: string; public_key: Buffer; counter: number; transports: string[] }>(
-    'select id, public_key, counter, transports from centre.staff_passkeys where id = $1 and staff_id = $2', [String(response?.id), s.id]);
-  const v = key && (await verifyAuthenticationResponse({
-    response, expectedChallenge, expectedOrigin: site().origin, expectedRPID: site().host, requireUserVerification: true,
-    credential: { id: key.id, publicKey: new Uint8Array(key.public_key), counter: key.counter, transports: key.transports },
-  }).catch(() => null));
-  if (!v?.verified) {
-    await audit(undefined, s.id, 'sign-in.refused');
-    throw new Refusal(400, 'try_again');
-  }
-  return tx(async (db) => {
-    await rows('update centre.staff_passkeys set counter = $2, last_used_at = now() where id = $1', [key.id, v.authenticationInfo.newCounter], db);
-    await audit(db, s.id, 'sign-in');
-    return openSession(db, s.id);
-  });
+  if (typeof out === 'string') throw new Refusal(out === 'too_many' ? 429 : out === 'signed_out' ? 401 : 400, out);
+  return [out.session, cookie(HALF, '', 0, 'Strict'), cookie(TRUST, await signed(TRUST, s.email, `${TRUST_DAYS}d`, { made: out.made }), TRUST_DAYS * 86400)];
 }
 
 export async function signOutStaff(req: Request): Promise<string> {
-  const token = readCookie(req, COOKIE);
+  const token = readCookie(req, SESSION);
   if (token) await rows('delete from centre.staff_sessions where token_hash = $1', [hash(token)]);
-  return cookie(COOKIE, '', 0, 'Strict');
+  return cookie(SESSION, '', 0, 'Strict');
 }

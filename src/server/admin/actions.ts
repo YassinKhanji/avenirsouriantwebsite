@@ -5,8 +5,8 @@ import { rows, tx, type Db } from '../db';
 import type { Account } from '../familyAuth';
 import { familyView, type Texts } from '../familyView';
 import { Refusal, type Input } from '../http';
-import { date, email, flag, id, longText, maybe, oneOf, text, time, whole } from '../input';
-import { bookMeeting } from '../meetings';
+import { born, date, email, flag, id, longText, maybe, oneOf, text, time, whole } from '../input';
+import { bookMeeting, tellMeetingChanged } from '../meetings';
 import { accountFor, studentFor } from '../registrations';
 import { audit, type Role, type Staff } from './auth';
 import { tellPlaced, tellSession } from './tell';
@@ -29,11 +29,11 @@ async function mustTeach(staff: Staff, classId: string, db?: Db) {
   if (!c || (staff.role === 'teacher' && c.teacher_id !== staff.id)) throw new Refusal(404, 'not_found');
 }
 /** Changes only the fields that were sent. Column names come from this file, never from the request. */
-async function patch(table: string, key: string | number, fields: Record<string, unknown>) {
+async function patch(table: string, key: string | number, fields: Record<string, unknown>, db?: Db) {
   const sent = Object.entries(fields).filter(([, v]) => v !== undefined);
   if (!sent.length) throw new Refusal(400, 'invalid');
   const columns = sent.map(([k], n) => `${k} = $${n + 2}`).join(', ');
-  mustExist(await rows(`update centre.${table} set ${columns} where id = $1 returning id`, [key, ...sent.map(([, v]) => v)]));
+  mustExist(await rows(`update centre.${table} set ${columns} where id = $1 returning id`, [key, ...sent.map(([, v]) => v)], db));
 }
 
 export type Registration = {
@@ -117,14 +117,14 @@ export const actions = {
   'registrations.add': write(OFFICE, async (_s, i) => {
     const who = { email: email(i), name: text(i, 'contactName', 120), phone: text(i, 'contactPhone', 40), language: oneOf(i, 'language', ['en', 'fr', 'ar']) };
     const self = maybe(i, 'self', () => flag(i, 'self')) ?? false;
-    const student = self ? who.name : text(i, 'studentName', 120), born = date(i, 'dateOfBirth'), gender = oneOf(i, 'gender', ['female', 'male']);
+    const student = self ? who.name : text(i, 'studentName', 120), birth = born(i), gender = oneOf(i, 'gender', ['female', 'male']);
     const answers = {
       relationship: self ? 'Does not apply' : text(i, 'relationship', 80, true), gender: gender === 'female' ? 'Female' : 'Male',
       education: text(i, 'education', 120, true), payment: text(i, 'payment', 80, true),
     };
     return tx(async (db) => {
       const account = await accountFor(db, who);
-      const studentId = await studentFor(db, account, student, born, gender, self);
+      const studentId = await studentFor(db, account, student, birth, gender, self);
       const [made] = await rows<{ id: string }>(
         `insert into centre.registrations (source, account_id, student_id, contact_name, contact_email, contact_phone, language, course_id, course_title, answers)
          values ('staff', $1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
@@ -134,6 +134,9 @@ export const actions = {
   }),
   /** "placed" is reached only through registrations.place. */
   'registrations.update': write(OFFICE, async (_s, i) => {
+    // someone in a class stays "placed" until taken out of it: a colleague's older screen cannot undo that
+    if (i.status !== undefined && (await rows(
+      `select 1 from centre.registrations r join centre.enrolments e on e.student_id = r.student_id and e.active where r.id = $1 and r.status = 'placed'`, [id(i)])).length) throw new Refusal(409, 'closed');
     await patch('registrations', id(i), {
       status: maybe(i, 'status', () => oneOf(i, 'status', ['new', 'contacted', 'waitlist', 'declined', 'withdrawn'])),
       staff_note: maybe(i, 'staffNote', () => longText(i, 'staffNote', 2000, true)),
@@ -146,7 +149,7 @@ export const actions = {
       const [r] = await rows<Registration>(`${REGISTRATIONS} where r.id = $1 for update of r`, [id(i)], db);
       if (!r) throw new Refusal(404, 'not_found');
       const accountId = r.accountId ?? (await accountFor(db, { email: email(i), name: r.contactName, phone: r.contactPhone, language: r.language }));
-      const studentId = r.studentId ?? (await studentFor(db, accountId, text(i, 'studentName', 120), i.dateOfBirth ? date(i, 'dateOfBirth') : null));
+      const studentId = r.studentId ?? (await studentFor(db, accountId, text(i, 'studentName', 120), i.dateOfBirth ? born(i) : null));
       await enrol(db, id(i, 'classId'), studentId, maybe(i, 'since', () => date(i, 'since')) ?? null);
       await rows("update centre.registrations set status = 'placed', account_id = $2, student_id = $3, updated_at = now() where id = $1", [r.id, accountId, studentId], db);
       return { accountId, studentId };
@@ -158,7 +161,7 @@ export const actions = {
   // ---- Meetings ----
   'meetings.list': read(OFFICE, (_s, i) => rows<Meeting>(`${MEETINGS} where p.on_date between $1 and $2 order by p.on_date, p.at_time`, [date(i, 'from'), date(i, 'to')])),
   'meetings.mark': write(OFFICE, async (_s, i) => {
-    mustExist(await rows("update centre.appointments set status = $2, updated_at = now() where id = $1 and status <> 'cancelled' returning id", [id(i), oneOf(i, 'status', ['done', 'missed'])]));
+    mustExist(await rows("update centre.appointments set status = $2, updated_at = now() where id = $1 and status <> 'cancelled' returning id", [id(i), oneOf(i, 'status', ['done', 'missed', 'booked'])]));
   }),
   /** Books for a family. Two emails go out, as when the family books. */
   'meetings.book': write(OFFICE, async (_s, i) => {
@@ -170,6 +173,7 @@ export const actions = {
     const to = oneOf(i, 'to', ['move', 'cancel']) === 'cancel' ? 'cancel' : { date: date(i, 'date'), time: time(i, 'time') };
     const was = await changeAppointment(id(i), to);
     if (was.calendarEventId) await changeGoogleCalendarAppointment(was.calendarEventId, to);
+    await tellMeetingChanged(was, to);
   }),
 
   // ---- Families and students ----
@@ -221,11 +225,11 @@ export const actions = {
   'students.save': write(OFFICE, async (_s, i) => {
     if (i.id === undefined) {
       const accountId = id(i, 'accountId');
-      return { id: await tx((db) => studentFor(db, accountId, text(i, 'fullName', 120), i.dateOfBirth ? date(i, 'dateOfBirth') : null)) };
+      return { id: await tx((db) => studentFor(db, accountId, text(i, 'fullName', 120), i.dateOfBirth ? born(i) : null)) };
     }
     await patch('students', id(i), {
       full_name: maybe(i, 'fullName', () => text(i, 'fullName', 120)),
-      date_of_birth: maybe(i, 'dateOfBirth', () => (i.dateOfBirth ? date(i, 'dateOfBirth') : null)),
+      date_of_birth: maybe(i, 'dateOfBirth', () => (i.dateOfBirth ? born(i) : null)),
       gender: maybe(i, 'gender', () => oneOf(i, 'gender', ['female', 'male'])),
     });
     return { id: id(i) };
@@ -268,7 +272,12 @@ export const actions = {
       active: maybe(i, 'active', () => flag(i, 'active')),
     };
     if (i.id !== undefined) {
-      await patch('classes', id(i), fields);
+      await tx(async (db) => {
+        await patch('classes', id(i), fields, db);
+        // a new price counts from today on: a class day with marks keeps the price it had
+        if (fields.price_cents !== undefined) await rows(
+          `update centre.sessions s set price_cents = $2 where class_id = $1 and on_date >= ${TODAY} and not exists (select 1 from centre.attendance where session_id = s.id)`, [id(i), fields.price_cents], db);
+      });
       return { id: id(i) };
     }
     const [made] = await rows<{ id: string }>('insert into centre.classes (title, course_id, teacher_id, room, capacity, price_cents) values ($1, $2, $3, $4, $5, $6) returning id',
@@ -283,8 +292,8 @@ export const actions = {
     if (ends <= starts) throw new Refusal(400, 'invalid:ends');
     if (to < from || Date.parse(to) - Date.parse(from) > 400 * 86_400_000) throw new Refusal(400, 'invalid:to');
     const made = await rows(
-      `insert into centre.sessions (class_id, on_date, starts, ends, room)
-       select $1, d::date, $4, $5, $6 from generate_series($2::date, $3::date, interval '1 day') d where extract(dow from d) = any($7::int[])
+      `insert into centre.sessions (class_id, on_date, starts, ends, room, price_cents)
+       select $1, d::date, $4, $5, $6, (select price_cents from centre.classes where id = $1) from generate_series($2::date, $3::date, interval '1 day') d where extract(dow from d) = any($7::int[])
        on conflict (class_id, on_date, starts) do nothing returning id`, [id(i, 'classId'), from, to, starts, ends, text(i, 'room', 80, true), days]);
     return { added: made.length };
   }),
@@ -325,9 +334,9 @@ export const actions = {
       for (const m of i.marks as Input[]) {
         if (!m || typeof m !== 'object') throw new Refusal(400, 'invalid:marks');
         mustExist(await rows(
-          // Owed when present: the class price, less 10% when another member of the family is in a class too.
+          // Owed when present: the price of that class day, less 10% when another member of the family is in a class too.
           `insert into centre.attendance (session_id, student_id, mark, marked_by, cents)
-           select $1, e.student_id, $3, $4, case when $3 in ('present', 'late') then round(coalesce(c.price_cents, 0) * case when exists (
+           select $1, e.student_id, $3, $4, case when $3 in ('present', 'late') then round(coalesce((select price_cents from centre.sessions where id = $1), 0) * case when exists (
                select 1 from centre.enrolments o join centre.classes oc on oc.id = o.class_id join centre.students os on os.id = o.student_id
                where o.active and oc.active and os.id <> s.id and os.account_id = s.account_id) then 0.9 else 1 end)::int else 0 end
            from centre.enrolments e join centre.classes c on c.id = e.class_id join centre.students s on s.id = e.student_id
@@ -398,9 +407,9 @@ export const actions = {
   // ---- Staff and the log ----
   'staff.names': read(OFFICE, () => rows<{ id: number; name: string; role: Role }>('select id, name, role from centre.staff where active order by name')),
   'staff.list': read(OWNER, () =>
-    rows<{ id: number; email: string; name: string; role: Role; active: boolean; passkeys: number; lastSignInAt: string | null }>(
-      `select s.id, s.email, s.name, s.role, s.active, count(k.id) as passkeys, max(k.last_used_at) as "lastSignInAt"
-       from centre.staff s left join centre.staff_passkeys k on k.staff_id = s.id group by s.id order by s.active desc, s.name`)),
+    rows<{ id: number; email: string; name: string; role: Role; active: boolean; authenticator: boolean; lastSignInAt: string | null }>(
+      `select s.id, s.email, s.name, s.role, s.active, t.confirmed_at is not null as authenticator, s.last_sign_in_at as "lastSignInAt"
+       from centre.staff s left join centre.staff_totp t on t.staff_id = s.id order by s.active desc, s.name`)),
   'staff.save': write(OWNER, async (staff, i) => {
     if (i.id === undefined) {
       const [s] = await rows<{ id: number }>('insert into centre.staff (email, name, role) values ($1, $2, $3) on conflict (email) do nothing returning id',
@@ -418,12 +427,12 @@ export const actions = {
     if (i.active === false) await rows('delete from centre.staff_sessions where staff_id = $1', [key]);
     return { id: key };
   }),
-  /** A lost phone: the person is signed out everywhere and makes a new passkey at the next visit. */
-  'staff.resetPasskeys': write(OWNER, async (staff, i) => {
+  /** A lost phone: the person is signed out everywhere and sets up the authenticator app again at the next visit. */
+  'staff.resetAuthenticator': write(OWNER, async (staff, i) => {
     const key = whole(i, 'id', 1, 1e9);
     if (key === staff.id) throw new Refusal(409, 'yourself');
     await rows('delete from centre.staff_sessions where staff_id = $1', [key]);
-    await rows('delete from centre.staff_passkeys where staff_id = $1', [key]);
+    await rows('delete from centre.staff_totp where staff_id = $1', [key]);
   }),
   'audit.list': read(OWNER, (_s, i) =>
     rows<{ id: number; at: string; staff: string | null; action: string; detail: Record<string, unknown> }>(

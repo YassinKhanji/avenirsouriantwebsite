@@ -67,7 +67,7 @@ export const tellSession = (sessionId: string) =>
     if (!s) return;
     const families = await rows<{ email: string; language: Language }>(
       `select distinct a.email, a.language from centre.enrolments e join centre.students x on x.id = e.student_id join centre.accounts a on a.id = x.account_id
-       where e.class_id = $1 and e.active`, [s.classId]);
+       where e.class_id = $1 and e.active and e.since <= $2`, [s.classId, s.date]);
     for (const f of families) {
       const t = CANCELLED[f.language];
       const headline = s.cancelled ? t.off : t.on;

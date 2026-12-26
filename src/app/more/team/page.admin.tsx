@@ -8,7 +8,7 @@ import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { admin } from '@/lib/adminClient';
 import type { Role } from '@/server/admin/auth';
 
-interface Person { id: number; email: string; name: string; role: Role; active: boolean; passkeys: number }
+interface Person { id: number; email: string; name: string; role: Role; active: boolean; authenticator: boolean }
 
 export default function Team() {
   const { t, lang } = useStaff(), list = useRead('staff.list'), panel = usePanel<{ was?: Person }>(), c = comma(lang);
@@ -33,7 +33,7 @@ function PersonPanel({ was, open, close }: { was?: Person; open: boolean; close:
       <Field label={t.name} dir="auto" value={f.name} bad={bad && !f.name.trim()} onChange={(e) => setF({ ...f, name: e.target.value })} />
       {!was && <Field label={t.email} hint={t.gateToo} type="email" dir="ltr" value={f.email} bad={bad && !f.email.includes('@')} onChange={(e) => setF({ ...f, email: e.target.value })} />}
       {!myself && <ul className="staff-pick">{(['teacher', 'office', 'owner'] as const).map((r) => <li key={r}><button type="button" aria-pressed={r === f.role} onClick={() => setF({ ...f, role: r })}><b>{t.role[r]}</b><small>{t.roleText[r]}</small></button></li>)}</ul>}
-      {was && !myself && <><Tick label={t.canOpen} on={f.active} change={(active) => setF({ ...f, active })} />{was.passkeys > 0 && <button type="button" className="fam-link staff-red" disabled={busy} onClick={() => void act(() => admin('staff.resetPasskeys', { id: was.id }), t.keysGone).then((ok) => ok && close())}>{t.lostPhone}</button>}</>}
+      {was && !myself && <><Tick label={t.canOpen} on={f.active} change={(active) => setF({ ...f, active })} />{was.authenticator && <button type="button" className="fam-link staff-red" disabled={busy} onClick={() => void act(() => admin('staff.resetAuthenticator', { id: was.id }), t.keysGone).then((ok) => ok && close())}>{t.lostPhone}</button>}</>}
     </FormPanel>
   );
 }

@@ -119,6 +119,9 @@ export async function bookSlot(b: NewAppointment): Promise<{ id: string; meeting
       `select id, meeting_link as "meetingLink" from centre.appointments where account_id = $1 and on_date = $2 and at_time = $3 and status = 'booked'`,
       [b.account, b.date, b.time], db);
     if (again) return again;
+    // asked again under the lock: two tabs at the same moment
+    const open = await rows(`select 1 from centre.appointments where account_id = $1 and status = 'booked' and on_date + at_time > now() at time zone 'America/Toronto'`, [b.account], db);
+    if (open.length) throw new Refusal(409, 'meeting_exists');
     await holdSlot(db, b.date, b.time);
     const [made] = await rows<{ id: string }>(
       `insert into centre.appointments (account_id, on_date, at_time, kind, virtual_option, contact_name, contact_phone, students)
@@ -138,13 +141,15 @@ export interface ChangedAppointment {
   oldDate: string;
   oldTime: string;
   calendarEventId: string | null;
+  meetingLink: string | null;
+  language: 'en' | 'fr' | 'ar';
 }
 
 /** A family (its own meetings only, `account`) or the office moves or cancels a meeting that has not started. */
 export async function changeAppointment(id: string, to: { date: string; time: string } | 'cancel', account?: string): Promise<ChangedAppointment> {
   return tx(async (db) => {
     const [a] = await rows<ChangedAppointment & { open: boolean }>(
-      `select p.contact_name as name, c.email, p.on_date as "oldDate", p.at_time as "oldTime", p.calendar_event_id as "calendarEventId",
+      `select p.contact_name as name, c.email, p.on_date as "oldDate", p.at_time as "oldTime", p.calendar_event_id as "calendarEventId", p.meeting_link as "meetingLink", c.language,
          p.status = 'booked' and p.on_date + p.at_time > now() at time zone 'America/Toronto' as open
        from centre.appointments p join centre.accounts c on c.id = p.account_id
        where p.id = $1 and ($2::uuid is null or p.account_id = $2) for update of p`, [id, account ?? null], db);

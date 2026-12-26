@@ -1,5 +1,5 @@
 import 'server-only';
-import { bookSlot, resolveAppointmentMeetingLink, saveMeetingLink } from '@/lib/appointments';
+import { bookSlot, resolveAppointmentMeetingLink, saveMeetingLink, type ChangedAppointment } from '@/lib/appointments';
 import { generateICS } from '@/lib/icsGenerator';
 import { getRecipients, getTransporter } from '@/lib/mailer';
 import { rows } from './db';
@@ -45,4 +45,20 @@ export async function bookMeeting(account: Account, input: Input) {
     meetingMail({ to: account.email, replyTo: to, subject: { en: 'Your meeting with Avenir Souriant', fr: 'Votre rencontre avec Avenir Souriant', ar: 'موعدكم مع المستقبل الباسم' }[account.language], text: words, ics }),
   ]);
   return { id: booking.id, meetingLink: meetingLink ?? null };
+}
+
+const CHANGED = {
+  en: { moved: 'Your meeting has moved', off: 'Your meeting is cancelled', was: 'Before', now: 'Now', link: 'Video link', end: 'Avenir Souriant' },
+  fr: { moved: 'Votre rencontre a changé d’heure', off: 'Votre rencontre est annulée', was: 'Avant', now: 'Maintenant', link: 'Lien vidéo', end: 'Avenir Souriant' },
+  ar: { moved: 'تغيّر موعد لقائكم', off: 'أُلغي لقاؤكم', was: 'سابقًا', now: 'الآن', link: 'رابط الفيديو', end: 'المستقبل الباسم' },
+};
+/** The family always hears of a changed meeting, whoever changed it. */
+export async function tellMeetingChanged(was: ChangedAppointment, to: { date: string; time: string } | 'cancel') {
+  const l = was.language, t = CHANGED[l], c = l === 'fr' ? '\u00a0: ' : ': ';
+  const when = (d: string, h: string) =>
+    `${new Date(`${d}T12:00:00Z`).toLocaleDateString({ en: 'en-CA', fr: 'fr-CA', ar: 'ar-u-nu-latn' }[l], { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' })}${l === 'ar' ? '، ' : ', '}${h.slice(0, 5)}`;
+  const lines = to === 'cancel' ? [when(was.oldDate, was.oldTime)]
+    : [`${t.now}${c}${when(to.date, to.time)}`, `${t.was}${c}${when(was.oldDate, was.oldTime)}`, ...(was.meetingLink ? [`${t.link}${c}${was.meetingLink}`] : [])];
+  const subject = to === 'cancel' ? t.off : t.moved;
+  await meetingMail({ to: was.email, replyTo: getRecipients().to, subject, text: `${subject}\n\n${lines.join('\n')}\n\n${t.end}` });
 }
