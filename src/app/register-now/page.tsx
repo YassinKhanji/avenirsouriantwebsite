@@ -79,7 +79,7 @@ function useLocal() {
 }
 
 const fieldClass = (error?: string) =>
-  `w-full min-h-12 rounded-xl border bg-white px-4 py-3 text-base text-ink placeholder:text-muted ${error ? 'border-danger' : 'border-field'}`;
+  `w-full min-h-12 rounded-xl border bg-sheet px-4 py-3 text-base text-ink placeholder:text-muted ${error ? 'border-danger' : 'border-field'}`;
 
 /* ── Standalone Form Components ── */
 const InputField = ({
@@ -150,7 +150,7 @@ const RadioOption = ({
   description?: string;
   disabled?: boolean;
 }) => (
-  <label className={`flex min-h-12 items-start gap-3 rounded-xl border bg-white p-3.5 transition-colors ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary'} ${checked ? 'border-primary bg-tint' : 'border-field'}`}>
+  <label className={`flex min-h-12 items-start gap-3 rounded-xl border bg-sheet p-3.5 transition-colors ${disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:border-primary'} ${checked ? 'border-primary bg-tint' : 'border-field'}`}>
     <input type="radio" name={name} value={value} checked={checked} onChange={onChange} disabled={disabled} className="mt-1 size-4 shrink-0 accent-primary" />
     <span className="min-w-0">
       <span className="block font-medium text-ink">{label}</span>
@@ -911,7 +911,7 @@ export default function RegisterNow() {
                                   onClick={() => setCurrentStudentTab(idx)}
                                   className={`px-3 py-1.5 rounded-xl text-[0.95rem] font-medium transition-all cursor-pointer ${
                                     currentStudentTab === idx
-                                      ? 'bg-white text-primary'
+                                      ? 'bg-sheet text-primary'
                                       : 'text-body hover:text-ink'
                                   }`}
                                 >
@@ -1036,8 +1036,8 @@ export default function RegisterNow() {
                                           isSelected
                                             ? 'border-primary bg-tint'
                                             : elig.eligible
-                                            ? 'border-line bg-white hover:border-primary'
-                                            : 'border-line bg-white opacity-60 cursor-not-allowed'
+                                            ? 'border-line bg-sheet hover:border-primary'
+                                            : 'border-line bg-sheet opacity-60 cursor-not-allowed'
                                         }`}
                                       >
                                         <div className="flex items-start justify-between gap-3">
@@ -1220,7 +1220,7 @@ export default function RegisterNow() {
                                   className={`p-4 rounded-xl border transition-colors cursor-pointer ${
                                     isSelected
                                       ? 'border-primary bg-tint'
-                                      : 'border-line bg-white hover:border-primary'
+                                      : 'border-line bg-sheet hover:border-primary'
                                   }`}
                                 >
                                   <div className="flex items-start justify-between gap-3">
@@ -1347,7 +1347,7 @@ export default function RegisterNow() {
                     </div>
 
                     {/* SUMMARY REVIEW CARD */}
-                    <div className="bg-white border border-line rounded-xl p-4 sm:p-6 space-y-4">
+                    <div className="bg-sheet border border-line rounded-xl p-4 sm:p-6 space-y-4">
                       <div className="flex items-center justify-between border-b border-line pb-3">
                         <h3 className="font-medium text-ink text-[0.95rem] flex items-center gap-2">
                           {tr('Your registration')}
@@ -1520,7 +1520,7 @@ export default function RegisterNow() {
                       </div>
 
                       {/* Prominent Attendee & Student Details Card */}
-                      <div className="my-6 max-w-xl mx-auto bg-white border border-line rounded-xl p-4 sm:p-6 text-start space-y-4">
+                      <div className="my-6 max-w-xl mx-auto bg-sheet border border-line rounded-xl p-4 sm:p-6 text-start space-y-4">
                         <div className="flex flex-wrap items-center justify-between border-b border-line pb-3 gap-1">
                           <h3 className="font-medium text-ink text-[0.95rem] flex items-center gap-2">
                             {t.attendeeSummary}

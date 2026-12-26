@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { COMMON_TRANSLATIONS } from '@/lib/translations/common';
 import { PRIVACY_PAGE } from '@/lib/translations/privacyPage';
@@ -56,6 +57,7 @@ export default function Footer() {
       <div className="wrap flex flex-wrap items-center gap-x-8 pb-8 text-[0.95rem] text-white/80">
         <p suppressHydrationWarning>© {new Date().getFullYear()} {t.brandName}. {t.footer.copyright}</p>
         <Link href="/privacy/" className="inline-flex min-h-11 items-center text-white underline underline-offset-4">{PRIVACY_PAGE[language].title}</Link>
+        <ThemeSwitch className="theme-pick -mx-4 text-white sm:ms-auto" />
       </div>
     </footer>
   );

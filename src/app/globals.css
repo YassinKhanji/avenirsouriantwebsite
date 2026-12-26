@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./night.css";
 
 /* Two papers from the logo, the green of the book and the amber of the sun, on the white of its pages. */
 @theme {
@@ -15,6 +16,7 @@
   --color-primary-light: #dff1e8;
   --color-secondary: #ffab1f;
   --color-secondary-light: #fff0cf;
+  --color-sheet: #fff; /* a field to write in */
 }
 @theme inline {
   --font-sans: var(--font-plex), var(--font-plex-arabic), system-ui, sans-serif;
@@ -38,10 +40,10 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
   .btn { display: inline-flex; min-height: 3.25rem; align-items: center; justify-content: center; border-radius: 999px; padding: 0.75rem 1.8rem; font-weight: 550; text-align: center; cursor: pointer; transition: background-color 0.25s, color 0.25s, transform 0.35s var(--ease); }
   .btn:active { transform: scale(0.96); }
   .btn-small { white-space: nowrap; min-height: 2.75rem; padding: 0.5rem 1.35rem; }
-  .btn-ink { background: var(--color-ink); color: #fff; }
-  .btn-ink:hover { background: var(--color-primary); }
-  .btn-green { background: var(--color-primary); color: #fff; }
-  .btn-green:hover { background: var(--color-pine); }
+  .btn-ink { background: var(--color-ink); color: var(--color-paper); }
+  .btn-ink:hover { background: var(--color-primary); color: var(--color-paper); }
+  .btn-green { background: var(--color-primary); color: var(--color-paper); }
+  .btn-green:hover { background: var(--color-pine); color: #fff; }
   .btn-line { border: 1.5px solid var(--color-primary); color: var(--color-primary); }
   .btn-line:hover { background: var(--color-tint); }
   .btn-sun { background: var(--color-secondary); color: var(--color-ink); }
@@ -84,7 +86,7 @@ h1, h2, h3 { font-family: var(--font-literata), var(--font-naskh), Georgia, seri
 
   .age { display: inline-flex; align-items: center; min-height: 2.9rem; cursor: pointer; border-radius: 999px; padding: 0.4rem 1.15rem; background: var(--color-tint); color: var(--color-ink); transition: background-color 0.3s, color 0.3s; }
   .age:hover { background: var(--color-primary-light); }
-  .age:has(:checked) { background: var(--color-ink); color: #fff; }
+  .age:has(:checked) { background: var(--color-ink); color: var(--color-paper); }
   .age:has(:focus-visible) { outline: 3px solid var(--color-secondary); outline-offset: 2px; }
 
   .courses { position: relative; margin-top: 2.25rem; display: grid; gap: 1.25rem; }

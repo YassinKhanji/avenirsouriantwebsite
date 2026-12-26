@@ -3,6 +3,7 @@ import { IBM_Plex_Sans, IBM_Plex_Sans_Arabic, Literata, Noto_Naskh_Arabic } from
 import "./globals.css";
 import { PageChange } from '@/components/PageChange';
 import { LanguageProvider } from '@/contexts/LanguageContext';
+import { THEME_FIRST } from '@/lib/themeFirst';
 
 // Headlines are set like a book: Literata, drawn for reading books, and a classic Naskh, the hand Arabic is printed and taught in.
 // Texts, forms and buttons use Plex, one design for both scripts.
@@ -14,7 +15,7 @@ const plexArabic = IBM_Plex_Sans_Arabic({ variable: "--font-plex-arabic", subset
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffc14d",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffc14d" }, { media: "(prefers-color-scheme: dark)", color: "#0a2226" }],
 };
 
 export const metadata: Metadata = {
@@ -102,8 +103,9 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_FIRST }} />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/icon-48.png" type="image/png" sizes="48x48" />
         <link rel="icon" href="/icon.png" type="image/png" sizes="512x512" />
