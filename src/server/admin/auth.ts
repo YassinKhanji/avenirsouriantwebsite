@@ -6,7 +6,7 @@ import { Refusal, cookie, readCookie } from '../http';
 import { hash, newToken, same } from '../secrets';
 import { newSecret, seal, stepOf, unseal } from './totp';
 
-// The staff entrance: 1) Google says who it is, 2) six digits from an authenticator app, asked once every 30 days on a device.
+// The staff entrance: 1) Google, or an address and its password (password.ts), says who it is, 2) six digits from an authenticator app, asked once every 30 days on a device.
 const SESSION = 'as_admin', GOOGLE = 'as_admin_google', HALF = 'as_admin_half', TRUST = 'as_admin_trust';
 const IDLE_MINUTES = 30;
 const DAY_HOURS = 12;
@@ -66,21 +66,27 @@ export function toGoogle(): { url: string; cookie: string } | null {
   return { url, cookie: cookie(GOOGLE, `${state}.${nonce}`, 600) };
 }
 
-const known = async (email: string) =>
-  (await rows<Staff & { confirmed: boolean; made: string | null }>(
+type Known = Staff & { confirmed: boolean; made: string | null };
+/** Someone on the staff list who may come in. */
+export const known = async (email: string): Promise<Known | undefined> =>
+  (await rows<Known>(
     `select s.id, s.email, s.name, s.role, t.confirmed_at is not null as confirmed, extract(epoch from t.confirmed_at)::text as made
      from centre.staff s left join centre.staff_totp t on t.staff_id = s.id where s.email = $1 and s.active`, [email]))[0];
 
-/** The cookies to set: a session at once on a device that gave the code in the last 30 days, else the way to step 2. */
+/** Step 1 is done. The cookies to set: a session at once on a device that gave the code in the last 30 days, else the way to step 2. */
+export async function pastFirst(req: Request, s: Known): Promise<string[]> {
+  const trust = await opened(req, TRUST);
+  if (s.confirmed && trust?.sub === s.email && trust.made === s.made) return [await tx((db) => openSession(db, s.id))];
+  return [cookie(HALF, await signed(HALF, s.email, '10m'), 600, 'Strict')];
+}
+
 export async function fromGoogle(req: Request, token: string, state: string): Promise<string[]> {
   const [wanted, nonce] = (readCookie(req, GOOGLE) ?? '').split('.');
   if (!nonce || !same(wanted, state)) throw new Refusal(400, 'google');
   const { email } = await googleIdentity(token, nonce).catch(() => { throw new Refusal(400, 'google'); });
   const s = await known(email);
   if (!s) throw new Refusal(403, 'not_staff');
-  const spent = cookie(GOOGLE, '', 0), trust = await opened(req, TRUST);
-  if (s.confirmed && trust?.sub === email && trust.made === s.made) return [spent, await tx((db) => openSession(db, s.id))];
-  return [spent, cookie(HALF, await signed(HALF, email, '10m'), 600, 'Strict')];
+  return [cookie(GOOGLE, '', 0), ...await pastFirst(req, s)];
 }
 
 /** Someone past step 1. `next dev` alone may name a person in ADMIN_DEV_EMAIL instead. */

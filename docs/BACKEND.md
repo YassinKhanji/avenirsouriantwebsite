@@ -12,7 +12,8 @@ One codebase, two sites, one Neon database (project "avenirsouriant website", sc
 **Why two sites.** The public site contains no admin page, route or link, so there is nothing on it to find or attack. A fault there cannot
 open the admin, because its database login has no right to staff matters.
 
-**The admin's two steps, checked on every request.** 1) Google says who it is (`/api/admin/google/`; the answer comes back behind the `#`, so it needs
+**The admin's two steps, checked on every request.** 1) Google, or an address on the staff list and its password, says who it is. A password is set or
+replaced only with six digits emailed to that address (`POST /api/admin/password/`, `password.ts`, scrypt; five wrong ones pause it 15 minutes). Google (`/api/admin/google/`; the answer comes back behind the `#`, so it needs
 the client ID and the return address `ADMIN_ORIGIN/api/admin/google/callback/` at Google, and no secret). 2) Six digits of an authenticator app (`POST /api/admin/code/`),
 asked once every 30 days on a device; five wrong ones pause that person for 15 minutes, a used one never works again, and the key is shown only until the first right code.
 A session lasts at most 12 hours, 30 minutes idle (`src/server/admin/auth.ts`, `totp.ts`). Then the role, checked by the server field by field: `owner` everything; `office`

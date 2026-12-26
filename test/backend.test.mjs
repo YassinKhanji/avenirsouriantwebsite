@@ -204,7 +204,7 @@ test('the Arabic class form is kept, once', async () => {
 });
 
 test('the public site holds no admin route', async () => {
-  for (const p of ['/api/admin/session/', '/api/admin/do/', '/api/admin/google/', '/api/admin/google/callback/', '/api/admin/code/', '/admin/']) assert.equal((await site(p)).status, 404, p);
+  for (const p of ['/api/admin/session/', '/api/admin/do/', '/api/admin/google/', '/api/admin/google/callback/', '/api/admin/code/', '/api/admin/password/', '/admin/']) assert.equal((await site(p)).status, 404, p);
 });
 
 test('admin: nothing without Google, the authenticator and the role', async (t) => {
@@ -279,6 +279,41 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
   await second.google();
   await second.inside();
 
+  // the other way in: an address and a password, set only through the mailbox, and the authenticator all the same
+  const word = (body, cookie) => call(ADMIN_URL, '/api/admin/password/', { body, cookie });
+  const PASS = 'a long pass phrase', mailed = async (email, n) => {
+    for (let i = 0; i < 50 && lettersTo(email).length < n; i++) await new Promise((r) => setTimeout(r, 100));
+    assert.equal(lettersTo(email).length, n);
+    return lettersTo(email).at(-1).match(/\b\d{6}\b/)[0];
+  };
+  assert.equal((await word({ email: 'owner@test.ca', password: PASS })).data.error, 'wrong_password', 'none set yet');
+  assert.equal((await word({ email: 'owner@test.ca', password: 'short', new: true, language: 'fr' })).data.error, 'short_password');
+  const asked = await word({ email: 'Owner@test.ca', password: PASS, new: true, language: 'fr' }), stranger2 = await word({ email: 'nobody@test.ca', password: PASS, new: true, language: 'fr' });
+  assert.deepEqual([asked.status, asked.text, asked.cookie], [stranger2.status, stranger2.text, stranger2.cookie], 'the same answer for a stranger');
+  const sent = await mailed('owner@test.ca', 1);
+  assert.equal(lettersTo('nobody@test.ca').length, 0);
+  assert.equal((await word({ email: 'owner@test.ca', password: PASS })).data.error, 'wrong_password', 'not before the code');
+  assert.equal((await word({ email: 'owner@test.ca', code: sent === '000000' ? '111111' : '000000' })).data.error, 'wrong_code');
+  assert.equal((await owner.act('overview')).status, 200);
+  const confirmed = await word({ email: 'owner@test.ca', code: sent });
+  assert.match(confirmed.cookie, /as_admin_half=/);
+  assert.equal((await word({ email: 'owner@test.ca', code: sent })).data.error, 'wrong_code', 'a code works once');
+  assert.equal((await owner.act('overview')).status, 401, 'a new password closes the open sessions');
+  const withWord = await word({ email: 'owner@test.ca', password: PASS });
+  assert.deepEqual((await call(ADMIN_URL, p, { cookie: withWord.cookie })).data, { step: 'code', email: 'owner@test.ca' });
+  assert.equal((await call(ADMIN_URL, '/api/admin/do/', { cookie: withWord.cookie, body: { action: 'overview' } })).status, 401, 'a password alone is not enough');
+  const floods = await Promise.all(Array.from({ length: 12 }, () => word({ email: 'owner@test.ca', password: 'not this one' })));
+  assert.ok(floods.every((r) => r.data.error === 'wrong_password'));
+  assert.equal((await word({ email: 'owner@test.ca', password: PASS })).data.error, 'wrong_password', 'paused, and it does not say so');
+  await db.query("update centre.staff_passwords set tried_at = now() - interval '16 minutes'");
+  assert.doesNotMatch(JSON.stringify((await db.query('select * from centre.staff_passwords')).rows), /long pass/);
+  // on the screens, on the owner's trusted device
+  await owner.page.goto(`${ADMIN_URL}/`);
+  await owner.page.locator('#email').fill('owner@test.ca');
+  await owner.page.locator('#password').fill(PASS);
+  await owner.page.locator('.staff-gate .btn').click();
+  await owner.inside();
+
   // guessing: five tries, then a pause, even for the right numbers; tries sent together count too
   const guess = await toGoogle('other@test.ca');
   const { key } = (await call(ADMIN_URL, p, { cookie: guess.cookie })).data;
@@ -289,6 +324,18 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
   await db.query("update centre.staff_totp set tried_at = now() - interval '16 minutes'");
 
   const [office, teacher, other] = await Promise.all(['office', 'teacher', 'other'].map(async (n) => (await person(`${n}@test.ca`)).setUp()));
+  // a colleague's first visit without Google, on the screens
+  await db.query("insert into centre.staff (email, name, role) values ('late@test.ca','Late','teacher')");
+  const late = await person('late@test.ca'), at = late.page;
+  await at.goto(`${ADMIN_URL}/`);
+  await at.locator('.staff-gate .fam-link').click();
+  await at.locator('#email').fill('late@test.ca');
+  await at.locator('#password').fill('another long phrase');
+  await at.locator('.staff-gate .btn').click();
+  await at.locator('#numbers').fill(await mailed('late@test.ca', 1));
+  await late.type(appCode((await at.locator('.staff-key').textContent()).replaceAll(' ', '')));
+  await late.inside();
+  await late.ok('classes.list');
 
   await t.test('from a registration to a class, attendance, notes and money, seen by the family', async () => {
     const names = await office.ok('staff.names');
@@ -484,7 +531,7 @@ test('two tabs cannot book two meetings, and an Arabic family is answered in Ara
 test('the public login of the database cannot read staff matters', async () => {
   const c = new pg.Client({ connectionString: process.env.TEST_SITE_DB });
   await c.connect();
-  for (const q of ['centre.staff', 'centre.staff_totp', 'centre.staff_sessions', 'centre.audit_log', 'centre.notes']) await assert.rejects(c.query(`select * from ${q}`), /permission denied/, q);
+  for (const q of ['centre.staff', 'centre.staff_totp', 'centre.staff_passwords', 'centre.staff_sessions', 'centre.audit_log', 'centre.notes']) await assert.rejects(c.query(`select * from ${q}`), /permission denied/, q);
   await assert.rejects(c.query('select staff_note from centre.registrations'), /permission denied/);
   await assert.rejects(c.query('delete from centre.money'), /permission denied/);
   await c.end();

@@ -23,6 +23,19 @@ create table if not exists centre.staff_totp (
   tried_at     timestamptz,
   created_at   timestamptz not null default now()
 );
+-- A password for whoever prefers it to Google (scrypt), and the next one, aside until its emailed code comes back.
+create table if not exists centre.staff_passwords (
+  staff_id   bigint primary key references centre.staff(id) on delete cascade,
+  hash       text,
+  tries      int not null default 0,
+  tried_at   timestamptz,
+  next_hash  text,
+  code_hash  text,
+  code_at    timestamptz,
+  code_tries int not null default 0,
+  sent       int not null default 0,
+  sent_from  timestamptz
+);
 create table if not exists centre.staff_sessions (
   token_hash text primary key,
   staff_id   bigint not null references centre.staff(id) on delete cascade,

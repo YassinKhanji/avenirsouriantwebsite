@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { renderSVG } from 'uqr';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { LivingLogo } from '@/components/LivingLogo';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { GoogleMark } from '@/components/family/drawings';
 import { ApiError, post } from '@/lib/adminClient';
 import type { StaffWords } from '@/lib/staff/words';
@@ -12,7 +13,7 @@ import type { Entrance } from '@/server/admin/auth';
 
 export type Session = Extract<Entrance, { step: 'in' }>;
 
-/** The entrance: Google, then six numbers from an authenticator app (its picture is shown at the first visit). */
+/** The entrance: Google or a password, then six numbers from an authenticator app (its picture is shown at the first visit). */
 export function Door({ t, open }: { t: StaffWords; open: (s: Session) => void }) {
   const [at, setAt] = useState<Exclude<Entrance, { step: 'in' }> | 'trouble' | null>(null);
   const [tries, setTries] = useState(0);
@@ -38,12 +39,55 @@ export function Door({ t, open }: { t: StaffWords; open: (s: Session) => void })
             <h1>{refused === 'not_staff' ? t.notStaff : t.gate}</h1><p>{refused === 'not_staff' ? t.notStaffText : t.gateText}</p>
             {refused === 'failed' && <p role="alert" className="field-error">{t.googleFail}</p>}
             {/* a real page change: the answer sends the browser to Google */}
-            <a className="btn fam-soft staff-google" href="/api/admin/google/"><GoogleMark />{refused === 'not_staff' ? t.googleOther : t.googleDo}</a></>
+            <a className="btn fam-soft staff-google" href="/api/admin/google/"><GoogleMark />{refused === 'not_staff' ? t.googleOther : t.googleDo}</a>
+            <p className="staff-or">{t.or}</p><WithPassword t={t} done={again} /></>
           : <Numbers key={at.step} t={t} at={at} done={again} />}
       </main>
     </div>
   );
 }
+
+/** An address and its password; or a new password, confirmed by the six numbers emailed to that address. */
+function WithPassword({ t, done }: { t: StaffWords; done: () => void }) {
+  const { language } = useLanguage();
+  const [step, setStep] = useState<'in' | 'new' | 'mail'>('in');
+  const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [numbers, setNumbers] = useState('');
+  const [wrong, setWrong] = useState(''), [busy, setBusy] = useState(false);
+  const go = (to: typeof step) => { setStep(to); setWrong(''); setPassword(''); setNumbers(''); };
+  const send = async (code?: string) => {
+    if (busy) return;
+    if (!/^\S+@\S+\.\S{2,}$/.test(email.trim())) return setWrong(t.needAddress);
+    if (step === 'mail' ? (code ?? numbers).length !== 6 : step === 'new' ? password.length < 10 : !password) return setWrong(step === 'mail' ? t.wrongNumbers : step === 'new' ? t.passwordRule : t.wrongPassword);
+    setBusy(true); setWrong('');
+    try {
+      await post('/api/admin/password/', step === 'mail' ? { email: email.trim(), code: code ?? numbers } : { email: email.trim(), password, ...(step === 'new' && { new: true, language }) });
+      if (step === 'new') go('mail'); else return done();
+    } catch (e) {
+      const c = e instanceof ApiError ? e.code : '';
+      setWrong(c === 'wrong_password' ? t.wrongPassword : c === 'wrong_code' ? t.wrongNumbers : c === 'short_password' ? t.passwordRule : c === 'invalid:email' ? t.needAddress : t.troubleText); setNumbers('');
+    }
+    setBusy(false);
+  };
+  return (
+    <form noValidate className="staff-gate" onSubmit={(e: FormEvent) => { e.preventDefault(); void send(); }}>
+      {step !== 'in' && <h2>{step === 'new' ? t.makeTitle : t.mailTitle}</h2>}
+      {step === 'new' && <p>{t.makeText}</p>}
+      {step === 'mail' ? <><p>{t.mailText} <bdi dir="ltr" className="font-medium text-ink [overflow-wrap:anywhere]">{email.trim()}</bdi></p>
+        <label htmlFor="numbers">{t.appNumbers}</label>
+        <input id="numbers" className="fam-field fam-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={7} autoFocus aria-describedby="word-says" value={numbers}
+          onChange={(e) => { const n = plainDigits(e.target.value); setNumbers(n); setWrong(''); if (n.length === 6) void send(n); }} /></>
+        : <><label htmlFor="email">{t.email}</label>
+          <input id="email" className="fam-field" type="email" dir="ltr" autoComplete="username" autoCapitalize="none" spellCheck={false} aria-describedby="word-says" value={email} onChange={(e) => { setEmail(e.target.value); setWrong(''); }} />
+          <label htmlFor="password">{step === 'new' ? t.newPassword : t.password}</label>
+          <input key={step} id="password" className="fam-field" type="password" dir="ltr" autoComplete={step === 'new' ? 'new-password' : 'current-password'} maxLength={200} aria-describedby="word-says" value={password} onChange={(e) => { setPassword(e.target.value); setWrong(''); }} />
+          {step === 'new' && <small className="text-muted">{t.passwordRule}</small>}</>}
+      <div id="word-says" role="alert">{wrong && <p className="field-error">{wrong}</p>}</div>
+      <button className="btn btn-ink" disabled={busy}>{step === 'in' ? t.signIn : step === 'new' ? t.sendNumbers : t.confirmIt}</button>
+      <p><button type="button" className="fam-link" onClick={() => go(step === 'in' ? 'new' : step === 'new' ? 'in' : 'new')}>{step === 'in' ? t.makePassword : t.goBack}</button></p>
+    </form>
+  );
+}
+const plainDigits = (s: string) => s.replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 15)).replace(/\D/g, '').slice(0, 6);
 
 function Numbers({ t, at, done }: { t: StaffWords; at: Extract<Entrance, { step: 'code' | 'setup' }>; done: () => void }) {
   const [numbers, setNumbers] = useState(''), [wrong, setWrong] = useState(''), [busy, setBusy] = useState(false);
@@ -74,7 +118,7 @@ function Numbers({ t, at, done }: { t: StaffWords; at: Extract<Entrance, { step:
       <label htmlFor="gate">{t.appNumbers}</label>
       <input ref={box} id="gate" className="fam-field fam-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={7} aria-describedby="gate-says" value={numbers}
         onChange={(e) => {
-          const n = e.target.value.replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 15)).replace(/\D/g, '').slice(0, 6);
+          const n = plainDigits(e.target.value);
           setNumbers(n); setWrong('');
           if (n.length === 6) void send(n);
         }} />
