@@ -61,3 +61,13 @@ export function time(input: Input, field: string): string {
 export function maybe<T>(input: Input, field: string, read: () => T): T | undefined {
   return input[field] === undefined ? undefined : read();
 }
+/** A date of birth: not one to come. */
+export function born(input: Input, field = 'dateOfBirth'): string {
+  const v = date(input, field);
+  if (v > new Date().toISOString().slice(0, 10) || v < '1900-01-01') throw bad(field);
+  return v;
+}
+/** Only the digits of what was typed, Arabic ones included. */
+export function digits(input: Input, field: string): string {
+  return text(input, field, 40, true).replace(/[٠-٩۰-۹]/g, (d) => String(d.charCodeAt(0) & 15)).replace(/\D/g, '');
+}

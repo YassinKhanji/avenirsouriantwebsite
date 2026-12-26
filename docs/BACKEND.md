@@ -7,15 +7,15 @@ One codebase, two sites, one Neon database (project "avenirsouriant website", sc
 | Vercel project | the existing one | its own project, `SITE=admin`, its own address |
 | Who gets in | everyone; families sign in | only staff, in two steps |
 | Files it builds | everything except `*.admin.ts(x)` | only `*.admin.ts(x)` |
-| Database login | `avenir_site`: cannot read staff, passkeys, the log, staff-only notes | `avenir_admin` |
+| Database login | `avenir_site`: cannot read staff, authenticators, the log, staff-only notes | `avenir_admin` |
 
 **Why two sites.** The public site contains no admin page, route or link, so there is nothing on it to find or attack. A fault there cannot
 open the admin, because its database login has no right to staff matters.
 
-**The admin's two steps, checked on every request.** 1) A code emailed to a listed staff member opens this device for 30 days
-(`POST /api/admin/gate/` with `email` and `language`, then with `code`; the answer is the same for a stranger; `src/server/admin/gate.ts`). 2) A passkey (fingerprint, face
-or device PIN) opens a session of at most 12 hours, 30 minutes idle (`src/server/admin/auth.ts`). The first passkey needs only step 1; every later
-one needs a session, so a stolen mailbox cannot add its own. Then the role, checked by the server field by field: `owner` everything; `office`
+**The admin's two steps, checked on every request.** 1) Google says who it is (`/api/admin/google/`; the answer comes back behind the `#`, so it needs
+the client ID and the return address `ADMIN_ORIGIN/api/admin/google/callback/` at Google, and no secret). 2) Six digits of an authenticator app (`POST /api/admin/code/`),
+asked once every 30 days on a device; five wrong ones pause that person for 15 minutes, a used one never works again, and the key is shown only until the first right code.
+A session lasts at most 12 hours, 30 minutes idle (`src/server/admin/auth.ts`, `totp.ts`). Then the role, checked by the server field by field: `owner` everything; `office`
 everything except staff and the log; `teacher` only their own classes: names, attendance, notes, cancelling a class with a reason. A teacher never
 receives phone numbers, addresses, birth dates, prices or payments.
 
@@ -27,7 +27,6 @@ receives phone numbers, addresses, birth dates, prices or payments.
   After a change of courses or words write them again: `FORMS_DIR=$PWD/public/forms test/run.sh`.
 - `registrations.add` types in a paper registration: `email, contactName, contactPhone, language, self?, studentName, dateOfBirth, gender, relationship?, education?, payment?,
   courseId?, courseTitle` (relationship and payment as on the website: `Mother`, `Father`, `Legal Guardian`; `Cash`, `e-Transfer`; anything else is "other").
-- The staff entrance: `401 gate` until this device has typed its emailed code.
 - Any route: `401 signed_out`, `400 invalid` or `invalid:<field>`, `404 not_found`, `500 unavailable`.
 - Dates `"2026-10-04"`, times `"18:15"`, both Toronto time and already text: do not turn them into a JavaScript `Date` to show them. `createdAt` is an ISO moment. Money is in cents.
 - Admin pages are `page.admin.tsx`, `layout.admin.tsx`. Shared components keep normal names. Never import `src/server/admin/*` (except `import type`) from a public file.
@@ -67,8 +66,8 @@ Show only the courses that fit: `checkCourseEligibility(course, { age: calculate
 First visit: `account.name` or `account.phone` is empty, or `students` is empty.
 
 ## Admin site (`src/app/api/admin/*`)
-`GET session/` → `{ name, email, role, passkeys, signedIn }`: no passkey yet → "make your passkey"; `signedIn: false` → "use it"; else the dashboard. `403 not_staff`.
-`src/lib/adminClient.ts` does the calls: `passkey('register', 'My phone')`, `passkey('sign-in')` (from a click), `admin('registrations.list', { status: 'new' })` (typed), `post('/api/admin/sign-out/')`.
+`GET session/` → `{ step }`: `google` (show the button to `/api/admin/google/`; `/?google=failed|not_staff` says why someone is back), `setup` (`key`, `link` for the QR code), `code`, or `in` (`name`, `email`, `role`).
+`POST code/ { code }` → `wrong_code`, `too_many`, `signed_out`. `src/lib/adminClient.ts` does the other calls: `admin('registrations.list', { status: 'new' })` (typed), `post('/api/admin/sign-out/')`.
 
 Every read and write is one action of `POST do/` `{ action, input }` → `{ data }`. `not_allowed` when the role may not. Types: `src/server/admin/actions.ts`.
 
@@ -92,7 +91,7 @@ Every read and write is one action of `POST do/` `{ action, input }` → `{ data
 | `announcements.add` / `.archive` | `classId?` (none: every family), `texts: { fr: { title, body }, en?, ar? }` / `id`, `archived` | office |
 | `money.add` / `.void` | `accountId`, `studentId?`, `kind` (charge, payment), `cents`, `date`, `method` (payment: cash, e-transfer, other), `description?` / `id`, `voided` | office |
 | `staff.names` | | office |
-| `staff.list` / `.save` / `.resetPasskeys` | / `id?`, `email`, `name`, `role`, `active` / `id` | owner. `yourself`, `email_taken` |
+| `staff.list` / `.save` / `.resetAuthenticator` | / `id?`, `email`, `name`, `role`, `active` / `id` | owner. `yourself`, `email_taken` |
 | `audit.list` | `before?` | owner |
 
 **Emails to families**, in their language, 10 seconds after the change, so what is undone on screen in time is never sent: a learner put in a class (`registrations.place`, `enrolments.set`), a class day to come cancelled (with its `note`), and the same day put back after that email. Past days send nothing. To undo a removal from a class, send `active: true` with the learner's old `since`.
@@ -102,7 +101,7 @@ Every write leaves a line in the log: who, when, which action, which record, whi
 ## Settings (names only; values live in Vercel)
 - Both: `DATABASE_URL` (each its own login), `SMTP_*`, `CONTACT_EMAIL`, the calendar's `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `GOOGLE_CALENDAR_ID`.
 - Public: `SITE_ORIGIN` (`https://www.avenirsouriant.com`), `GOOGLE_SIGNIN_CLIENT_ID`, `GOOGLE_SIGNIN_CLIENT_SECRET`. Return address at Google: `<SITE_ORIGIN>/api/family/google/callback/`.
-- Admin: `SITE=admin`, `ADMIN_ORIGIN`, `STAFF_GATE_SECRET` (32 random characters or more), the same `SMTP_*` as the public site. `ADMIN_DEV_EMAIL` works in `next dev` only.
+- Admin: `SITE=admin`, `ADMIN_ORIGIN`, `STAFF_GATE_SECRET` (32 random characters or more; a change makes everyone set up the app again), `GOOGLE_SIGNIN_CLIENT_ID`, the same `SMTP_*` as the public site. `ADMIN_DEV_EMAIL` works in `next dev` only.
 
 Without `DATABASE_URL` the public forms still send their emails, as before.
 

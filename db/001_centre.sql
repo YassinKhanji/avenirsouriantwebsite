@@ -12,23 +12,16 @@ create table if not exists centre.staff (
   active      boolean not null default true,
   created_at  timestamptz not null default now()
 );
-create table if not exists centre.staff_passkeys (
-  id           text primary key,
-  staff_id     bigint not null references centre.staff(id) on delete cascade,
-  public_key   bytea not null,
-  counter      bigint not null default 0,
-  transports   text[] not null default '{}',
-  label        text not null default '',
-  created_at   timestamptz not null default now(),
-  last_used_at timestamptz
-);
--- One open challenge per person and purpose; used once.
-create table if not exists centre.staff_challenges (
-  staff_id   bigint not null references centre.staff(id) on delete cascade,
-  purpose    text not null check (purpose in ('register', 'sign-in')),
-  challenge  text not null,
-  expires_at timestamptz not null,
-  primary key (staff_id, purpose)
+alter table centre.staff add column if not exists last_sign_in_at timestamptz;
+-- The authenticator app of each person: its key sealed by the staff site, the last half-minute used, and wrong tries.
+create table if not exists centre.staff_totp (
+  staff_id     bigint primary key references centre.staff(id) on delete cascade,
+  secret       text not null,
+  confirmed_at timestamptz,
+  last_step    bigint not null default 0,
+  tries        int not null default 0,
+  tried_at     timestamptz,
+  created_at   timestamptz not null default now()
 );
 create table if not exists centre.staff_sessions (
   token_hash text primary key,
@@ -141,6 +134,7 @@ create table if not exists centre.sessions (
   unique (class_id, on_date, starts)
 );
 create index if not exists sessions_date on centre.sessions (on_date);
+alter table centre.sessions add column if not exists price_cents int; -- the class's price on that day: a later price never changes it
 create table if not exists centre.enrolments (
   class_id   uuid not null references centre.classes(id) on delete cascade,
   student_id uuid not null references centre.students(id),

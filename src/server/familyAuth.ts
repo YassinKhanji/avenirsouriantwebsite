@@ -33,10 +33,10 @@ export async function sendCode(email: string, language: 'en' | 'fr' | 'ar', req:
     await db.query("select pg_advisory_xact_lock(hashtext('centre.email_codes'))");
     await db.query("delete from centre.email_codes where created_at < now() - interval '1 day'");
     const [n] = await rows<{ mail: number; ip: number; all: number }>(
-      `select count(*) filter (where email = $1) as mail, count(*) filter (where ip_hash = $2) as ip, count(*) as all
+      `select count(*) filter (where email = $1 and created_at > now() - interval '10 minutes') as mail, count(*) filter (where ip_hash = $2) as ip, count(*) as all
        from centre.email_codes where created_at > now() - interval '1 hour'`, [email, ip], db);
     // The last limit protects the mailbox itself, which the registration emails also use.
-    if (n.mail >= 5 || n.ip >= 20 || n.all >= 100) throw new Refusal(429, 'too_many');
+    if (n.mail >= 5 || n.ip >= 60 || n.all >= 200) throw new Refusal(429, 'too_many');
     await db.query('update centre.email_codes set used = true where email = $1 and not used', [email]);
     await db.query('insert into centre.email_codes (email, ip_hash, code_hash) values ($1, $2, $3)', [email, ip, hash(`${email}:${code}`)]);
   });
@@ -122,8 +122,13 @@ export async function googleAccount(code: string, verifier: string, nonce: strin
   if (!res.ok) throw new Refusal(400, 'google');
   const { id_token } = (await res.json()) as { id_token?: string };
   if (!id_token) throw new Refusal(400, 'google');
-  const { payload } = await jwtVerify(id_token, googleKeys, {
-    issuer: ['https://accounts.google.com', 'accounts.google.com'], audience: process.env.GOOGLE_SIGNIN_CLIENT_ID,
+  return googleIdentity(id_token, nonce);
+}
+
+/** What Google signed for this site and this visit, and nothing else. The staff entrance uses it too. */
+export async function googleIdentity(idToken: string, nonce: string): Promise<{ email: string; name: string; googleSub: string }> {
+  const { payload } = await jwtVerify(idToken, googleKeys, {
+    issuer: ['https://accounts.google.com', 'accounts.google.com'], audience: process.env.GOOGLE_SIGNIN_CLIENT_ID!, algorithms: ['RS256'], requiredClaims: ['exp'],
   });
   if (payload.nonce !== nonce || payload.email_verified !== true || typeof payload.email !== 'string' || !payload.sub) throw new Refusal(400, 'google');
   return { email: payload.email.toLowerCase(), name: typeof payload.name === 'string' ? payload.name.slice(0, 120) : '', googleSub: payload.sub };

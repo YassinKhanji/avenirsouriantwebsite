@@ -1,10 +1,16 @@
 import { calculateAge, checkCourseEligibility, getAssignedSession, getCourseById } from '@/lib/coursesConfig';
 import { generateAdminRegistrationEmail, generateConfirmationEmail, type RegistrationBody } from '@/lib/emailTemplates';
+import { courseName } from '@/lib/family/courses';
 import { getRecipients, getTransporter } from '@/lib/mailer';
 import { rows, tx } from '@/server/db';
 import { requireFamily } from '@/server/familyAuth';
 import { Refusal, fault, route } from '@/server/http';
 import { id, text } from '@/server/input';
+
+const RECEIVED = {
+  fr: (who: string, what: string) => ({ subject: 'Inscription reçue — Avenir Souriant', text: `Nous avons bien reçu l’inscription de ${who} : ${what}.\n\nLe centre vous écrira pour confirmer la place. Suivez l’inscription dans votre compte : https://www.avenirsouriant.com/family/\n\nAvenir Souriant` }),
+  ar: (who: string, what: string) => ({ subject: 'وصلنا تسجيلكم — المستقبل الباسم', text: `وصلنا تسجيل ${who}: ${what}.\n\nسيكتب لكم المركز لتأكيد المكان. تابعوا التسجيل في حسابكم: https://www.avenirsouriant.com/family/\n\nالمستقبل الباسم` }),
+};
 
 /** Registers one learner of the family in one course. The age and gender rules are the site's own (coursesConfig). */
 export const POST = route(async (req, input) => {
@@ -41,7 +47,9 @@ export const POST = route(async (req, input) => {
   const from = `"Avenir Souriant" <${process.env.SMTP_USER}>`;
   const sent = await Promise.allSettled([
     (async () => getTransporter().sendMail({ from, to, cc, replyTo: account.email, subject: `New Registration — ${account.name} [Student: ${s.name}]`, html: generateAdminRegistrationEmail(body) }))(),
-    (async () => getTransporter().sendMail({ from, to: account.email, replyTo: to, subject: 'Confirmation of Registration Receipt — Avenir Souriant', html: generateConfirmationEmail(body) }))(),
+    (async () => getTransporter().sendMail({ from, to: account.email, replyTo: to, ...(account.language === 'en'
+      ? { subject: 'Confirmation of Registration Receipt — Avenir Souriant', html: generateConfirmationEmail(body) }
+      : RECEIVED[account.language](s.name, courseName(course.id, account.language, course.name))) }))(),
   ]);
   for (const r of sent) if (r.status === 'rejected') console.error('Registration email not sent:', fault(r.reason));
   return registration;
