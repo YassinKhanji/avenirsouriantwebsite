@@ -11,13 +11,14 @@ import type { Role } from '@/server/admin/auth';
 interface Person { id: number; email: string; name: string; role: Role; active: boolean; authenticator: boolean }
 
 export default function Team() {
-  const { t, lang } = useStaff(), list = useRead('staff.list'), panel = usePanel<{ was?: Person }>(), c = comma(lang);
+  const { t, lang } = useStaff(), list = useRead('staff.list'), panel = usePanel<{ was?: Person }>(), link = usePanel<object>(), c = comma(lang);
   return (
     <div className="staff-page">
       <Link href="/more" className="fam-back"><Icon name="back" />{t.more}</Link>
-      <div className="staff-title"><h1>{t.team}</h1><button type="button" className="btn btn-ink" onClick={() => panel.show({})}>{t.addPerson}</button></div>
+      <div className="staff-title"><h1>{t.team}</h1><button type="button" className="btn btn-ink" onClick={() => link.show({})}>{t.inviteLink}</button><button type="button" className="btn fam-soft" onClick={() => panel.show({})}>{t.addPerson}</button></div>
       <div className="staff-column">{!list ? <Waiting /> : <ul className="fam-rows">{list.map((p) => <li key={p.id}><button type="button" onClick={() => panel.show({ was: p })}><Face id={`staff${p.id}`} /><span><b><bdi>{p.name}</bdi></b><small>{t.role[p.role]}{c}{p.lastSignInAt ? moment(lang, p.lastSignInAt) : t.neverIn}</small></span>{!p.active && <em className="fam-tag" data-is="declined">{t.closedClass}</em>}<Icon name="next" /></button></li>)}</ul>}</div>
       <PersonPanel key={panel.key} was={panel.last?.was} open={!!panel.now} close={panel.hide} />
+      <InvitePanel key={`link${link.key}`} open={!!link.now} close={link.hide} />
     </div>
   );
 }
@@ -34,6 +35,23 @@ function PersonPanel({ was, open, close }: { was?: Person; open: boolean; close:
       {!was && <Field label={t.email} hint={t.gateToo} type="email" dir="ltr" value={f.email} bad={bad && !f.email.includes('@')} onChange={(e) => setF({ ...f, email: e.target.value })} />}
       {!myself && <ul className="staff-pick">{(['teacher', 'office', 'owner'] as const).map((r) => <li key={r}><button type="button" aria-pressed={r === f.role} onClick={() => setF({ ...f, role: r })}><b>{t.role[r]}</b><small>{t.roleText[r]}</small></button></li>)}</ul>}
       {was && !myself && <><Tick label={t.canOpen} on={f.active} change={(active) => setF({ ...f, active })} />{was.authenticator && <button type="button" className="fam-link staff-red" disabled={busy} onClick={() => void act(() => admin('staff.resetAuthenticator', { id: was.id }), t.keysGone).then((ok) => ok && close())}>{t.lostPhone}</button>}</>}
+    </FormPanel>
+  );
+}
+
+function InvitePanel({ open, close }: { open: boolean; close: () => void }) {
+  const { t, lang, say } = useStaff(), { busy, act } = useAct(), working = useRead('staff.invites');
+  const [role, setRole] = useState<'teacher' | 'office'>('teacher'), [link, setLink] = useState('');
+  const old = working?.find((w) => w.role === role);
+  const make = () => act(async () => setLink(`${window.location.origin}/#join=${(await admin('staff.invite', { role })).token}`), t.saved);
+  const copy = () => navigator.clipboard.writeText(link).then(() => say(t.copiedIt), () => document.querySelector<HTMLInputElement>('.staff-field input[readonly]')?.focus());
+  return (
+    <FormPanel open={open} close={close} title={t.inviteLink} action={link ? t.copyIt : old ? t.inviteNew : t.inviteMake} run={() => void (link ? copy() : make())} busy={busy}>
+      <p>{t.inviteText}</p>
+      {link ? <><Field label={t.role[role]} dir="ltr" readOnly value={link} onFocus={(e) => e.target.select()} /><p>{t.inviteCare}</p></>
+        : <><ul className="staff-pick">{(['teacher', 'office'] as const).map((r) => <li key={r}><button type="button" aria-pressed={r === role} onClick={() => setRole(r)}><b>{t.role[r]}</b><small>{t.roleText[r]}</small></button></li>)}</ul>
+          {old && <p>{t.inviteWorks} {moment(lang, old.until)}. {t.inviteReplaces}</p>}</>}
+      {(link || old) && <button type="button" className="fam-link staff-red" disabled={busy} onClick={() => void act(() => admin('staff.inviteEnd', { role }), t.inviteIsOff).then((ok) => ok && close())}>{t.inviteOff}</button>}
     </FormPanel>
   );
 }

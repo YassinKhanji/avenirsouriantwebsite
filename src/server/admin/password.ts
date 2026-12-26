@@ -7,6 +7,7 @@ import { rows, tx } from '../db';
 import { Refusal, fault } from '../http';
 import { hash, newCode, same } from '../secrets';
 import { known, pastFirst } from './auth';
+import { aside, join } from './join';
 
 // The other way through step 1: an address on the staff list and a password. The authenticator app still follows.
 // The first password, and a forgotten one, are proved by six digits emailed to that address, so nobody can take a colleague's place.
@@ -44,9 +45,9 @@ const MAIL = {
 } as const;
 
 /** Keeps the new password aside until the emailed code comes back. The answer never says whether the address is on the list. */
-export async function choosePassword(email: string, password: string, language: keyof typeof MAIL): Promise<void> {
+export async function choosePassword(req: Request, email: string, password: string, language: keyof typeof MAIL): Promise<void> {
   if (password.length < 10) throw new Refusal(400, 'short_password');
-  const s = await known(email), next = await sealPassword(password), code = newCode();
+  const s = (await known(email)) ?? (await aside(req, email)), next = await sealPassword(password), code = newCode();
   if (!s) return;
   const [sent] = await rows(
     `insert into centre.staff_passwords as p (staff_id, next_hash, code_hash, code_at, sent, sent_from) values ($1, $2, $3, now(), 1, now())
@@ -61,7 +62,7 @@ export async function choosePassword(email: string, password: string, language: 
 
 /** The code proves the address: the new password counts from now on, and every open session of that person ends. */
 export async function confirmPassword(req: Request, email: string, code: string): Promise<string[]> {
-  const s = await known(email);
+  const s = (await known(email)) ?? (await aside(req, email));
   const ok = s && await tx(async (db) => {
     const [p] = await rows<{ code_hash: string; next_hash: string }>(
       `update centre.staff_passwords set code_tries = code_tries + 1
@@ -72,6 +73,9 @@ export async function confirmPassword(req: Request, email: string, code: string)
     await rows("insert into centre.audit_log (staff_id, action, detail) values ($1, 'password.changed', '{}')", [s.id], db);
     return true;
   });
-  if (!s || !ok) throw new Refusal(400, 'wrong_code');
-  return pastFirst(req, s);
+  if (!ok) throw new Refusal(400, 'wrong_code');
+  let me = await known(email);
+  if (!me) { await join(req, email); me = await known(email); }
+  if (!me) throw new Refusal(403, 'not_staff');
+  return pastFirst(req, me);
 }

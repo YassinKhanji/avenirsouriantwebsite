@@ -19,6 +19,9 @@ export function Door({ t, open }: { t: StaffWords; open: (s: Session) => void })
   const [tries, setTries] = useState(0);
   // Google's answer, once, from the address: the page is client-only here, so this is safe
   const [refused] = useState(() => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.search).get('google')));
+  // an invitation link carries its secret after the #, which no server sees or logs
+  const [secret] = useState(() => (typeof window === 'undefined' ? null : new URLSearchParams(window.location.hash.slice(1)).get('join')));
+  const [joining, setJoining] = useState<'name' | 'how' | null>(secret ? 'name' : null);
   const again = () => { setAt(null); setTries((n) => n + 1); };
   useEffect(() => {
     let here = true;
@@ -35,22 +38,48 @@ export function Door({ t, open }: { t: StaffWords; open: (s: Session) => void })
         <div className="flex items-start justify-between gap-4"><LivingLogo className="h-20 w-auto" /><LanguageSwitcher /></div>
         {at === null ? <p role="status" className="sr-only">{t.loading}</p>
           : at === 'trouble' ? <><h1>{t.trouble}</h1><p>{t.troubleText}</p><button type="button" className="btn btn-ink" onClick={again}>{t.retry}</button></>
+          : at.step === 'google' && joining === 'name' ? <Join t={t} secret={secret!} done={() => { window.history.replaceState(null, '', '/'); setJoining('how'); }} />
           : at.step === 'google' ? <>
-            <h1>{refused === 'not_staff' ? t.notStaff : t.gate}</h1><p>{refused === 'not_staff' ? t.notStaffText : t.gateText}</p>
+            <h1>{joining ? t.joinTitle : refused === 'not_staff' ? t.notStaff : t.gate}</h1><p>{joining ? t.joinHow : refused === 'not_staff' ? t.notStaffText : t.gateText}</p>
             {refused === 'failed' && <p role="alert" className="field-error">{t.googleFail}</p>}
             {/* a real page change: the answer sends the browser to Google */}
             <a className="btn fam-soft staff-google" href="/api/admin/google/"><GoogleMark />{refused === 'not_staff' ? t.googleOther : t.googleDo}</a>
-            <p className="staff-or">{t.or}</p><WithPassword t={t} done={again} /></>
+            <p className="staff-or">{t.or}</p><WithPassword key={String(joining)} t={t} done={again} joining={!!joining} /></>
           : <Numbers key={at.step} t={t} at={at} done={again} />}
       </main>
     </div>
   );
 }
 
+/** Someone opened an invitation link: the role it gives, and their name. */
+function Join({ t, secret, done }: { t: StaffWords; secret: string; done: () => void }) {
+  const [role, setRole] = useState<'office' | 'teacher' | 'ended' | 'trouble' | null>(null), [name, setName] = useState(''), [wrong, setWrong] = useState(''), [busy, setBusy] = useState(false);
+  const failed = (e: unknown) => (e instanceof ApiError && e.code === 'link_ended' ? 'ended' : 'trouble');
+  useEffect(() => { post<{ role: 'office' | 'teacher' }>('/api/admin/join/', { token: secret }).then((r) => setRole(r.role), (e) => setRole(failed(e))); }, [secret]);
+  if (!role) return <p role="status" className="sr-only">{t.loading}</p>;
+  if (role === 'ended' || role === 'trouble') return <><h1>{role === 'ended' ? t.joinEnded : t.trouble}</h1><p>{role === 'ended' ? t.joinEndedText : t.troubleText}</p></>;
+  const send = async () => {
+    if (busy) return;
+    if (!name.trim()) return setWrong(t.missing);
+    setBusy(true);
+    try { await post('/api/admin/join/', { token: secret, name: name.trim() }); done(); } catch (e) { setRole(failed(e)); }
+  };
+  return (
+    <form noValidate className="staff-gate" onSubmit={(e: FormEvent) => { e.preventDefault(); void send(); }}>
+      <h1>{t.joinTitle}</h1>
+      <p>{t.joinAs} <b>{t.role[role]}</b></p>
+      <label htmlFor="name">{t.yourName}</label>
+      <input id="name" className="fam-field" dir="auto" autoComplete="name" maxLength={120} aria-describedby="name-says" value={name} onChange={(e) => { setName(e.target.value); setWrong(''); }} />
+      <div id="name-says" role="alert">{wrong && <p className="field-error">{wrong}</p>}</div>
+      <button className="btn btn-ink" disabled={busy}>{t.goOn}</button>
+    </form>
+  );
+}
+
 /** An address and its password; or a new password, confirmed by the six numbers emailed to that address. */
-function WithPassword({ t, done }: { t: StaffWords; done: () => void }) {
+function WithPassword({ t, done, joining }: { t: StaffWords; done: () => void; joining: boolean }) {
   const { language } = useLanguage();
-  const [step, setStep] = useState<'in' | 'new' | 'mail'>('in');
+  const [step, setStep] = useState<'in' | 'new' | 'mail'>(joining ? 'new' : 'in');
   const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [numbers, setNumbers] = useState('');
   const [wrong, setWrong] = useState(''), [busy, setBusy] = useState(false);
   const go = (to: typeof step) => { setStep(to); setWrong(''); setPassword(''); setNumbers(''); };
@@ -71,7 +100,7 @@ function WithPassword({ t, done }: { t: StaffWords; done: () => void }) {
   return (
     <form noValidate className="staff-gate" onSubmit={(e: FormEvent) => { e.preventDefault(); void send(); }}>
       {step !== 'in' && <h2>{step === 'new' ? t.makeTitle : t.mailTitle}</h2>}
-      {step === 'new' && <p>{t.makeText}</p>}
+      {step === 'new' && <p>{joining ? t.joinMakeText : t.makeText}</p>}
       {step === 'mail' ? <><p>{t.mailText} <bdi dir="ltr" className="font-medium text-ink [overflow-wrap:anywhere]">{email.trim()}</bdi></p>
         <label htmlFor="numbers">{t.appNumbers}</label>
         <input id="numbers" className="fam-field fam-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={7} autoFocus aria-describedby="word-says" value={numbers}

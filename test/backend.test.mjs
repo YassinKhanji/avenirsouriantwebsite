@@ -1,5 +1,6 @@
 // The whole backend against a throwaway Postgres, both sites built and running, and a pretend mailbox.
 // Run it with test/run.sh, which starts all of that.
+import { invitation } from './invite.mjs';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { createServer as http } from 'node:http';
@@ -204,7 +205,7 @@ test('the Arabic class form is kept, once', async () => {
 });
 
 test('the public site holds no admin route', async () => {
-  for (const p of ['/api/admin/session/', '/api/admin/do/', '/api/admin/google/', '/api/admin/google/callback/', '/api/admin/code/', '/api/admin/password/', '/admin/']) assert.equal((await site(p)).status, 404, p);
+  for (const p of ['/api/admin/session/', '/api/admin/do/', '/api/admin/google/', '/api/admin/google/callback/', '/api/admin/code/', '/api/admin/password/', '/api/admin/join/', '/admin/']) assert.equal((await site(p)).status, 404, p);
 });
 
 test('admin: nothing without Google, the authenticator and the role', async (t) => {
@@ -335,6 +336,7 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
   await at.locator('#numbers').fill(await mailed('late@test.ca', 1));
   await late.type(appCode((await at.locator('.staff-key').textContent()).replaceAll(' ', '')));
   await late.inside();
+  await invitation({ ADMIN_URL, db, call, person, owner, office, mailed, lettersTo, idToken, appCode });
   await late.ok('classes.list');
 
   await t.test('from a registration to a class, attendance, notes and money, seen by the family', async () => {
@@ -531,7 +533,7 @@ test('two tabs cannot book two meetings, and an Arabic family is answered in Ara
 test('the public login of the database cannot read staff matters', async () => {
   const c = new pg.Client({ connectionString: process.env.TEST_SITE_DB });
   await c.connect();
-  for (const q of ['centre.staff', 'centre.staff_totp', 'centre.staff_passwords', 'centre.staff_sessions', 'centre.audit_log', 'centre.notes']) await assert.rejects(c.query(`select * from ${q}`), /permission denied/, q);
+  for (const q of ['centre.staff', 'centre.staff_invites', 'centre.staff_totp', 'centre.staff_passwords', 'centre.staff_sessions', 'centre.audit_log', 'centre.notes']) await assert.rejects(c.query(`select * from ${q}`), /permission denied/, q);
   await assert.rejects(c.query('select staff_note from centre.registrations'), /permission denied/);
   await assert.rejects(c.query('delete from centre.money'), /permission denied/);
   await c.end();

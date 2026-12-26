@@ -108,8 +108,12 @@ Without `DATABASE_URL` the public forms still send their emails, as before.
 
 ## Setting it up
 1. Create the two logins, then run `db/001_centre.sql` and `db/002_roles.sql` (safe to run again). Add the owner: `insert into centre.staff (email, name, role) values (...)`; everyone else is added on the admin site.
-2. Create the staff site's Vercel project with its settings. During a trial it also stays behind the Vercel login.
-3. Test: `test/run.sh` (a throwaway Postgres, both sites built, a pretend mailbox).
+2. The staff site is the branch `claude/awesome-bell-ezotaf` of the same Vercel project (`SITE=admin` on that branch), with its own address. A change merged to
+   `main` reaches it once that branch has it too. `ADMIN_ORIGIN` holds its addresses, with commas; each needs its return address at Google.
+3. Colleagues join with an invitation link from the Team page (`src/server/admin/join.ts`): the person in charge picks the role (administration or teacher) and
+   sends the link. Whoever opens it says their name, proves an address (Google, or the emailed code), then sets up the authenticator app. The link works for 7
+   days and 50 people; a new one for the same role, or 'Turn off', ends it. It never changes a colleague's role and never lets back in someone taken off the list.
+4. Test: `test/run.sh` (a throwaway Postgres, both sites built, a pretend mailbox).
 
 ## Made-up sample: `GET /api/family/dashboard/`
 ```json
