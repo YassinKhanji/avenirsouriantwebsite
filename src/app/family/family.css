@@ -1,6 +1,7 @@
 /* The family area: the site's paper, letters and sun, without its scenery. Everything here starts with .fam */
 .fam { --edge: #6f8a83; --mint: #cfe8dc; display: flex; flex-direction: column; flex: 1; background: var(--color-paper); font-size: 1.0625rem; line-height: 1.5; }
 .fam :is(h1, h2) { font-weight: 600; color: var(--color-ink); letter-spacing: -0.015em; line-height: 1.14; text-wrap: balance; }
+.fam :is(h1, bdi, .fam-quote) { overflow-wrap: anywhere; }
 .fam h1 { font-size: clamp(1.9rem, 1.5rem + 1.6vw, 2.6rem); } .fam h2 { font-size: 1.4rem; }
 [dir="rtl"] .fam :is(h1, h2) { letter-spacing: 0; line-height: 1.5; }
 .fam small { font-size: 0.95rem; color: var(--color-muted); } .fam em { font-style: normal; }
@@ -29,7 +30,7 @@
 .fam-empty { margin-top: 0.6rem; color: var(--color-muted); }
 .fam-quote { margin-top: 0.8rem; font: 500 1.25rem/1.5 var(--font-literata), var(--font-naskh), serif; color: var(--color-ink); }
 .fam-suns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.1rem 0.3rem; max-width: 34rem; margin-top: 1rem; text-align: center; font-size: 0.92rem; line-height: 1.35; } .fam-suns svg { width: 2.7rem; height: 2.7rem; margin: 0 auto 0.2rem; color: var(--color-secondary); } .fam-suns [data-away] svg { color: var(--edge); } .fam-suns b { display: block; font-weight: 600; color: var(--color-ink); }
-.fam-facts { display: grid; grid-template-columns: minmax(6.5rem, auto) minmax(0, 1fr); gap: 0.75rem 1.4rem; margin-top: 1.4rem; } .fam-facts dt { color: var(--color-muted); } .fam-facts dd { font-weight: 500; color: var(--color-ink); overflow-wrap: anywhere; }
+.fam-facts { display: grid; grid-template-columns: fit-content(42%) minmax(0, 1fr); gap: 0.75rem 1.4rem; margin-top: 1.4rem; } .fam-facts dt { color: var(--color-muted); } .fam-facts dd { font-weight: 500; color: var(--color-ink); overflow-wrap: anywhere; }
 .fam-day { display: grid; grid-template-columns: 3.8rem minmax(0, 1fr); gap: 1rem; padding-block: 1.1rem; } .fam-day + .fam-day { border-top: 1px solid var(--color-line); }
 .fam-day > p { align-self: start; text-align: center; line-height: 1.2; font-weight: 500; color: var(--color-muted); } .fam-day > p b { font: 600 1.9rem/1.15 var(--font-literata), serif; } .fam-day[data-today] > p { padding-block: 0.5rem; border-radius: 1rem; background: var(--color-secondary); color: var(--color-ink); }
 .fam-day > div { display: grid; gap: 0.9rem; } .fam-day small { display: inline-block; } .fam-day [data-off] { text-decoration: line-through; }

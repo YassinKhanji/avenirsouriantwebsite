@@ -9,13 +9,13 @@ import { birthday, Face, Field, FormPanel, moment, useAct, usePanel, Waiting, Wr
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { admin } from '@/lib/adminClient';
 import { calculateAge } from '@/lib/coursesConfig';
-import { courseName } from '@/lib/family/courses';
+import { courseName, courseWhen } from '@/lib/family/courses';
 import { firstName, todayHere } from '@/lib/family/view';
 import type { Registration } from '@/server/admin/actions';
 
 const LANGUAGES: Record<string, string> = { en: 'English', fr: 'Français', ar: 'العربية' };
 /** Already shown above, or of no use to the centre. */
-const SHOWN = /^(name|email|phone|language|course|courseid|student|date of birth)/i;
+const SHOWN = /^(name|email|phone|language|course|courseid|student|date of birth|session$)/i;
 
 export default function SignUp() {
   const { id } = useParams<{ id: string }>(), { t, lang } = useStaff(), list = useRead('registrations.list'), r = list?.find((x) => x.id === id);
@@ -23,6 +23,11 @@ export default function SignUp() {
   if (!list) return <Waiting />;
   if (!r) return <><Link href="/sign-ups" className="fam-back"><Icon name="back" />{t.signups}</Link><p className="fam-empty">{t.errors.not_found}</p></>;
   const age = r.dateOfBirth ? calculateAge(r.dateOfBirth) : null, close = panel.hide;
+  // the website keeps its own short English words: said here in the reader's language
+  const girl = /^female$/i.test(r.answers.gender ?? '');
+  const ASKED: Record<string, string> = { gender: t.group, relationship: t.relation, education: t.grade, payment: t.payBy };
+  const SAID: Record<string, string> = { female: t.girl, male: t.boy, mother: t.mother, father: t.father, 'legal guardian': t.guardian, cash: t.cash, 'e-transfer': t.transfer };
+  const when = r.source !== 'learn-arabic' && courseWhen(r.courseId, lang, r.answers.gender ? (girl ? 'female' : 'male') : null);
   const to = async (status: Registration['status']) => { if (await act(() => admin('registrations.update', { id, status }), t.tag[status], () => admin('registrations.update', { id, status: r.status }))) close(); };
   return (
     <>
@@ -30,14 +35,14 @@ export default function SignUp() {
       <div className="flex items-center gap-4"><Face id={r.studentId ?? r.id} large /><div><h2><bdi>{r.studentName ?? r.contactName}</bdi></h2>{age !== null && <small>{t.age(age)}</small>}</div></div>
       <p className="mt-4"><em className="fam-tag" data-is={r.status}>{t.tag[r.status]}</em></p>
       <dl className="fam-facts">
-        <dt>{t.course}</dt><dd>{courseName(r.courseId, lang, r.courseTitle)}</dd>
+        <dt>{t.course}</dt><dd>{courseName(r.courseId, lang, r.courseTitle)}{when && <><br />{when}</>}</dd>
         {r.studentName && r.studentName !== r.contactName && <><dt>{t.by}</dt><dd><bdi>{r.contactName}</bdi></dd></>}
         {r.contactPhone && <><dt>{t.phone}</dt><dd><a dir="ltr" href={`tel:${r.contactPhone.replace(/[^\d+]/g, '')}`}>{r.contactPhone}</a></dd></>}
         {r.contactEmail && <><dt>{t.email}</dt><dd><a dir="ltr" href={`mailto:${r.contactEmail}`}>{r.contactEmail}</a></dd></>}
         <dt>{t.language}</dt><dd>{LANGUAGES[r.language] ?? r.language}</dd>
         {r.dateOfBirth && <><dt>{t.born}</dt><dd>{birthday(lang, r.dateOfBirth)}</dd></>}
         <dt>{t.sent}</dt><dd>{moment(lang, r.createdAt)}</dd>
-        {Object.entries(r.answers).filter(([k, v]) => v && !SHOWN.test(k)).map(([k, v]) => <div key={k} className="contents"><dt>{k}</dt><dd dir="auto">{v}</dd></div>)}
+        {Object.entries(r.answers).filter(([k, v]) => v && v !== 'Does not apply' && !SHOWN.test(k)).map(([k, v]) => <div key={k} className="contents"><dt>{ASKED[k] ?? k}</dt><dd dir="auto">{(ASKED[k] && SAID[v.toLowerCase()]) || v}</dd></div>)}
         {r.staffNote && <><dt>{t.teamNote}</dt><dd dir="auto">{r.staffNote}</dd></>}
       </dl>
       <div className="staff-buttons">{r.status !== 'placed' && <button type="button" className="btn btn-ink" onClick={() => panel.show('place')}>{t.confirm}</button>}<button type="button" className="btn fam-soft" onClick={() => panel.show('options')}>{t.options}</button><a className="btn fam-soft" href={`/api/admin/paper/?kind=registration&lang=${lang}&id=${id}`} target="_blank" rel="noopener">{t.printIt}</a></div>

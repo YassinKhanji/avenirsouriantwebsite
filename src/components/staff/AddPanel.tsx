@@ -6,6 +6,7 @@ import { admin } from '@/lib/adminClient';
 import { calculateAge, FALL_2026_COURSES } from '@/lib/coursesConfig';
 import { courseName } from '@/lib/family/courses';
 import { todayHere } from '@/lib/family/view';
+import { digits, latin } from '@/lib/typed';
 import { Field, FormPanel, Pick, Select, useAct } from './parts';
 import { useStaff } from './StaffArea';
 
@@ -21,7 +22,7 @@ export function AddPanel({ open, close, made }: { open: boolean; close: () => vo
   const { t, lang, say } = useStaff(), { busy, act } = useAct(), [f, setF] = useState(START), [bad, setBad] = useState(false);
   const set = (x: Partial<typeof f>) => setF({ ...f, ...x }), own = f.self === 'self', words = (s: string) => s.trim();
   const wrong = {
-    contact: !words(f.contact), phone: !/\d.*\d/.test(f.phone), email: !/^\S+@\S+\.\S{2,}$/.test(words(f.email)), student: !own && !words(f.student),
+    contact: !words(f.contact), phone: digits(f.phone).length < 2, email: !/^\S+@\S+\.\S{2,}$/.test(words(f.email)), student: !own && !words(f.student),
     born: !f.born || f.born > todayHere() || (own && (calculateAge(f.born) ?? 0) < 18), gender: !f.gender, course: !f.course || (f.course === OTHER && !words(f.courseOther)),
   };
   const run = async () => {
@@ -35,7 +36,7 @@ export function AddPanel({ open, close, made }: { open: boolean; close: () => vo
     const course = COURSES.find((c) => c.id === f.course);
     if (await act(async () => {
       id = (await admin('registrations.add', {
-        self: own, contactName: words(f.contact), contactPhone: words(f.phone), email: words(f.email), language: f.language, dateOfBirth: f.born, gender: f.gender, education: words(f.grade),
+        self: own, contactName: words(f.contact), contactPhone: latin(words(f.phone)), email: words(f.email), language: f.language, dateOfBirth: f.born, gender: f.gender, education: words(f.grade),
         ...(!own && { studentName: words(f.student), relationship: f.relation === OTHER ? words(f.relationOther) : f.relation }),
         courseId: course?.id ?? '', courseTitle: course?.name ?? words(f.courseOther), payment: f.pay === OTHER ? words(f.payOther) : (f.pay ?? ''),
       })).id;

@@ -334,6 +334,8 @@ export const actions = {
       if (!Array.isArray(i.marks) || !i.marks.length || i.marks.length > 200) throw new Refusal(400, 'invalid:marks');
       for (const m of i.marks as Input[]) {
         if (!m || typeof m !== 'object') throw new Refusal(400, 'invalid:marks');
+        // "Here" that nobody touched never replaces what a colleague has saved meanwhile.
+        if (m.untouched === true && (await rows('select 1 from centre.attendance where session_id = $1 and student_id = $2', [key, id(m, 'studentId')], db)).length) continue;
         mustExist(await rows(
           // Owed when present: the price of that class day, less 10% when another member of the family is in a class too.
           `insert into centre.attendance (session_id, student_id, mark, marked_by, cents)

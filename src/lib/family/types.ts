@@ -8,7 +8,7 @@ export type Status = FamilyView['registrations'][number]['status'];
 export type Mark = FamilyView['attendance'][number]['mark'];
 export type How = 'centre' | 'video' | 'phone';
 export interface Course { id: string; courseId: string; title: string; status: Status; canWithdraw: boolean; klass: { room: string; teacher: string; days: string[]; hours: [string, string] | null } | null }
-export interface Child { id: string; name: string; age: number | null; gender: Gender; me: boolean; picture: string; courses: Course[]; attendance: { day: string; mark: Mark }[]; notes: { id: string; day: string; teacher: string; text: string }[] }
+export interface Child { id: string; name: string; age: number | null; born: string | null; gender: Gender | null; me: boolean; picture: string; courses: Course[]; attendance: { day: string; mark: Mark }[]; notes: { id: string; day: string; teacher: string; text: string }[] }
 export interface Session { id: string; childId: string; starts: string; ends: string; room: string; teacher: string; cancelled: boolean; why: string }
 export interface FamilyData {
   today: string;

@@ -29,7 +29,7 @@ export function toView(a: Answer): FamilyData {
     // a class the centre chose itself, without a request
     const given = classes.filter((c) => !asked.some((r) => r.klass && r.courseId === c.courseId)).map((c) => ({ id: c.classId, courseId: c.courseId, title: c.title, status: 'placed' as const, canWithdraw: false, klass: klass(c.classId, c.room, c.teacher) }));
     return {
-      id: s.id, name: s.fullName, age: s.dateOfBirth ? born(s.dateOfBirth) : null, gender: s.gender ?? 'female', me: s.isSelf, picture: THINGS[i % THINGS.length],
+      id: s.id, name: s.fullName, age: s.dateOfBirth ? born(s.dateOfBirth) : null, born: s.dateOfBirth, gender: s.gender, me: s.isSelf, picture: THINGS[i % THINGS.length],
       courses: [...asked, ...given].sort((x, y) => Number(y.status === 'placed') - Number(x.status === 'placed')),
       attendance: a.attendance.filter((x) => x.studentId === s.id).map((x) => ({ day: x.date, mark: x.mark })).sort((x, y) => x.day.localeCompare(y.day)),
       notes: a.notes.filter((n) => n.studentId === s.id).map((n) => ({ id: n.id, day: dayOf(n.createdAt), teacher: n.teacher, text: n.body })),

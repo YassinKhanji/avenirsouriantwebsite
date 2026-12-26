@@ -377,91 +377,13 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid #f4e5c855;font-size
 
 <section class="reg" id="register" data-section="register">
   <div class="reg-side"><h2 id="reg-h" tabindex="-1" data-t="rH">Register</h2><p data-t="rP">Five short steps. The centre replies to confirm your day and first session.</p></div>
-  <div class="door">
+  <div class="door" style="--lit:1">
     <svg class="arch" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path fill-rule="evenodd" d="M-1-1H401V99H-1zM0 99V78C0 52 70 58 122 42 160 30 184 16 200 0c16 16 40 30 78 42 52 16 122 10 122 36v21z"/></svg>
-    <div class="door-in">
-      <div class="prog"><p id="prog-t"></p><ol id="prog" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol></div>
-      <p class="restored" id="restored" hidden><span data-t="restored">Your earlier answers are still here.</span> <button type="button" class="link" id="clear" data-t="clear">Clear them</button></p>
-      <p class="restored" id="cleared" role="status" hidden><span data-t="cleared">Answers cleared.</span> <button type="button" class="link" id="undo" data-t="undo">Undo</button></p>
-      <form id="form" data-form="registration" novalidate autocomplete="on">
-        <fieldset data-step="1">
-          <legend tabindex="-1" data-t="q1">Who is going to learn?</legend>
-          <div class="opts" data-group="who">
-            <label class="opt"><input type="radio" name="who" value="me" aria-describedby="e-who"><span><b data-t="o_me">Me</b><small data-t="o_meS">I’m 16 or older</small></span></label>
-            <label class="opt"><input type="radio" name="who" value="child" aria-describedby="e-who"><span><b data-t="o_child">My child</b><small data-t="o_childS">6 to 14. A parent or guardian fills this in.</small></span></label>
-          </div><p class="err" id="e-who"></p>
-          <p class="hint" data-t="q1n">Aged 15, or under 6? No published course fits those ages. Call <bdi dir="ltr">(514) 581-5305</bdi>.</p>
-        </fieldset>
-        <fieldset data-step="2" hidden>
-          <legend tabindex="-1" data-tx="q2|q2c"></legend>
-          <div data-for="me">
-            <div class="opts" data-group="level">
-              <label class="opt"><input type="radio" name="level" value="none" aria-describedby="e-level"><span data-t="l_none">None, not one letter</span></label>
-              <label class="opt"><input type="radio" name="level" value="some" aria-describedby="e-level"><span data-t="l_some">I know a few letters</span></label>
-              <label class="opt"><input type="radio" name="level" value="speak" aria-describedby="e-level"><span data-t="l_speak">I understand some, but can’t read</span></label>
-              <label class="opt"><input type="radio" name="level" value="read" aria-describedby="e-level"><span data-t="l_read">I can read slowly</span></label>
-            </div><p class="err" id="e-level"></p>
-          </div>
-          <div data-for="child">
-            <div class="field"><label for="age" data-t="ageL">Child’s age</label><select id="age" name="age" aria-describedby="e-age"></select><p class="err" id="e-age"></p></div>
-            <div role="radiogroup" aria-labelledby="clv"><p class="flabel" id="clv" data-t="lvlL">What can they do in Arabic today?</p>
-            <div class="opts" data-group="clevel">
-              <label class="opt"><input type="radio" name="clevel" value="none" aria-describedby="e-clevel"><span data-t="k_none">Nothing yet</span></label>
-              <label class="opt"><input type="radio" name="clevel" value="some" aria-describedby="e-clevel"><span data-t="k_some">Knows some letters</span></label>
-              <label class="opt"><input type="radio" name="clevel" value="speak" aria-describedby="e-clevel"><span data-t="k_speak">Speaks or understands, doesn’t read</span></label>
-              <label class="opt"><input type="radio" name="clevel" value="read" aria-describedby="e-clevel"><span data-t="k_read">Reads slowly</span></label>
-            </div><p class="err" id="e-clevel"></p></div>
-          </div>
-        </fieldset>
-        <fieldset data-step="3" hidden>
-          <legend tabindex="-1" data-tx="q3|q3c"></legend>
-          <div data-for="me">
-            <div class="opts" data-group="day">
-              <label class="opt"><input type="radio" name="day" value="sun" aria-describedby="e-day"><span><b data-t="dy_sun">Sundays, men’s class, 6:00 to 8:00 PM</b><small data-next="0"></small></span></label>
-              <label class="opt"><input type="radio" name="day" value="thu" aria-describedby="e-day"><span><b data-t="dy_thu">Thursdays, women’s class, 6:00 to 8:00 PM</b><small data-next="4"></small></span></label>
-              <label class="opt"><input type="radio" name="day" value="no" aria-describedby="e-day"><span><b data-t="dy_no">My day doesn’t work for me</b><small data-t="dy_noS">The centre can tell you what else is possible.</small></span></label>
-            </div><p class="err" id="e-day"></p>
-            <p class="hint" data-t="dyConf">The centre confirms which date you start.</p>
-          </div>
-          <div data-for="child">
-            <p class="hint first" data-t="q3cH">Tick all that fit. This is not a booking yet.</p>
-            <div class="opts" data-group="days">
-              <label class="opt sq"><input type="checkbox" name="days" value="wk" aria-describedby="e-days"><span data-t="da_wk">Monday to Friday</span></label>
-              <label class="opt sq"><input type="checkbox" name="days" value="fri" aria-describedby="e-days"><span data-t="da_fri">Fridays only, ages 8–14</span></label>
-              <label class="opt sq"><input type="checkbox" name="days" value="other" aria-describedby="e-days"><span data-t="da_other">Another time</span></label>
-            </div><p class="err" id="e-days"></p>
-          </div>
-        </fieldset>
-        <fieldset data-step="4" hidden>
-          <legend tabindex="-1" data-tx="q4|q4c"></legend>
-          <p class="hint first" data-for="child" data-t="q4cH">We don’t need your child’s name here.</p>
-          <div class="field"><label for="name" data-t="nameL">Your full name</label><input id="name" name="name" type="text" autocomplete="name" autocapitalize="words" spellcheck="false" enterkeyhint="next" aria-describedby="e-name"><p class="err" id="e-name"></p></div>
-          <div class="field" role="radiogroup" aria-labelledby="byl"><p class="flabel" id="byl" data-t="byL">Reply to me by</p>
-            <div class="seg"><label><input type="radio" name="by" value="phone" checked><span data-t="byPhone">Phone</span></label><label><input type="radio" name="by" value="email"><span data-t="byEmail">Email</span></label></div></div>
-          <div class="field" data-by="phone"><label for="phone" data-t="phoneL">Phone number</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" aria-describedby="h-phone e-phone"><p class="hint" id="h-phone" data-t="phoneH">Any format is fine</p><p class="err" id="e-phone"></p></div>
-          <div class="field" data-by="email" hidden><label for="email" data-t="emailL">Email address</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" aria-describedby="e-email"><p class="err" id="e-email"></p><button type="button" class="link" id="did" hidden></button></div>
-          <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="hp_topic" tabindex="-1" autocomplete="off"></label></div>
-          <label class="opt sq agree"><input type="checkbox" name="consent" aria-describedby="e-consent"><span data-tx="consent|consent@child"></span></label><p class="err" id="e-consent"></p>
-          <details class="priv"><summary data-t="privH">What happens to my details?</summary><p data-t="privP">They are used to answer this request and nothing else. You can ask to see, correct or delete them, or take back your agreement, by calling <bdi dir="ltr">(514) 581-5305</bdi>. Until you send the form, your answers stay on this device. Your name and contact details are forgotten when you close the tab.</p><p><a class="pv" href="/privacy/" target="_blank" rel="noopener" data-t="privL">How we use your information</a></p></details>
-        </fieldset>
-        <fieldset data-step="5" hidden>
-          <legend tabindex="-1" data-t="q5">Check your answers</legend>
-          <dl class="review" id="review"></dl>
-          <p class="status" id="status" role="alert"></p>
-        </fieldset>
-        <div class="acts">
-          <button type="button" class="btn2" id="back" data-t="back">Back</button>
-          <button type="button" class="btn" id="next"></button>
-          <button type="submit" class="btn" id="send" hidden></button>
-        </div>
-      </form>
-      <div class="ok" id="ok" hidden>
-        <h3 id="ok-h" tabindex="-1"></h3>
-        <h4 data-t="okNext">What happens next</h4>
-        <ol><li id="ok1"></li><li><span data-t="ok2">You come to 1325 Rue Cartier, Saint-Laurent.</span> <a href="https://www.google.com/maps/search/?api=1&query=1325+Rue+Cartier+Saint-Laurent+QC+H4L+2N6" target="_blank" rel="noopener" data-cta="map_success" data-t="cAddr">See the address on a map</a></li>
-        <li><span data-t="ok3">Until then, one question. Can you still read this?</span><span class="recall" lang="ar" dir="rtl">بيت</span><button type="button" class="link" id="reveal" data-t="okReveal">Show the answer</button><b id="answer" role="status" hidden data-t="okAns">bayt, house</b></li></ol>
-        <button type="button" class="btn2" id="more" data-t="okMore">Register another person</button>
-      </div>
+    <div class="door-in ok" style="min-height:0">
+      <h3 data-t="wayH">Three short steps</h3>
+      <ol><li data-t="way1"></li><li data-t="way2"></li><li data-t="way3"></li></ol>
+      <a class="btn pv" id="start" style="margin-top:22px;width:100%;justify-content:center;text-decoration:none" href="/family/register/" data-cta="register_start" data-t="cta">Register for the class</a>
+      <p class="hint" data-t="wayN"></p>
     </div>
   </div>
 </section>
@@ -928,7 +850,6 @@ const STR = {
   switchLabel: ['Who is learning?', 'Qui veut apprendre?', 'من سيتعلّم؟'],
   swMe: ['For me, 16+', 'Moi, 16 ans et +', 'لي، 16 سنة فأكثر'],
   swChild: ['For my child, 6–14', 'Mon enfant, 6–14', 'لطفلي، 6–14 سنة'],
-
   h1: ['Learn Arabic from zero.', 'Apprenez l’arabe à partir de zéro.', 'تعلُّم العربية من الصفر.'],
   'h1@b': ['Not one letter of Arabic? Start here.', 'Pas une seule lettre d’arabe? Commencez ici.', 'لا تعرفون حرفًا واحدًا بالعربية؟ ابدؤوا من هنا.'],
   'h1@child': ['Arabic classes for ages 6 to 14.', 'Cours d’arabe pour les 6 à 14 ans.', 'دروس عربية للأطفال من 6 إلى 14 سنة.'],
@@ -941,18 +862,15 @@ const STR = {
   cta: ['Register for the class', 'M’inscrire au cours', 'التسجيل في الدورة'], 'cta@child': ['Register my child', 'Inscrire mon enfant', 'تسجيل طفلي'],
   ctaNote: ['Five short steps. No payment on this page.', 'Cinq courtes étapes. Aucun paiement sur cette page.', 'خمس خطوات قصيرة. لا دفع في هذه الصفحة.'],
   houseAlt: ['Clay model of a snowy Montreal triplex. A turquoise staircase curls up to a glowing door under an Arabic arch.', 'Maquette en argile d’un triplex montréalais sous la neige. Un escalier turquoise monte jusqu’à une porte illuminée sous un arc arabe.', 'مجسّم من الطين لبيت مونتريالي تحت الثلج، يصعد درجه الفيروزي إلى باب مضيء تحت قوس عربي.'],
-
   probH: ['Ever caught yourself thinking this?', 'Vous vous êtes déjà dit ça?', 'هل خطر لكم هذا من قبل؟'],
   p1: ['All the letters look the same to me.', 'Pour moi, toutes les lettres se ressemblent.', 'كل الحروف تبدو لي متشابهة.'], 'p1@child': ['She understands her grandmother, but answers in French.', 'Elle comprend sa grand-mère, mais répond en français.', 'تفهم جدّتها، لكنها تجيب بالفرنسية.'],
   p2: ['My in-laws talk at dinner. I smile and nod.', 'Ma belle-famille jase au souper. Moi, je souris.', 'أصهاري يتحدثون على العشاء، وأنا أبتسم فقط.'], 'p2@child': ['I want him to read it, not just repeat it.', 'Je veux qu’il le lise, pas juste qu’il répète.', 'أريده أن يقرأ، لا أن يردّد فقط.'],
   p3: ['I tried an app. I still can’t read a sign.', 'J’ai essayé une appli. Je ne lis toujours pas une affiche.', 'جرّبت تطبيقًا، وما زلت لا أقرأ لافتة.'], 'p3@child': ['I can’t teach it myself.', 'Je ne peux pas le lui enseigner moi-même.', 'لا أستطيع أن أعلّمه بنفسي.'],
   probEnd: ['Reading starts with three letters. Try them now.', 'La lecture commence par trois lettres. Essayez-les tout de suite.', 'القراءة تبدأ بثلاثة حروف. جرّبوها الآن.'],
   'probEnd@child': ['Reading starts with three letters. Try them together.', 'La lecture commence par trois lettres. Essayez-les ensemble.', 'القراءة تبدأ بثلاثة حروف. جرّبوها معًا.'],
-
   wH: ['Read your first Arabic word in a minute', 'Lisez votre premier mot arabe en une minute', 'أول كلمة عربية في دقيقة'],
   wIntro: ['Free, right here, no sign-up. Arabic runs from right to left, so begin with the block on the right.', 'Gratuit, ici même, sans inscription. L’arabe se lit de droite à gauche : commencez par le bloc de droite.', 'مجانًا وهنا، دون تسجيل. إن كنتم تقرؤون العربية فجرّبوها مع شخص لا يقرؤها. نبدأ من المكعب الأيمن.'],
   w1: ['Tap the three letters', 'Touchez les trois lettres', 'المسوا الحروف الثلاثة'], w2: ['Slide them together', 'Rapprochez-les', 'قرّبوها بعضها من بعض'], w3: ['Find the word', 'Trouvez le mot', 'جدوا الكلمة'],
-  wStep: ['Part {n} of 3', 'Partie {n} de 3', 'الجزء {n} من 3'],
   wTap: ['Tap a block to meet its letter.', 'Touchez un bloc pour découvrir sa lettre.', 'المسوا مكعبًا للتعرّف على حرفه.'],
   wBlock: ['Letter {n} of 3', 'Lettre {n} de 3', 'الحرف {n} من 3'],
   lb: ['<b>ba</b> sounds like the b in “bread”. Its mark: one dot below.', '<b>ba</b> se prononce comme le b de « bain ». Son signe : un point en dessous.', '<b>الباء</b>: نقطة واحدة تحت الحرف.'],
@@ -978,7 +896,6 @@ const STR = {
   wTime: ['It took you {s} seconds.', 'Ça vous a pris {s} secondes.', 'الوقت بالثواني: {s}.'],
   wDoneP: ['Three letters down, 25 to go. The class takes it from here.', 'Trois lettres connues, encore 25. Le cours prend la suite.', 'ثلاثة حروف، وبقي 25. والدورة تكمل الطريق.'],
   wAgain: ['Do it again', 'Recommencer', 'من جديد'],
-
   sH: ['Every step is something you can do', 'Chaque marche, c’est une chose que vous savez faire', 'كل درجة مهارة جديدة'],
   sIntro: ['This is the usual order for learning to read Arabic. The centre sets the exact plan for each class.', 'C’est l’ordre habituel pour apprendre à lire l’arabe. Le centre fixe le plan exact de chaque cours.', 'هذا هو الترتيب المعتاد لتعلّم القراءة بالعربية، والمركز يحدّد الخطة الدقيقة لكل صف.'],
   s1: ['Know the letters', 'Reconnaître les lettres', 'معرفة الحروف'], s1p: ['There are 28. Many come in families that share a shape and differ only by their dots.', 'Il y en a 28. Plusieurs forment des familles : même forme, seuls les points changent.', 'عددها 28، وكثير منها عائلات تتشابه في الشكل ولا تفرّقها إلا النقاط.'],
@@ -987,7 +904,6 @@ const STR = {
   s3: ['Sound out a word', 'Déchiffrer un mot', 'قراءة كلمة'], s3p: ['With the vowel marks printed, you can read a word you have never seen before.', 'Quand les voyelles sont imprimées, vous pouvez lire un mot jamais vu.', 'مع الحركات يمكن قراءة كلمة لم تروها من قبل.'],
   s4: ['Say who you are', 'Dire qui vous êtes', 'التعريف بالنفس'], s4p: ['A greeting, your name, where you live.', 'Une salutation, votre nom, où vous habitez.', 'التحية، والاسم، ومكان السكن.'], s4t: ['marhaban, ismi Maryam: hello, my name is Maryam', 'marhaban, ismi Maryam : bonjour, je m’appelle Maryam', ''],
   s5: ['Read a line on your own', 'Lire une ligne sans aide', 'قراءة سطر كامل'], s5p: ['A sign, a message, a line in a book. Nobody reads it to you.', 'Une affiche, un message, une ligne dans un livre. Personne ne vous la lit.', 'لافتة أو رسالة أو سطر في كتاب، من دون أن يقرأه لكم أحد.'],
-
   prH: ['$15 a session', '15 $ la séance', '15 دولارًا للحصة'],
   prP: ['You pay only for the sessions you come to. How many do you want to count?', 'Vous payez seulement les séances auxquelles vous assistez. Combien voulez-vous en compter?', 'تدفعون فقط عن الحصص التي تحضرونها. كم حصة نحسب؟'],
   prCount: ['Number of sessions', 'Nombre de séances', 'عدد الحصص'],
@@ -999,7 +915,6 @@ const STR = {
   kPlace: ['Place', 'Lieu', 'المكان'], kWho: ['Teachers', 'Enseignants', 'المعلمون'], vWho: ['Bashar Mashnouk and the centre’s Arabic teachers.', 'Bashar Mashnouk et les enseignants d’arabe du centre.', 'بشار مشنوك ومعلمو العربية في المركز.'], 'vWho@child': ['The centre’s native Arabic teachers.', 'Les enseignants du centre, de langue maternelle arabe.', 'معلمو المركز، ولغتهم الأم العربية.'],
   kTime: ['Class time', 'Heure du cours', 'وقت الحصة'], vTime: ['6:00 to 8:00 PM, two hours, in person.', 'De 18 h à 20 h, deux heures, en personne.', 'من 6 إلى 8 مساءً، ساعتان، حضوريًا.'], 'vTime@child': ['Monday to Friday 8:00 AM to 4:00 PM, up to 6:00 PM. Fridays 7:30 AM to 6:00 PM.', 'Du lundi au vendredi de 8 h à 16 h, jusqu’à 18 h. Le vendredi de 7 h 30 à 18 h.', 'من الإثنين إلى الجمعة من 8 صباحًا إلى 4 عصرًا، وحتى 6 مساءً. والجمعة من 7:30 صباحًا إلى 6 مساءً.'],
   prAsk: ['Places in each group are limited. Want the exact number, or your start date? Ask on the phone: {tel}', 'Les places sont limitées dans chaque groupe. Pour le nombre exact ou votre date de début, appelez le {tel}', 'الأماكن محدودة في كل مجموعة. لمعرفة العدد أو تاريخ البداية اتصلوا على {tel}'],
-
   dH: ['What might be holding you back', 'Ce qui vous retient peut-être', 'ما الذي قد يمنعكم؟'],
   d1: ['I don’t know a single letter.', 'Je ne connais aucune lettre.', 'لا أعرف حرفًا واحدًا.'], a1: ['Good, that is the starting line. The class exists for people who don’t speak Arabic.', 'Parfait, c’est le point de départ. Le cours existe pour les gens qui ne parlent pas arabe.', 'هذه هي نقطة البداية. الدورة موجودة لمن لا يتكلم العربية.'],
   d2: ['I’m not Arab, and I’m not Muslim.', 'Je ne suis ni arabe ni de confession musulmane.', 'لست عربيًا ولا مسلمًا.'], a2: ['The class has two published conditions: you are 16 or older, and you don’t speak Arabic. The form asks nothing about origin or religion. The centre does list Quran reading alongside other texts, so if the balance matters to you, ask before you register.', 'Le cours a deux conditions affichées : avoir 16 ans ou plus et ne pas parler arabe. Le formulaire ne demande ni origine ni religion. Le centre mentionne la lecture du Coran à côté d’autres textes. Si la proportion compte pour vous, posez la question avant de vous inscrire.', 'للدورة شرطان معلنان: 16 سنة فأكثر، وعدم التحدث بالعربية. لا يسأل النموذج عن الأصل أو الدين. ويذكر المركز قراءة القرآن إلى جانب نصوص أخرى، فإن كانت النسبة تهمّكم فاسألوا قبل التسجيل.'],
@@ -1009,53 +924,26 @@ const STR = {
   d6: ['What about my kids?', 'Et mes enfants?', 'وماذا عن أطفالي؟'], a6: ['Children aged 6 to 14 have their own course, also $15 a session.', 'Les enfants de 6 à 14 ans ont leur propre cours, aussi à 15 $ la séance.', 'للأطفال من 6 إلى 14 سنة برنامج خاص بهم، وسعره أيضًا 15 دولارًا للحصة.'], d6b: ['Show me the children’s course', 'Voir le cours pour enfants', 'عرض برنامج الأطفال'],
   'd1@child': ['My child doesn’t know one letter.', 'Mon enfant ne connaît aucune lettre.', 'طفلي لا يعرف أي حرف.'], 'a1@child': ['“Nothing yet” is the first answer in the form. The cohorts begin at beginner level.', '« Rien encore » est la première réponse du formulaire. Les cohortes commencent au niveau débutant.', '«لا شيء بعد» هو الجواب الأول في النموذج، والمجموعات تبدأ من مستوى المبتدئين.'],
   'd2@child': ['We don’t speak Arabic at home.', 'On ne parle pas arabe à la maison.', 'لا نتكلم العربية في البيت.'], 'a2@child': ['You can still register. Tell the centre what your child knows today, and it suggests the cohort.', 'Vous pouvez quand même l’inscrire. Dites au centre ce que votre enfant sait aujourd’hui, et il propose la cohorte.', 'يمكنكم التسجيل رغم ذلك. أخبروا المركز بما يعرفه طفلكم اليوم ليقترح المجموعة.'],
-  'd3@child': ['Our week is already packed.', 'Notre semaine est déjà pleine.', 'أسبوعنا مزدحم.'], 'a3@child': ['Tick the days that could work. The centre replies with the cohort and its day, and you decide then.', 'Cochez les jours possibles. Le centre répond avec la cohorte et son jour, et vous décidez à ce moment-là.', 'اختاروا الأيام الممكنة. يردّ المركز بالمجموعة ويومها، ثم تقرّرون.'],
+  'd3@child': ['Our week is already packed.', 'Notre semaine est déjà pleine.', 'أسبوعنا مزدحم.'], 'a3@child': ['The centre replies with the cohort and its day, and you decide then. Sending a registration costs nothing.', 'Le centre répond avec la cohorte et son jour, et vous décidez à ce moment-là. Envoyer une inscription ne coûte rien.', 'يردّ المركز بالمجموعة ويومها، ثم تقرّرون. وإرسال التسجيل مجاني.'],
   'd4@child': ['What will it really cost?', 'Combien ça coûte vraiment?', 'كم ستكون التكلفة فعلًا؟'],
-  'd5@child': ['What do you want to know about my child?', 'Que voulez-vous savoir sur mon enfant?', 'ماذا تريدون أن تعرفوا عن طفلي؟'], 'a5@child': ['Age and level. Not the name, not the school. You register, and the centre contacts only you.', 'L’âge et le niveau. Ni le nom, ni l’école. C’est vous qui l’inscrivez, et le centre ne communique qu’avec vous.', 'العمر والمستوى فقط، لا الاسم ولا المدرسة. أنتم من يسجّل، والمركز يتواصل معكم وحدكم.'],
+  'd5@child': ['What do you want to know about my child?', 'Que voulez-vous savoir sur mon enfant?', 'ماذا تريدون أن تعرفوا عن طفلي؟'], 'a5@child': ['Their name, date of birth, and whether they are a girl or a boy, because some groups are separate. Not the school. The centre contacts only you.', 'Son nom, sa date de naissance et si c’est une fille ou un garçon, car certains groupes sont séparés. Pas son école. Le centre ne communique qu’avec vous.', 'الاسم وتاريخ الميلاد وهل هو ولد أم بنت، لأن بعض المجموعات منفصلة. لا المدرسة. والمركز يتواصل معكم وحدكم.'],
   'd6@child': ['Is there a class for me too?', 'Y a-t-il un cours pour moi aussi?', 'هل توجد دورة لي أيضًا؟'], 'a6@child': ['Yes. Arabic for Non-Speakers starts at 16 and is also $15 a session.', 'Oui. Le cours d’arabe pour non-arabophones commence à 16 ans, aussi à 15 $ la séance.', 'نعم. دورة العربية لغير الناطقين بها تبدأ من 16 سنة، وسعرها أيضًا 15 دولارًا للحصة.'], 'd6b@child': ['Show me the adult class', 'Voir le cours pour adultes', 'عرض دورة الكبار'],
-
   cH: ['Check us before you register', 'Vérifiez avant de vous inscrire', 'تحقّقوا قبل التسجيل'],
   cAddr: ['See the address on a map', 'Voir l’adresse sur la carte', 'عرض العنوان على الخريطة'], cTel: ['Call and ask a person', 'Appeler et parler à quelqu’un', 'اتصلوا واسألوا'], cSite: ['Compare with the centre’s website', 'Comparer avec le site du centre', 'قارنوا بموقع المركز'],
   progH: ['Everything the centre publishes', 'Tout ce que le centre affiche', 'كل برامج المركز المعلنة'], thP: ['Program', 'Programme', 'البرنامج'], thA: ['Ages', 'Âge', 'العمر'], thC: ['Price', 'Prix', 'السعر'],
   g1: ['Arabic for Non-Speakers', 'Arabe pour non-arabophones', 'العربية لغير الناطقين بها'], g2: ['Youth Arabic Immersion', 'Immersion arabe jeunesse', 'الانغماس في العربية لليافعين'], g3: ['Cybersecurity Fundamentals, 6 weeks. The fall 2026 term has ended.', 'Notions de base en cybersécurité, 6 semaines. La session d’automne 2026 est terminée.', 'أساسيات الأمن السيبراني، 6 أسابيع. انتهت دورة خريف 2026.'], g4: ['Homeschool Support Hub', 'Soutien à l’école-maison', 'دعم التعليم المنزلي'], g5: ['Chess for beginners, boys, 8 weeks. The fall 2026 term has ended.', 'Échecs pour débutants, garçons, 8 semaines. La session d’automne 2026 est terminée.', 'شطرنج للمبتدئين، للأولاد، 8 أسابيع. انتهت دورة خريف 2026.'],
   c15: ['$15 a session', '15 $ la séance', '15 دولارًا للحصة'], c150: ['$150', '150 $', '150 دولارًا'], c120: ['$120', '120 $', '120 دولارًا'], cFlex: ['Flexible plans', 'Formules flexibles', 'خطط مرنة'], cAsk: ['Ask', 'À demander', 'يُسأل عنه'],
-
+  wayH: ['Three short steps', 'Trois courtes étapes', 'ثلاث خطوات قصيرة'],
+  way1: ['Write your email. We send you 6 numbers, so there is no password.', 'Écrivez votre courriel. Nous vous envoyons 6 chiffres : aucun mot de passe.', 'اكتبوا بريدكم الإلكتروني، فنرسل إليكم 6 أرقام. لا حاجة إلى كلمة مرور.'],
+  way2: ['Say who is learning, and choose the course.', 'Dites qui va apprendre et choisissez le cours.', 'اذكروا من سيتعلّم واختاروا الدورة.'],
+  way3: ['The centre answers by email and on your page.', 'Le centre vous répond par courriel et sur votre page.', 'يجيبكم المركز بالبريد الإلكتروني وعلى صفحتكم.'],
+  wayN: ['Under 18, a parent or guardian creates the page.', 'Avant 18 ans, un parent ou tuteur crée la page.', 'قبل سنّ 18، يُنشئ الصفحة أحد الوالدين أو الوصي.'],
   rH: ['Register', 'Inscription', 'التسجيل'],
-  rP: ['Five short steps. The centre replies to confirm your day and first session.', 'Cinq courtes étapes. Le centre vous répond pour confirmer le jour et la première séance.', 'خمس خطوات قصيرة، ثم يردّ المركز لتأكيد اليوم والحصة الأولى.'],
-  step: ['Step {n} of 5', 'Étape {n} de 5', 'الخطوة {n} من 5'],
-  q1: ['Who is going to learn?', 'Qui va apprendre?', 'من سيتعلّم؟'], o_me: ['Me', 'Moi', 'أنا'], o_meS: ['I’m 16 or older', 'J’ai 16 ans ou plus', 'عمري 16 سنة أو أكثر'], o_child: ['My child', 'Mon enfant', 'طفلي'], o_childS: ['6 to 14. A parent or guardian fills this in.', '6 à 14 ans. Un parent ou tuteur remplit ce formulaire.', 'من 6 إلى 14 سنة، ويملأ النموذج أحد الوالدين أو الوصي.'],
-  q1n: ['Aged 15, or under 6? No published course fits those ages. Call {tel}.', '15 ans, ou moins de 6 ans? Aucun cours affiché ne couvre ces âges. Appelez le {tel}.', 'العمر 15 سنة أو أقل من 6؟ لا يوجد برنامج معلن لهذا العمر. اتصلوا على {tel}.'],
-  q2: ['How much Arabic do you have today?', 'Où en êtes-vous en arabe aujourd’hui?', 'ما مستواكم في العربية اليوم؟'], q2c: ['Your child’s age and level', 'L’âge et le niveau de votre enfant', 'عمر طفلكم ومستواه'],
-  l_none: ['None, not one letter', 'Aucun, pas une lettre', 'لا أعرف أي حرف'], l_some: ['I know a few letters', 'Je connais quelques lettres', 'أعرف بعض الحروف'], l_read: ['I can read slowly', 'Je lis lentement', 'أقرأ ببطء'], l_speak: ['I understand some, but can’t read', 'Je comprends un peu, mais je ne lis pas', 'أفهم قليلًا ولا أقرأ'],
-  ageL: ['Child’s age', 'Âge de l’enfant', 'عمر الطفل'], ageP: ['Choose an age', 'Choisir l’âge', 'اختيار العمر'], ageY: ['{n} years', '{n} ans', '{n} سنوات'], ageY2: ['{n} years', '{n} ans', '{n} سنة'], lvlL: ['What can they do in Arabic today?', 'Que sait-il ou sait-elle faire en arabe aujourd’hui?', 'ماذا يعرف طفلكم بالعربية اليوم؟'],
-  k_none: ['Nothing yet', 'Rien encore', 'لا شيء بعد'], k_some: ['Knows some letters', 'Connaît quelques lettres', 'يعرف بعض الحروف'], k_read: ['Reads slowly', 'Lit lentement', 'يقرأ ببطء'], k_speak: ['Speaks or understands, doesn’t read', 'Parle ou comprend, mais ne lit pas', 'يتكلم أو يفهم، ولا يقرأ'],
-  q3: ['Which class day?', 'Quel jour de cours?', 'أي يوم؟'], q3c: ['Which days could work?', 'Quels jours seraient possibles?', 'ما الأيام الممكنة؟'], q3cH: ['Tick all that fit. This is not a booking yet.', 'Cochez tout ce qui convient. Ce n’est pas encore une réservation.', 'اختاروا كل ما يناسب. هذا ليس حجزًا بعد.'],
-  dy_sun: ['Sundays, men’s class, 6:00 to 8:00 PM', 'Dimanche, cours des hommes, de 18 h à 20 h', 'الأحد، صف الرجال، من 6 إلى 8 مساءً'], dy_thu: ['Thursdays, women’s class, 6:00 to 8:00 PM', 'Jeudi, cours des femmes, de 18 h à 20 h', 'الخميس، صف النساء، من 6 إلى 8 مساءً'], dy_no: ['My day doesn’t work for me', 'Le jour prévu ne me convient pas', 'اليوم المحدد لا يناسبني'], dy_noS: ['The centre can tell you what else is possible.', 'Le centre pourra vous dire ce qui est possible.', 'يمكن للمركز أن يخبركم بالبدائل.'],
-  dyNext: ['Next session: {d}', 'Prochaine séance : {d}', 'الحصة القادمة: {d}'], dyConf: ['The centre confirms which date you start.', 'Le centre confirme votre date de début.', 'يؤكد المركز تاريخ البداية.'],
-  da_wk: ['Monday to Friday', 'Du lundi au vendredi', 'من الإثنين إلى الجمعة'], da_fri: ['Fridays only, ages 8–14', 'Le vendredi seulement, 8 à 14 ans', 'الجمعة فقط، من 8 إلى 14 سنة'], da_other: ['Another time', 'Un autre moment', 'وقت آخر'],
-  q4: ['How can the centre reach you?', 'Comment le centre peut-il vous joindre?', 'كيف يتواصل معكم المركز؟'], q4c: ['And you, the parent or guardian?', 'Et vous, le parent ou tuteur?', 'وأنتم، الوالد أو الوصي؟'], q4cH: ['We don’t need your child’s name here.', 'Pas besoin du nom de votre enfant ici.', 'لا نحتاج إلى اسم طفلكم هنا.'],
-  nameL: ['Your full name', 'Votre nom complet', 'الاسم الكامل'], byL: ['Reply to me by', 'Me répondre par', 'وسيلة الرد'], byPhone: ['Phone', 'Téléphone', 'الهاتف'], byEmail: ['Email', 'Courriel', 'البريد الإلكتروني'],
-  phoneL: ['Phone number', 'Numéro de téléphone', 'رقم الهاتف'], phoneH: ['Any format is fine', 'Tous les formats sont acceptés', 'أي صيغة مقبولة'], emailL: ['Email address', 'Adresse courriel', 'البريد الإلكتروني'], did: ['Did you mean {e}?', 'Vouliez-vous dire {e}?', 'هل تقصدون {e}؟'],
-  consent: ['I agree that Avenir Souriant uses these details to answer me about this registration.', 'J’accepte qu’Avenir Souriant utilise ces renseignements pour me répondre au sujet de cette inscription.', 'أوافق على أن يستخدم Avenir Souriant هذه المعلومات للرد عليّ بشأن هذا التسجيل.'],
-  'consent@child': ['I am this child’s parent or guardian, and I agree that Avenir Souriant uses these details to answer me about this registration.', 'Je suis le parent ou le tuteur de cet enfant et j’accepte qu’Avenir Souriant utilise ces renseignements pour me répondre au sujet de cette inscription.', 'أنا أحد والدي هذا الطفل أو الوصي عليه، وأوافق على أن يستخدم Avenir Souriant هذه المعلومات للرد عليّ بشأن هذا التسجيل.'],
-  privL: ['How we use your information', 'Comment nous utilisons vos renseignements', 'كيف نستخدم معلوماتكم'], privF: ['Privacy', 'Confidentialité', 'الخصوصية'],
-  privH: ['What happens to my details?', 'Que deviennent mes renseignements?', 'ماذا يحدث لمعلوماتي؟'],
-  privP: ['They are used to answer this request and nothing else. You can ask to see, correct or delete them, or take back your agreement, by calling {tel}. Until you send the form, your answers stay on this device. Your name and contact details are forgotten when you close the tab.', 'Ils servent à répondre à cette demande et à rien d’autre. Vous pouvez demander à les voir, à les corriger ou à les supprimer, ou retirer votre accord, en appelant le {tel}. Avant l’envoi, vos réponses restent sur cet appareil. Votre nom et vos coordonnées sont oubliés à la fermeture de l’onglet.', 'تُستخدم للرد على هذا الطلب فقط. يمكنكم طلب الاطلاع عليها أو تصحيحها أو حذفها، أو سحب موافقتكم، بالاتصال على {tel}. وقبل الإرسال تبقى إجاباتكم على هذا الجهاز، ويُنسى الاسم ووسيلة التواصل عند إغلاق الصفحة.'],
-  req: ['Every question needs an answer.', 'Toutes les questions sont obligatoires.', 'جميع الأسئلة مطلوبة.'],
-  next: ['Continue', 'Continuer', 'متابعة'], back: ['Back', 'Retour', 'رجوع'], toReview: ['Save and review', 'Enregistrer et vérifier', 'حفظ ومراجعة'],
-  q5: ['Check your answers', 'Vérifiez vos réponses', 'مراجعة الإجابات'], edit: ['Change', 'Modifier', 'تعديل'], rvWho: ['Learner', 'Élève', 'المتعلّم'], rvLevel: ['Level', 'Niveau', 'المستوى'], rvDay: ['Day', 'Jour', 'اليوم'], rvContact: ['Contact', 'Coordonnées', 'التواصل'], rvPrice: ['Price', 'Prix', 'السعر'],
-  send: ['Send my registration', 'Envoyer mon inscription', 'إرسال التسجيل'], sending: ['Sending…', 'Envoi en cours…', 'جارٍ الإرسال…'], retry: ['Try again', 'Réessayer', 'إعادة المحاولة'],
-  eWho: ['Choose who is going to learn.', 'Choisissez qui va apprendre.', 'اختاروا من سيتعلّم.'], eLevel: ['Choose the answer closest to today.', 'Choisissez la réponse la plus proche.', 'اختاروا الجواب الأقرب.'], eAge: ['Choose your child’s age.', 'Choisissez l’âge de votre enfant.', 'اختاروا عمر الطفل.'], eDay: ['Choose a day, or tell us it doesn’t work.', 'Choisissez un jour ou dites qu’il ne convient pas.', 'اختاروا يومًا أو اذكروا أنه لا يناسبكم.'], eDays: ['Tick at least one.', 'Cochez au moins une case.', 'اختاروا خيارًا واحدًا على الأقل.'],
-  eName: ['Enter your name so the centre knows who to ask for.', 'Entrez votre nom pour que le centre sache qui demander.', 'اكتبوا الاسم ليعرف المركز من يخاطب.'], ePhone0: ['Enter a phone number.', 'Entrez un numéro de téléphone.', 'اكتبوا رقم الهاتف.'], ePhone: ['This number has {n} digits. A Canadian number has 10, with the area code.', 'Ce numéro a {n} chiffres. Un numéro canadien en a 10, avec l’indicatif régional.', 'عدد أرقام هذا الرقم {n}. الرقم الكندي من 10 أرقام مع رمز المنطقة.'], eEmail0: ['Enter an email address.', 'Entrez une adresse courriel.', 'اكتبوا البريد الإلكتروني.'], eEmail: ['An email address looks like name@example.com.', 'Une adresse courriel ressemble à nom@exemple.com.', 'صيغة البريد الإلكتروني: name@example.com.'], eConsent: ['Tick the box so the centre is allowed to reply.', 'Cochez la case pour que le centre puisse vous répondre.', 'ضعوا علامة في المربع ليتمكّن المركز من الرد.'],
-  offline: ['You are offline. Your answers are safe on this device. Reconnect, then try again.', 'Vous êtes hors ligne. Vos réponses sont conservées sur cet appareil. Reconnectez-vous, puis réessayez.', 'لا يوجد اتصال بالإنترنت. إجاباتكم محفوظة على هذا الجهاز. أعيدوا الاتصال ثم حاولوا مجددًا.'], online: ['You are back online. You can send it now.', 'Vous êtes de nouveau en ligne. Vous pouvez envoyer.', 'عاد الاتصال. يمكنكم الإرسال الآن.'], failed: ['That didn’t go through. Nothing is lost. Try again, or call {tel}.', 'L’envoi n’a pas fonctionné. Rien n’est perdu. Réessayez ou appelez le {tel}.', 'لم يتم الإرسال، ولم يُفقد شيء. حاولوا مجددًا أو اتصلوا على {tel}.'],
-  restored: ['Your earlier answers are still here.', 'Vos réponses précédentes sont toujours là.', 'إجاباتكم السابقة ما زالت هنا.'], clear: ['Clear them', 'Les effacer', 'مسحها'], cleared: ['Answers cleared.', 'Réponses effacées.', 'تم مسح الإجابات.'], undo: ['Undo', 'Annuler', 'تراجع'],
-  okH: ['Thank you, {name}', 'Merci, {name}', 'شكرًا، {name}'],
-  okNext: ['What happens next', 'La suite', 'الخطوات التالية'], ok1p: ['The centre calls you at {c} to confirm the day and the first session.', 'Le centre vous appelle au {c} pour confirmer le jour et la première séance.', 'يتصل بكم المركز على {c} لتأكيد اليوم والحصة الأولى.'], ok1e: ['The centre writes to {c} to confirm the day and the first session.', 'Le centre vous écrit à {c} pour confirmer le jour et la première séance.', 'يراسلكم المركز على {c} لتأكيد اليوم والحصة الأولى.'], ok2: ['You come to 1325 Rue Cartier, Saint-Laurent.', 'Vous venez au 1325, rue Cartier, Saint-Laurent.', 'تأتون إلى ‎1325 Rue Cartier‎، سان لوران.'], ok3: ['Until then, one question. Can you still read this?', 'D’ici là, une question. Pouvez-vous encore lire ceci?', 'وحتى ذلك الحين: هل يقرأ المتعلّم هذه الكلمة؟'], okReveal: ['Show the answer', 'Voir la réponse', 'إظهار الجواب'], okAns: ['bayt, house', 'bayt, maison', 'بَيْت'],
-  okMore: ['Register another person', 'Inscrire une autre personne', 'تسجيل شخص آخر'],
-
+  rP: ['Make your family’s page once, then register anyone from it. The centre replies to confirm the day and the first session.', 'Créez la page de votre famille une seule fois, puis inscrivez-y qui vous voulez. Le centre vous répond pour confirmer le jour et la première séance.', 'أنشئوا صفحة عائلتكم مرة واحدة ثم سجّلوا منها من تريدون. ويردّ المركز لتأكيد اليوم والحصة الأولى.'],
+  privF: ['Privacy', 'Confidentialité', 'الخصوصية'],
   fH: ['Smaller questions', 'Petites questions', 'أسئلة سريعة'],
   x1: ['Do I pay now?', 'Est-ce que je paie maintenant?', 'هل أدفع الآن؟'], y1: ['No. This page takes no payment. Ask the centre how to pay when it contacts you.', 'Non. Cette page ne prend aucun paiement. Demandez au centre comment payer quand il vous contacte.', 'لا. لا دفع في هذه الصفحة. اسألوا المركز عن طريقة الدفع عندما يتواصل معكم.'],
-  x2: ['Can I register two children?', 'Puis-je inscrire deux enfants?', 'هل يمكنني تسجيل طفلين؟'], y2: ['Yes. Send the form once for each child. Your own details stay filled in.', 'Oui. Envoyez le formulaire une fois par enfant. Vos coordonnées restent remplies.', 'نعم. أرسلوا النموذج مرة لكل طفل، وتبقى معلوماتكم مكتوبة.'],
+  x2: ['Can I register two children?', 'Puis-je inscrire deux enfants?', 'هل يمكنني تسجيل طفلين؟'], y2: ['Yes. Add each child to your family’s page. You write your own details only once.', 'Oui. Ajoutez chaque enfant à la page de votre famille. Vous n’écrivez vos coordonnées qu’une fois.', 'نعم. أضيفوا كل طفل إلى صفحة عائلتكم، وتكتبون معلوماتكم مرة واحدة فقط.'],
   x3: ['Why do men and women have different days?', 'Pourquoi des jours différents pour les hommes et les femmes?', 'لماذا يختلف يوم الرجال عن يوم النساء؟'], y3: ['That is how the centre schedules this course: Sundays for men, Thursdays for women.', 'C’est ainsi que le centre organise ce cours : dimanche pour les hommes, jeudi pour les femmes.', 'هكذا ينظّم المركز هذه الدورة: الأحد للرجال والخميس للنساء.'],
   x4: ['I’m 15. Which course is mine?', 'J’ai 15 ans. Quel cours est pour moi?', 'عمري 15 سنة، فأي برنامج يناسبني؟'], y4: ['Neither published age range includes 15. Call {tel} and ask.', 'Aucun des deux groupes d’âge affichés ne comprend 15 ans. Appelez le {tel}.', 'لا تشمل الفئتان المعلنتان عمر 15 سنة. اتصلوا على {tel} للسؤال.'],
   zH: ['The first step is the lowest one', 'La première marche est la plus basse', 'أول درجة هي الأسهل'], 'zH@child': ['The first step is the lowest one', 'La première marche est la plus basse', 'أول درجة هي الأسهل'],
@@ -1063,19 +951,6 @@ const STR = {
   ftIll: ['The clay house is an illustration, not the school building.', 'La maison en argile est une illustration, pas l’édifice de l’école.', 'البيت الطيني رسم توضيحي وليس مبنى المدرسة.'],
   bar: ['$15 a session', '15 $ la séance', '15 دولارًا للحصة'], barCta: ['Register', 'M’inscrire', 'التسجيل'], 'barCta@child': ['Register my child', 'Inscrire mon enfant', 'تسجيل طفلي']
 };
-
-/* Sends the registration to /api/class-request/, which checks it again and emails the centre.
- * Rejects with .code = 'offline' | 'timeout' | 'server'; the page then keeps the answers and shows "Try again". */
-async function submitRegistration(payload) {
-  const fail = code => Object.assign(new Error(code), { code });
-  if (navigator.onLine === false) throw fail('offline');
-  let res;
-  try {
-    res = await fetch('/api/class-request/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-  } catch (e) { throw fail(navigator.onLine === false ? 'offline' : 'server'); }
-  if (!res.ok) throw fail('server');
-  return { ok: true };
-}
 
 (() => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -1085,8 +960,6 @@ const store = (area, k, v) => { try { const s = window[area]; if (v === undefine
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* Times, price, teacher and discount: avenirsouriant.com program pages, read 2026-12-23. */
-/* Real next sessions, ISO dates, e.g. { sun: '2027-01-10', thu: '2027-01-14' }. Shown in the day step only while in the future. */
-const NEXT_SESSION = { sun: null, thu: null };
 
 /* ---------- address: #anchor&lang=fr&for=child&v=b&utm_source=instagram ---------- */
 function parseHash() {
@@ -1125,24 +998,15 @@ function paint() {
   app.lang = document.documentElement.lang = lang; app.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.title = t('title').replace(/<[^>]+>/g, '');
   $$('[data-t]').forEach(e => { e.innerHTML = t(e.dataset.t); });
-  $$('[data-tx]').forEach(e => { const [m, c] = e.dataset.tx.split('|'); e.innerHTML = S.who === 'child' ? STR[c][LANGS.indexOf(lang)] : t(m, null, 'me'); });
   $$('[data-ta]').forEach(e => e.setAttribute('aria-label', t(e.dataset.ta)));
   $$('[data-talt]').forEach(e => { e.alt = t(e.dataset.talt); });
   $$('.langs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $$('.switch button').forEach(b => b.setAttribute('aria-pressed', b.dataset.aud === aud));
-  $$('[data-next]').forEach(e => { const d = nextDate(+e.dataset.next); e.textContent = d ? t('dyNext', { d }) : ''; });
-  $('#age').innerHTML = `<option value="">${t('ageP')}</option>` + [6,7,8,9,10,11,12,13,14].map(n => `<option value="${n}">${t(n > 10 ? 'ageY2' : 'ageY', { n })}</option>`).join('');
-  $('#age').value = S.age || '';
-  sum(); drawLab(); drawForm(); frame();
-}
-function nextDate(day) {
-  const iso = NEXT_SESSION[day === 0 ? 'sun' : 'thu'], d = iso && new Date(iso + 'T23:00'); if (!d || d < new Date()) return '';
-  return new Intl.DateTimeFormat({ en: 'en-CA', fr: 'fr-CA', ar: 'ar-u-nu-latn' }[lang], { weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+  sum(); drawLab(); frame();
 }
 function setLang(l) { if (l === lang) return; lang = l; P.lang = l; store('localStorage', 'as_lang', l); writeHash(parseHash().at); paint(); track('language_changed', { language: l }); }
 function setAud(a, from) {
   if (a === aud) return; aud = a; P.for = a; store('localStorage', 'as_aud', a);
-  if (!S.whoTouched) { S.who = a; syncInputs(); }
   writeHash(parseHash().at); paint(); track('audience_switched', { audience: a, from });
 }
 $$('.langs button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
@@ -1246,174 +1110,26 @@ const io = new IntersectionObserver(es => {
 });
 [$('#hero-cta'), $('#register'), $('#end')].forEach(e => io.observe(e));
 
-/* ---------- registration form ---------- */
-const form = $('#form'), nextB = $('#next'), backB = $('#back'), sendB = $('#send'), status = $('#status');
-const BLANK = { who: '', whoTouched: false, level: '', age: '', clevel: '', day: '', days: [], name: '', by: 'phone', phone: '', email: '', consent: false };
-const S = Object.assign({}, BLANK, store('localStorage', 'as_draft') || {}, store('sessionStorage', 'as_contact') || {});
-if (!S.ts || Date.now() - S.ts > 14 * 864e5) { ['level', 'age', 'clevel', 'day', 'who'].forEach(k => S[k] = ''); S.days = []; S.whoTouched = false; }
-if (!S.whoTouched) S.who = aud;
-let step = 1, returning = false, busy = false, sent = false, subId = null, stat = null;
-S.days = S.days.filter(d => ['wk', 'fri', 'other'].includes(d));   // drafts saved before the choices changed
-const answered = () => !!(S.level || S.age || S.clevel || S.day || S.days.length || S.name || S.phone || S.email);
-function save() {
-  S.ts = Date.now();
-  const { who, whoTouched, level, age, clevel, day, days, ts } = S;
-  store('localStorage', 'as_draft', { who, whoTouched, level, age, clevel, day, days, ts });   // no personal details
-  store('sessionStorage', 'as_contact', { name: S.name, by: S.by, phone: S.phone, email: S.email });
-  store('sessionStorage', 'as_step', step);
-}
-function syncInputs() {
-  ['who', 'level', 'clevel', 'day', 'by'].forEach(n => $$(`[name=${n}]`, form).forEach(r => { r.checked = r.value === S[n]; }));
-  $$('[name=days]', form).forEach(c => { c.checked = S.days.includes(c.value); });
-  ['name', 'phone', 'email', 'age'].forEach(n => { form.elements[n].value = S[n]; }); form.elements.consent.checked = S.consent;
-}
-const digits = v => v.replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776);
-function phone(v) {                                   // forgiving: any spacing, +1, Arabic digits, extension
-  const s = digits(v).replace(/(ext|x|poste|#).*$/i, ''), d = s.replace(/\D/g, '');
-  if (/^\s*(\+|00)/.test(s) && !/^(00)?1\d{10}$/.test(d)) { const n = d.replace(/^00/, ''); return { ok: n.length >= 8 && n.length <= 15 && !/^1/.test(n), n: d.length, e164: '+' + n, show: '+' + n }; }
-  const n = d.replace(/^(00)?1(?=\d{10}$)/, '');
-  return { ok: /^[2-9]\d{9}$/.test(n), n: n.length, e164: '+1' + n, show: `(${n.slice(0, 3)}) ${n.slice(3, 6)}-${n.slice(6)}` };
-}
-const check = {
-  who: () => S.who ? '' : t('eWho'), level: () => S.level ? '' : t('eLevel'), age: () => S.age ? '' : t('eAge'), clevel: () => S.clevel ? '' : t('eLevel'),
-  day: () => S.day ? '' : t('eDay'), days: () => S.days.length ? '' : t('eDays'), name: () => S.name.trim().length > 1 ? '' : t('eName'),
-  phone: () => { if (!S.phone.trim()) return t('ePhone0'); const p = phone(S.phone); return p.ok ? '' : t('ePhone', { n: p.n }); },
-  email: () => !S.email.trim() ? t('eEmail0') : /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(S.email.trim()) ? '' : t('eEmail'),
-  consent: () => S.consent ? '' : t('eConsent')
-};
-const needs = n => n === 1 ? ['who'] : n === 2 ? (S.who === 'child' ? ['age', 'clevel'] : ['level']) : n === 3 ? [S.who === 'child' ? 'days' : 'day'] : n === 4 ? ['name', S.by, 'consent'] : [];
-const shown = new Set();
-function mark(n, show) {
-  const m = check[n](), els = $$(`[name=${n}]`, form), box = $('#e-' + n);
-  if (show === undefined ? shown.has(n) : show) {
-    m ? shown.add(n) : shown.delete(n); if (box.textContent !== m) box.innerHTML = m;
-    els.forEach(e => m ? e.setAttribute('aria-invalid', 'true') : e.removeAttribute('aria-invalid'));
-    const g = $(`[data-group=${n}]`, form); if (g) g.classList.toggle('bad', !!m); if (n === 'consent') els[0].closest('.opt').classList.toggle('bad', !!m);
-  }
-  if (['name', 'phone', 'email'].includes(n)) els[0].classList.toggle('good', !m);
-  return !m;
-}
-const okStep = n => needs(n).every(k => !check[k]());
-const maxStep = () => { for (let i = 1; i < 5; i++) if (!okStep(i)) return i; return 5; };
-function drawForm() {
-  const c = S.who === 'child';
-  $$('fieldset', form).forEach(f => { f.hidden = +f.dataset.step !== step; });
-  $$('[data-for]', form).forEach(e => { e.hidden = (e.dataset.for === 'child') !== c; });
-  $$('[data-by]', form).forEach(e => { e.hidden = e.dataset.by !== S.by; });
-  $('#prog-t').textContent = t('step', { n: step }); $$('#prog li').forEach((l, i) => l.classList.toggle('on', i < step));
-  $('.door').style.setProperty('--lit', sent ? 1 : (step - 1) / 4); $('.prog').hidden = sent;
-  backB.hidden = step === 1; nextB.hidden = step === 5; sendB.hidden = step !== 5;
-  nextB.innerHTML = t(returning ? 'toReview' : 'next');
-  sendB.innerHTML = t(busy ? 'sending' : stat && stat !== 'online' ? 'retry' : 'send'); sendB.classList.toggle('busy', busy); sendB.setAttribute('aria-disabled', busy);
-  shown.forEach(n => mark(n)); suggest();
-  if (step === 5) review();
-  status.classList.toggle('fine', stat === 'online'); const s = stat ? t(stat) : ''; if (status.innerHTML !== s) status.innerHTML = s;
-  form.hidden = sent; $('#ok').hidden = !sent; if (sent) success();
-}
-const contact = () => S.by === 'phone' ? `<bdi dir="ltr">${esc(phone(S.phone).show)}</bdi>` : `<bdi dir="ltr">${esc(S.email.trim())}</bdi>`;
-function review() {
-  const c = S.who === 'child', y = +S.age;
-  const rows = [['rvWho', 1, c ? `${t('o_child')}, ${t('ageY' + (y > 10 ? '2' : ''), { n: y })}` : `${t('o_me')}, 16+`], ['kClass', 1, t('vClass', null, S.who)],
-    ['rvLevel', 2, c ? t('k_' + S.clevel) : t('l_' + S.level)], ['rvDay', 3, c ? S.days.map(d => t('da_' + d)).join(lang === 'ar' ? '، ' : ', ') : t('dy_' + S.day)],
-    ['rvContact', 4, `${esc(S.name.trim())}<br>${contact()}`], ['rvPrice', 0, t('fPriceV')]];
-  if (c) rows[0][1] = 2;
-  $('#review').innerHTML = rows.map(([k, s, v]) => `<div><dt>${t(k)}</dt><dd>${v}</dd>${s ? `<dd class="ed"><button type="button" class="link" data-edit="${s}" aria-label="${t('edit')}: ${t(k)}">${t('edit')}</button></dd>` : ''}</div>`).join('');
-}
-function showStep(n, o = {}) {
-  step = n; stat = null; drawForm(); save();
-  if (o.hash !== false) writeHash('step-' + n, true);
-  if (o.focus !== false) { const l = $(`fieldset[data-step="${n}"] legend`); l.focus({ preventScroll: true }); const y = $('.door').getBoundingClientRect(); if (y.top < -60 || y.top > innerHeight * .5) $('.door').scrollIntoView({ block: 'start' }); }
-  track('form_step_viewed', { step: n, program: S.who });
-}
-function advance() {
-  const bad = needs(step).filter(k => !mark(k, true));
-  if (bad.length) { const e = $$(`[name=${bad[0]}]`, form)[0]; e.focus(); track('form_step_blocked', { step, fields: bad }); return; }
-  track('form_step_completed', { step, program: S.who });
-  const m = maxStep(); showStep(returning ? m : step + 1); if (m === 5 && step === 5) returning = false; drawForm();
-}
-nextB.onclick = advance;
-backB.onclick = () => showStep(step - 1);
-form.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && step < 5 && /^(INPUT|SELECT)$/.test(e.target.tagName)) { e.preventDefault(); advance(); } });
-$('#review').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) { returning = true; showStep(+b.dataset.edit); } });
-form.addEventListener('input', e => {
-  const n = e.target.name; if (!n || n === 'hp_topic') return;
-  if (n === 'days') S.days = $$('[name=days]:checked', form).map(c => c.value);
-  else if (n === 'consent') S.consent = e.target.checked;
-  else S[n] = e.target.value;
-  if (n === 'who') { S.whoTouched = true; paint(); }
-  if (n === 'by') drawForm();
-  $('#restored').hidden = $('#cleared').hidden = true;
-  if (check[n]) mark(n); save(); if (n === 'email') suggest();
-});
-form.addEventListener('focusout', e => {              // judge a field only after the person leaves it with something in it
-  const n = e.target.name; if (!['name', 'phone', 'email'].includes(n) || !S[n].trim()) return;
-  if (n === 'phone') { const p = phone(S.phone); if (p.ok) { S.phone = e.target.value = p.show; save(); } }
-  mark(n, true);
-});
-const DOM = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmal.com': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'outlok.com': 'outlook.com', 'yaho.com': 'yahoo.com', 'videotron.com': 'videotron.ca' };
-function suggest() { const [u, d] = S.email.trim().split('@'), fix = d && DOM[d.toLowerCase()], b = $('#did'); b.hidden = !fix; if (fix) { b.dataset.fix = u + '@' + fix; b.innerHTML = t('did', { e: `<bdi dir="ltr">${esc(u + '@' + fix)}</bdi>` }); } }
-$('#did').onclick = e => { S.email = form.elements.email.value = e.currentTarget.dataset.fix; save(); mark('email', true); suggest(); form.elements.email.focus(); };
-
-/* clear with undo instead of "are you sure?" */
-let bin = null;
-$('#clear').onclick = () => { bin = JSON.stringify(S); Object.assign(S, BLANK, { days: [], who: aud }); shown.clear(); syncInputs(); showStep(1, { focus: false }); $('#restored').hidden = true; $('#cleared').hidden = false; $('#undo').focus(); track('form_cleared', {}); };
-$('#undo').onclick = () => { Object.assign(S, JSON.parse(bin)); syncInputs(); $('#cleared').hidden = true; showStep(maxStep()); track('form_clear_undone', {}); };
-
-function payload() {
-  const c = S.who === 'child', p = { submissionId: subId, program: c ? 'youth-arabic-6-14' : 'arabic-non-speakers-16', registrant: c ? 'parent' : 'self',
-    learner: c ? { age: +S.age, level: S.clevel } : { level: S.level }, contact: { name: S.name.trim(), replyBy: S.by },
-    consent: { given: true, at: new Date().toISOString(), text: $('.agree span').textContent }, language: lang, source: Object.assign({ headline }, source) };
-  c ? p.days = S.days : p.day = S.day;
-  S.by === 'phone' ? p.contact.phone = phone(S.phone).e164 : p.contact.email = S.email.trim();
-  if (form.elements.hp_topic.value) p.spam = true;
-  return p;
-}
-form.addEventListener('submit', async e => {
-  e.preventDefault(); if (busy) return;
-  const m = maxStep(); if (m < 5) { showStep(m); needs(m).forEach(k => mark(k, true)); return; }
-  subId = subId || (window.crypto && crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now() + Math.random().toString(36).slice(2));
-  busy = true; stat = null; drawForm();
-  try {
-    const pl = payload();
-    await Promise.race([submitRegistration(pl), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'timeout' })), 15000))]);
-    busy = false; sent = true; subId = null;
-    track('registration_completed', { program: S.who, language: lang, headline, utm_source: source.utm_source });
-    store('localStorage', 'as_draft', null); store('sessionStorage', 'as_step', null);
-    drawForm(); writeHash('done', true); $('#ok-h').focus({ preventScroll: true }); $('.door').scrollIntoView({ block: 'start' });
-  } catch (x) { busy = false; stat = x.code === 'offline' ? 'offline' : 'failed'; drawForm(); track('registration_failed', { reason: x.code || 'unknown' }); }
-});
-addEventListener('online', () => { if (stat === 'offline') { stat = 'online'; drawForm(); } });
-function success() {
-  $('#ok-h').innerHTML = t('okH', { name: `<bdi>${esc(S.name.trim().split(/\s+/)[0])}</bdi>` });
-  $('#ok1').innerHTML = t(S.by === 'phone' ? 'ok1p' : 'ok1e', { c: contact() });
-}
-$('#reveal').onclick = e => { $('#answer').hidden = false; e.currentTarget.hidden = true; track('lesson_recalled', {}); };
+// answers kept by the form this page used to have
+store('localStorage', 'as_draft', null); store('sessionStorage', 'as_contact', null); store('sessionStorage', 'as_step', null);
 // the rest of the site opens in the language chosen here
 $$('.pv').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('as_preferred_lang', lang); } catch (e) {} }));
-$('#more').onclick = () => { sent = false; returning = false; Object.assign(S, { level: '', age: '', clevel: '', day: '', days: [], consent: false }); $('#answer').hidden = true; $('#reveal').hidden = false; shown.clear(); syncInputs(); showStep(1); };
-addEventListener('beforeunload', e => { if (!sent && (S.name || S.phone || S.email) && step > 3) { e.preventDefault(); e.returnValue = ''; } });
-
 /* ---------- navigation ---------- */
 function jump(id, focus) { const el = document.getElementById(id); if (!el) return; el.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth' }); if (focus) { const h = $('[tabindex="-1"]', el); if (h) h.focus({ preventScroll: true }); } }
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); const id = a.getAttribute('href').slice(1); writeHash(id, true); jump(id, true); });
 function route() {
   const h = parseHash(); P = Object.assign({}, h.p);
   if (LANGS.includes(P.lang) && P.lang !== lang) { lang = P.lang; paint(); }
-  if (['me', 'child'].includes(P.for) && P.for !== aud) { aud = P.for; if (!S.whoTouched) { S.who = aud; syncInputs(); } paint(); }
-  const m = /^step-(\d)$/.exec(h.at);
-  if (m) { if (sent) return; const n = Math.min(+m[1], maxStep()); if (n !== step) { showStep(n, { hash: false }); } jumpIfFar(); }
-  else if (h.at === 'register' || h.at === 'word') { if (h.at === 'register' && step !== 1 && !sent) showStep(1, { hash: false, focus: false }); jump(h.at); }
+  if (['me', 'child'].includes(P.for) && P.for !== aud) { aud = P.for; paint(); }
+  if (h.at === 'register' || h.at === 'word') jump(h.at);
 }
-function jumpIfFar() { const r = $('.door').getBoundingClientRect(); if (r.bottom < 80 || r.top > innerHeight * .8) $('.door').scrollIntoView(); }
 addEventListener('popstate', route); addEventListener('hashchange', route);
 $$('.faq details').forEach(d => d.addEventListener('toggle', () => { if (d.open) track('faq_opened', { question: d.dataset.faq }); }));
 
 /* ---------- start ---------- */
-syncInputs();
-const back = store('sessionStorage', 'as_step'); if (back) step = Math.min(+back, maxStep());
-$('#restored').hidden = !answered();
 paint();
-if (first.at && !/^step-/.test(first.at)) jump(first.at); else if (/^step-/.test(first.at)) $('.door').scrollIntoView();
+if (/^step-/.test(first.at)) first.at = 'register';   // old links into the form
+if (first.at) jump(first.at);
 writeHash(first.at === 'done' ? '' : first.at);
 track('variant_shown', { headline, language: lang, audience: aud, utm_source: source.utm_source, utm_medium: source.utm_medium, utm_campaign: source.utm_campaign });
 document.fonts && document.fonts.ready.then(frame);

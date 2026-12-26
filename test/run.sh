@@ -29,4 +29,4 @@ export SMTP_HOST=localhost SMTP_USER=test@test.ca SMTP_PASS=test CONTACT_EMAIL=c
 (cd "$work/site" && DATABASE_URL="$TEST_SITE_DB" SITE_ORIGIN=$SITE_URL GOOGLE_SIGNIN_CLIENT_ID=id GOOGLE_SIGNIN_CLIENT_SECRET=test exec node node_modules/next/dist/bin/next start -p 3811 > run.log 2>&1) & pids+=($!)
 (cd "$work/admin" && SITE=admin DATABASE_URL="postgres://avenir_admin@localhost:5544/postgres" ADMIN_ORIGIN=https://other.test,$ADMIN_URL GOOGLE_SIGNIN_CLIENT_ID=id PRETEND_GOOGLE_KEYS=http://localhost:3814 NODE_OPTIONS="--import $root/test/pretend-google.mjs" exec node node_modules/next/dist/bin/next start -p 3812 > run.log 2>&1) & pids+=($!)
 for port in 3811 3812; do for _ in $(seq 60); do curl -s -o /dev/null "localhost:$port/" && break; sleep .25; done; done
-node --test test/backend.test.mjs || { grep -hE "failed|Error|not s" "$work"/*/run.log | sort | uniq -c | head -30; exit 1; }
+node --test test/typed.test.mjs test/backend.test.mjs || { grep -hE "failed|Error|not s" "$work"/*/run.log | sort | uniq -c | head -30; exit 1; }

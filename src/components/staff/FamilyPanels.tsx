@@ -5,18 +5,21 @@ import type { Language } from '@/contexts/LanguageContext';
 import { admin } from '@/lib/adminClient';
 import { todayHere } from '@/lib/family/view';
 import { money } from '@/lib/family/words';
-import { Field, FormPanel, Pick, Tick, useAct, Waiting } from './parts';
+import { cents as toCents, latin } from '@/lib/typed';
+import { changes, Field, FormPanel, Pick, Tick, useAct, Waiting } from './parts';
 import { useRead, useStaff } from './StaffArea';
 
 const NAMES: [Language, string][] = [['fr', 'Français'], ['en', 'English'], ['ar', 'العربية']];
 interface Common { open: boolean; close: () => void }
 
 export function FamilyPanel({ was, open, close, made }: Common & { was?: { id: string; name: string; email: string; phone: string; language: string; disabled: boolean }; made?: (id: string) => void }) {
-  const { t, say } = useStaff(), { busy, act } = useAct(), [f, setF] = useState({ name: was?.name ?? '', email: was?.email ?? '', phone: was?.phone ?? '', language: (was?.language ?? 'fr') as Language, disabled: was?.disabled ?? false }), [bad, setBad] = useState(false);
+  const { t, say } = useStaff(), { busy, act } = useAct(), [start] = useState({ name: was?.name ?? '', email: was?.email ?? '', phone: was?.phone ?? '', language: (was?.language ?? 'fr') as Language, disabled: was?.disabled ?? false }), [f, setF] = useState(start), [bad, setBad] = useState(false);
   const run = async () => {
     if (!f.name.trim() || !f.email.includes('@')) { setBad(true); return say(t.missing); }
     let id = '';
-    if (await act(async () => { id = (await admin('families.save', { ...(was && { id: was.id, disabled: f.disabled }), name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), language: f.language })).id; }, t.saved)) { close(); if (!was) made?.(id); }
+    const { disabled, ...now } = { ...f, name: f.name.trim(), email: f.email.trim(), phone: latin(f.phone.trim()) }, only = was && changes(start, { ...now, disabled });
+    if (only && !Object.keys(only).length) return close();
+    if (await act(async () => { id = (await admin('families.save', only ? { id: was!.id, ...only } : now)).id; }, t.saved)) { close(); if (!was) made?.(id); }
   };
   return (
     <FormPanel open={open} close={close} title={was ? t.editFamily : t.newFamily} action={t.save} run={() => void run()} busy={busy}>
@@ -30,16 +33,17 @@ export function FamilyPanel({ was, open, close, made }: Common & { was?: { id: s
 }
 
 export function LearnerPanel({ family, was, open, close }: Common & { family: string; was?: { id: string; fullName: string; dateOfBirth: string | null; gender: 'female' | 'male' | null } }) {
-  const { t, say } = useStaff(), { busy, act } = useAct(), [f, setF] = useState({ name: was?.fullName ?? '', born: was?.dateOfBirth ?? '', gender: was?.gender ?? null }), [bad, setBad] = useState(false);
+  const { t, say } = useStaff(), { busy, act } = useAct(), [start] = useState({ fullName: was?.fullName ?? '', dateOfBirth: was?.dateOfBirth ?? '', gender: was?.gender ?? null }), [f, setF] = useState(start), [bad, setBad] = useState(false);
   const run = async () => {
-    if (!f.name.trim()) { setBad(true); return say(t.missing); }
-    const rest = { ...(f.gender && { gender: f.gender }) };
-    if (await act(async () => { const { id } = await admin('students.save', { ...(was ? { id: was.id } : { accountId: family }), fullName: f.name.trim(), ...((f.born || was) && { dateOfBirth: f.born }) }); if (f.gender && f.gender !== was?.gender) await admin('students.save', { id, ...rest }); }, t.saved)) close();
+    if (!f.fullName.trim()) { setBad(true); return say(t.missing); }
+    const only = changes(start, { ...f, fullName: f.fullName.trim() });
+    if (was && !Object.keys(only).length) return close();
+    if (await act(async () => { if (was) return void await admin('students.save', { id: was.id, ...only }); const { id } = await admin('students.save', { accountId: family, ...only }); if (f.gender) await admin('students.save', { id, gender: f.gender }); }, t.saved)) close();
   };
   return (
     <FormPanel open={open} close={close} title={was ? t.editLearner : t.addLearner} action={t.save} run={() => void run()} busy={busy}>
-      <Field label={t.name} dir="auto" value={f.name} bad={bad && !f.name.trim()} onChange={(e) => setF({ ...f, name: e.target.value })} />
-      <Field label={t.born} type="date" value={f.born} onChange={(e) => setF({ ...f, born: e.target.value })} />
+      <Field label={t.name} dir="auto" value={f.fullName} bad={bad && !f.fullName.trim()} onChange={(e) => setF({ ...f, fullName: e.target.value })} />
+      <Field label={t.born} type="date" value={f.dateOfBirth} onChange={(e) => setF({ ...f, dateOfBirth: e.target.value })} />
       <Pick label={t.groups} value={f.gender} change={(gender) => setF({ ...f, gender })} options={[['female', t.girl], ['male', t.boy]]} />
     </FormPanel>
   );
@@ -59,7 +63,7 @@ export function PutPanel({ who, already, open, close }: Common & { who: { id: st
 
 export function MoneyPanel({ family, name, kind, owed, open, close }: Common & { family: string; name: string; kind: 'payment' | 'charge'; owed: number }) {
   const { t, lang, say } = useStaff(), { busy, act } = useAct(), [amount, setAmount] = useState(kind === 'payment' && owed > 0 ? String(owed) : ''), [method, setMethod] = useState<'cash' | 'e-transfer' | 'other'>('cash'), [date, setDate] = useState(todayHere()), [what, setWhat] = useState(''), [bad, setBad] = useState(false);
-  const cents = Math.round(Number(amount.replace(',', '.').replace(/[$\s]/g, '')) * 100);
+  const cents = toCents(amount) ?? 0;
   const run = async () => {
     if (!(cents > 0) || !date || (kind === 'charge' && !what.trim())) { setBad(true); return say(t.missing); }
     let id = '';

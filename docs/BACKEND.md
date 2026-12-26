@@ -51,7 +51,7 @@ and phone of today, not those of the day they registered.
 | Route | Body | Answer, special errors |
 |---|---|---|
 | `POST code/` | `email`, `language` (en, fr, ar) | emails six digits, 10 minutes. Same answer for a known or new address. `too_many` |
-| `POST verify/` | `email`, `code`, `language` | signs in, makes the account on the first visit. `wrong_code` (five tries), `disabled` |
+| `POST verify/` | `email`, `code`, `language` | signs in, makes the account on the first visit. `wrong_code`, `code_over` (used, too old or tried five times: only a new code helps), `disabled` |
 | link to `google/` | | to Google and back to `/family/`, or `/family/sign-in/?google=off` (not set up) or `?google=failed` |
 | `POST sign-out/` | | |
 | `GET dashboard/` | | `account` and everything in `FamilyView` (`src/server/familyView.ts`) |
@@ -86,7 +86,7 @@ Every read and write is one action of `POST do/` `{ action, input }` → `{ data
 | `sessions.add` | `classId`, `from`, `to`, `weekdays` (0 Sunday to 6), `starts`, `ends`, `room?` | office |
 | `sessions.update` | `id`, `date?`, `starts?`, `ends?`, `room?`, `cancelled?`, `note?` (the reason: families see it) | office; a teacher only `cancelled` and `note` |
 | `enrolments.set` | `classId`, `studentId`, `active`, `since?` (a date, when they already came before being entered here) | office. `class_full` |
-| `attendance.save` | `sessionId`, `marks: [{ studentId, mark }]` (present, late, absent, excused) | all. `closed` (to come, or cancelled). `not_found`: a day before the learner's `since` (in `classes.get` students) that has no mark yet |
+| `attendance.save` | `sessionId`, `marks: [{ studentId, mark, untouched? }]` (present, late, absent, excused; `untouched` never replaces a mark already saved) | all. `closed` (to come, or cancelled). `not_found`: a day before the learner's `since` (in `classes.get` students) that has no mark yet |
 | `notes.add` / `.share` | `classId`, `studentId`, `body`, `shared` / `id`, `shared` | all; `shared: false` is never sent to the family |
 | `announcements.list` | | all |
 | `announcements.add` / `.archive` | `classId?` (none: every family), `texts: { fr: { title, body }, en?, ar? }` / `id`, `archived` | office |

@@ -20,7 +20,7 @@ const COURSES: Record<string, CourseWords> = {
 };
 export const courseName = (id: string, l: Language, other = id) => COURSES[id]?.name[l] ?? other;
 export const coursePrice = (id: string, l: Language) => COURSES[id]?.price[l] ?? '';
-export const courseWhen = (id: string, l: Language, g: Gender) => { const w = COURSES[id]?.when; return !w ? '' : 'en' in w ? w[l] : w[g][l]; };
+export const courseWhen = (id: string, l: Language, g: Gender | null) => { const w = COURSES[id]?.when; return !w ? '' : 'en' in w ? w[l] : g ? w[g][l] : `${w.female[l]} / ${w.male[l]}`; };
 /** Only what this person may take, with the courses that have dates first. */
 export const coursesFor = (who: { age: number; gender: Gender; me: boolean }) => FALL_2026_COURSES
   .filter((c) => c.isActive && COURSES[c.id] && (who.me ? c.isAdultEligible && who.age >= 18 : c.isChildEligible && who.age < 18) && checkCourseEligibility(c, { age: who.age, gender: who.gender, pathway: who.me ? 'adult' : 'parent' }).eligible)

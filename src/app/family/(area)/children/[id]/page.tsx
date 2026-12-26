@@ -1,10 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { notFound, useParams } from 'next/navigation';
+import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Icon, Picture, Sun } from '@/components/family/drawings';
 import { useFamily } from '@/components/family/FamilyArea';
+import { LearnerForm, type Learner } from '@/components/family/LearnerForm';
 import { Panel } from '@/components/family/Panel';
 import { familyApi } from '@/lib/family/api';
 import { courseName, coursePrice, courseWhen } from '@/lib/family/courses';
@@ -17,15 +18,22 @@ export default function ChildPage() {
   const { data, reload, say, failed, t, lang } = useFamily();
   const [leaving, setLeaving] = useState<Course | null>(null);
   const [sure, setSure] = useState(false);
+  const [edit, setEdit] = useState<Learner | null>(null);
+  const [busy, setBusy] = useState(false);
   const child = data.children.find((c) => c.id === id);
-  if (!child) notFound();
+  if (!child) return <div className="fam-in fam-page"><Link href="/family" className="fam-back"><Icon name="back" />{t.back}</Link><p className="fam-empty">{t.errors.not_found}</p></div>;
   const comma = lang === 'ar' ? '، ' : ', ';
   const [note, ...older] = child.notes, courses = child.courses.filter((r) => r.status !== 'withdrawn'), placed = courses.some((c) => c.status === 'placed');
   const leave = () => familyApi.withdraw(leaving!.id).then(reload).then(() => say(t.left), failed).finally(() => setSure(false));
+  const save = async () => {
+    setBusy(true);
+    try { await familyApi.saveLearner({ me: edit!.me!, name: edit!.name.trim(), born: edit!.born, gender: edit!.gender! }, child.id); await reload(); setEdit(null); say(t.saved); } catch (x) { failed(x); } finally { setBusy(false); }
+  };
+  if (edit) return <div className="fam-in fam-page fam-ask"><h1><bdi>{child.name}</bdi></h1><LearnerForm value={edit} change={setEdit} done={() => void save()} action={t.save} busy={busy}><button type="button" className="btn fam-soft mt-3 w-full" onClick={() => setEdit(null)}>{t.form.cancel}</button></LearnerForm></div>;
   return (
     <div className="fam-in fam-page">
       <Link href="/family" className="fam-back"><Icon name="back" />{t.back}</Link>
-      <div className="mb-8 flex items-center gap-4"><Picture of={child.picture} large /><div><h1><bdi>{child.name}</bdi></h1>{child.age !== null && <small>{t.age(child.age)}</small>}</div></div>
+      <div className="mb-8 flex items-center gap-4"><Picture of={child.picture} large /><div className="min-w-0"><h1><bdi>{child.name}</bdi></h1>{child.age !== null && <small>{t.age(child.age)}</small>}{!placed && <button type="button" className="fam-link block" onClick={() => setEdit({ id: child.id, me: child.me, name: child.name, born: child.born ?? '', gender: child.gender })}>{t.edit}</button>}</div></div>
       <div className="fam-two">
         {(placed || note || child.attendance.length > 0) && <div>
           <section>

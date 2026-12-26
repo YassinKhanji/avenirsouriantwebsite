@@ -44,7 +44,7 @@ export default function FamilyHome() {
           <section>
             <h2>{t.coming}</h2>
             <ul className="fam-rows">
-              <li><button type="button" onClick={openMeeting}><span><b>{data.meeting ? t.meeting : t.noMeeting}</b><small>{data.meeting ? `${capital(longDay(lang, data.meeting.starts))}${comma}${clock(lang, data.meeting.starts)}` : t.pickTime}</small></span><strong>{data.meeting ? t.change : t.choose}</strong></button></li>
+              <li><button type="button" onClick={openMeeting}><span><b>{data.meeting ? t.meeting : t.noMeeting}</b><small>{data.meeting ? `${capital(longDay(lang, data.meeting.starts))}${comma}${clock(lang, data.meeting.starts)}${comma}${t.how3[data.meeting.how]}` : t.pickTime}</small></span><strong>{data.meeting ? t.change : t.choose}</strong></button></li>
               <li><Link href="/family/payments"><span><b>{data.balance > 0 ? t.toPay : data.balance < 0 ? t.advance : t.nothing}</b><small>{data.balance > 0 ? t.payWay : data.balance < 0 ? t.advanceText : data.payments.length ? `${t.paid}${comma}${plainDay(lang, data.payments[0].day)}` : ''}</small></span>{data.balance !== 0 ? <strong>{money(lang, Math.abs(data.balance))}</strong> : <Icon name="next" />}</Link></li>
             </ul>
           </section>
