@@ -5,7 +5,7 @@ export const dynamic = 'force-static';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://avenirsouriant.com';
-  const basePages = ['', 'programs', 'register', 'learn-arabic'];
+  const basePages = ['', 'programs', 'register', 'learn-arabic', 'privacy'];
 
   const staticRoutes = basePages.map((page) => ({
     url: page === '' ? baseUrl : `${baseUrl}/${page}`,

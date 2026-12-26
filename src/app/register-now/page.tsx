@@ -17,6 +17,7 @@ import {
   getAssignedSession,
   type CourseDefinition,
 } from '@/lib/coursesConfig';
+import { PRIVACY_LINK } from '@/lib/translations/privacyPage';
 import { useLanguage } from '@/contexts/LanguageContext';
 import {
   I18N_DICTIONARIES,
@@ -1439,6 +1440,8 @@ export default function RegisterNow() {
                       {errors.confirmationAgreed && (
                         <p className="field-error">{tr(errors.confirmationAgreed)}</p>
                       )}
+                      {/* a new tab: the answers above are not lost */}
+                      <a href="/privacy/" target="_blank" rel="noopener" className="ms-8 mt-1 inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4 hover:text-ink">{PRIVACY_LINK[language]}</a>
                     </div>
 
                     {submitError && (

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useRef, useState, type FormEvent } from 'react';
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
@@ -7,6 +8,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { COMMON_TRANSLATIONS } from '@/lib/translations/common';
 import { CONTACT_PAGE_TRANSLATIONS } from '@/lib/translations/contactPage';
 import { HOME_TRANSLATIONS } from '@/lib/translations/home';
+import { PRIVACY_LINK } from '@/lib/translations/privacyPage';
 
 const MAP = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2795.3614050226385!2d-73.68453472314545!3d45.52291242952877!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4cc9185a536066db%3A0xc665dc9b32c3f847!2s1325%20Rue%20Cartier%2C%20Saint-Laurent%2C%20QC%20H4L%202N6%2C%20Canada!5e0!3m2!1sen!2sus!4v1716688530000!5m2!1sen!2sus';
 const link = 'font-medium text-primary underline underline-offset-4 hover:text-ink';
@@ -83,6 +85,7 @@ export default function Contact() {
               </div>
               {error && <p role="alert" className="field-error">{error}</p>}
               <button type="submit" disabled={state === 'sending'} className="btn btn-ink mt-7 max-sm:w-full disabled:opacity-60">{state === 'sending' ? t.form.submittingBtn : t.form.submitBtn}</button>
+              <p className="mt-3"><Link href="/privacy/" className={`${link} inline-flex min-h-11 items-center`}>{PRIVACY_LINK[language]}</Link></p>
             </form>
           )}
         </div>
