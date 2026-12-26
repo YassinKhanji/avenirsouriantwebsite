@@ -74,7 +74,7 @@ export default function Header() {
           {links.map((l) => <Link key={l.href} href={l.href} aria-current={current(l.href)} className="nav-link">{l.label}</Link>)}
         </nav>
         <div className="hidden items-center lg:flex"><LanguageSwitcher /><ThemeButton className="grid" /></div>
-        <Link href="/register-now/" className="btn btn-ink btn-small">{t.nav.register}</Link>
+        <Link href="/family/register/" className="btn btn-ink btn-small">{t.nav.register}</Link>
         <button ref={toggle} type="button" aria-expanded={open} aria-controls="menu" aria-label={t.nav.menu} onClick={() => setOpen(!open)} className="-me-2 grid size-12 cursor-pointer place-items-center text-ink lg:hidden">
           <svg aria-hidden viewBox="0 0 24 24" className="menu-mark size-7" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M4 8h16" /><path d="M4 16h16" /></svg>
         </button>

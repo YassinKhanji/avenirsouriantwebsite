@@ -94,6 +94,9 @@ test('family: account, learner, course, meeting', async (t) => {
   r = await reg('arabic-language-8-12');
   assert.equal(r.status, 200, r.text);
   assert.equal(mails.length, before + 2, 'the centre and the family are told');
+  const [head, ...rest] = mails.findLast((m) => /^To: centre@test.ca/m.test(m)).split('\r\n\r\n'), coded = rest.join('\r\n\r\n');
+  const html = /base64/i.test(head) ? Buffer.from(coded, 'base64').toString() : coded.replace(/=\r\n/g, '').replace(/=3D/g, '=');
+  assert.ok(html.includes('Mother &lt;b&gt;') && !html.includes('Mother <b>'), 'typed HTML stays text');
   assert.equal((await reg('arabic-language-8-12')).data.error, 'already_registered');
   assert.equal((await reg('reading-skills-boys-12-14')).data.error, 'not_eligible');
   assert.equal((await reg('foundation-arabic-16-plus')).data.error, 'not_eligible');
@@ -163,23 +166,23 @@ test('Google: a made-up return is refused, keys missing sends back', async () =>
   assert.doesNotMatch(back.headers.getSetCookie().join(), /as_family=/);
 });
 
-test('the old public forms are kept, once', async () => {
-  const body = {
-    type: 'registration', registrationPathway: 'parent', guardianName: 'Father', email: 'Father@Test.ca', phone: '514', relationship: 'Father', preferredLanguage: 'Arabic',
-    students: [{ fullName: 'Omar <a href="https://evil.example">x</a>', dateOfBirth: '2016-02-03', gender: 'Male', courses: ['Chess'], courseId: 'chess-beginners-9-14', courseName: 'Chess' }],
-    appointmentDate: soon(12), appointmentTime: slot(soon(12)), appointmentType: 'in-person',
-  };
-  for (let i = 0; i < 2; i++) assert.equal((await site('/api/send-email/', { body })).status, 200);
+test('registering takes an account: the old form is closed and sends to it', async () => {
+  const old = await fetch(`${SITE_URL}/register-now/`, { redirect: 'manual' });
+  assert.equal(old.status, 307);
+  assert.match(old.headers.get('location'), /\/family\/register\/$/);
+  const before = mails.length;
+  assert.equal((await site('/api/send-email/', { body: { type: 'registration', email: 'father@test.ca', phone: '514', students: [{ fullName: 'Omar' }] } })).status, 400);
+  assert.equal(mails.length, before);
+  assert.equal(Number((await db.query("select count(*) from centre.accounts where email = 'father@test.ca'")).rows[0].count), 0);
+  // with an account it is one step, and the staff side has it at once (read further down)
+  const { cookie } = await family('father@test.ca');
+  await site('/api/family/profile/', { cookie, body: { name: 'Father', phone: '514 555 0111', language: 'ar' } });
+  const studentId = (await site('/api/family/student/', { cookie, body: { fullName: 'Omar', dateOfBirth: `${new Date().getFullYear() - 11}-02-03`, gender: 'male', isSelf: false } })).data.id;
+  assert.equal((await site('/api/family/register/', { cookie, body: { courseId: 'chess-beginners-9-14', studentId } })).status, 200);
+});
+
+test('the Arabic class form is kept, once', async () => {
   const one = async (q) => Number((await db.query(q)).rows[0].count);
-  assert.equal(await one("select count(*) from centre.registrations where contact_email = 'father@test.ca'"), 1);
-  assert.equal(await one("select count(*) from centre.appointments p join centre.accounts a on a.id = p.account_id where a.email = 'father@test.ca'"), 1);
-  const mail = mails.findLast((m) => /^To: centre@test.ca/m.test(m));
-  const part = mail.split(/\r\n--+_NmP/).find((x) => /Content-Type: text\/html/i.test(x));
-  const [head, ...rest] = part.split('\r\n\r\n');
-  const coded = rest.join('\r\n\r\n');
-  const html = /base64/i.test(head) ? Buffer.from(coded, 'base64').toString() : coded.replace(/=\r\n/g, '').replace(/=3D/g, '=');
-  assert.ok(html.includes('Omar &lt;a href'), 'typed HTML stays text');
-  assert.ok(!html.includes('<a href="https://evil'));
   const ask = { submissionId: 'sub-1', program: 'arabic-non-speakers-16', learner: { level: 'none' }, day: 'sun', contact: { name: 'Sam', replyBy: 'phone', phone: '+15145550123' }, consent: { given: true }, language: 'en' };
   assert.equal((await site('/api/class-request/', { body: ask })).status, 200);
   assert.equal(await one("select count(*) from centre.registrations where source = 'learn-arabic'"), 1);
@@ -267,6 +270,11 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
     const lina = list.find((r) => r.studentName === 'Lina A');
     const placed = await office.ok('registrations.place', { id: lina.id, classId });
     assert.equal((await office.act('registrations.place', { id: list.find((r) => r.contactName === 'Father').id, classId })).error, 'class_full');
+    // a family that changes its own details changes them on the staff side too, sign-ups included
+    const dad = await family('father@test.ca');
+    await site('/api/family/profile/', { cookie: dad.cookie, body: { name: 'Father B', phone: '514 555 0222', language: 'ar' } });
+    const now = (await office.ok('registrations.list', {})).find((r) => r.studentName === 'Omar');
+    assert.deepEqual([now.contactName, now.contactPhone], ['Father B', '514 555 0222']);
     const sam = list.find((r) => r.contactName === 'Sam');
     assert.equal((await office.act('registrations.place', { id: sam.id, classId })).error, 'invalid:email');
 

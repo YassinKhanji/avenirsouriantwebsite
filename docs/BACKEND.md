@@ -42,6 +42,11 @@ advance) and `money.lines` (`class`, `charge`, `payment`). A class without a pri
 
 ## Family site (`src/app/api/family/*`)
 Account first, then learners, then courses.
+Registering takes an account (owner, 2026-12-26: "the families dashboard is the only way to register into courses"). Every Register button goes to
+`/family/register/`; someone signed out signs in first and then lands there. `/register-now/` redirects to it. The staff can still type in a paper form.
+Both sites read one database, so a change shows on the other side at its next read: families every minute and on coming back to the page, the staff on
+opening a page and on coming back to it. No timer on the staff side: it would keep an unattended session open. Sign-ups and meetings show the family's name
+and phone of today, not those of the day they registered.
 
 | Route | Body | Answer, special errors |
 |---|---|---|
