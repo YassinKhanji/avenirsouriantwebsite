@@ -5,7 +5,7 @@ import LOGO from './logo.json';
 
 type Pt = [number, number];
 interface Piece { kind: string; box: number[]; outer: Pt[]; holes: Pt[][] }
-export interface World { set(v: Partial<State>): void; draw(seconds: number): void; resize(words?: number, view?: number): void; stop(): void }
+export interface World { set(v: Partial<State>): void; night(on: boolean): void; draw(seconds: number): void; resize(words?: number, view?: number): void; stop(): void }
 interface State { open: number; rise: number; dive: number; end: number; x: number; y: number }
 
 const UNIT = 1 / 60, MID = 337, TABLE = 372;
@@ -44,7 +44,8 @@ export function startWorld(canvas: HTMLCanvasElement): World {
   const bump = fibre();
   const paper = (color: number) => new THREE.MeshStandardMaterial({ color, roughness: 0.95, metalness: 0, bumpMap: bump, bumpScale: 1.1 });
   const GREEN = paper(0x00a87b), SUN = paper(0xffab1f), WHITE = paper(0xfffdf6);
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xa9c4b8, 1.85));
+  const air = new THREE.HemisphereLight(0xffffff, 0xa9c4b8, 1.85);
+  scene.add(air);
   const light = new THREE.DirectionalLight(0xfff0d6, 2.7);
   light.position.set(-4.5, 8, 7); light.castShadow = true;
   light.shadow.mapSize.setScalar(phone ? 1024 : 2048); light.shadow.radius = 6; light.shadow.bias = -0.0006; light.shadow.normalBias = 0.02;
@@ -144,6 +145,12 @@ export function startWorld(canvas: HTMLCanvasElement): World {
   return {
     set: (v) => Object.assign(st, v),
     resize,
+    // before sunrise: moonlight on the land, and the sun lit from within like a lamp
+    night: (on) => {
+      air.color.set(on ? 0x9ccbd6 : 0xffffff); air.groundColor.set(on ? 0x2a3d33 : 0xa9c4b8); air.intensity = on ? 0.95 : 1.85;
+      light.color.set(on ? 0xbfdcea : 0xfff0d6); light.intensity = on ? 1.05 : 2.7;
+      SUN.emissive.set(on ? 0xff9d14 : 0x000000); SUN.emissiveIntensity = on ? 0.62 : 0;
+    },
     stop: () => { R.dispose(); scene.traverse((o) => { if (o instanceof THREE.Mesh) o.geometry.dispose(); }); },
     draw(t) {
       const { open, rise, dive, end } = st;

@@ -12,7 +12,7 @@ import { PRIVACY_LINK } from '@/lib/translations/privacyPage';
 
 const MAP = 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2795.3614050226385!2d-73.68453472314545!3d45.52291242952877!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x4cc9185a536066db%3A0xc665dc9b32c3f847!2s1325%20Rue%20Cartier%2C%20Saint-Laurent%2C%20QC%20H4L%202N6%2C%20Canada!5e0!3m2!1sen!2sus!4v1716688530000!5m2!1sen!2sus';
 const link = 'font-medium text-primary underline underline-offset-4 hover:text-ink';
-const input = 'mt-2 block min-h-12 w-full rounded-xl border border-field bg-white px-4 py-3 text-base text-ink';
+const input = 'mt-2 block min-h-12 w-full rounded-xl border border-field bg-sheet px-4 py-3 text-base text-ink';
 
 export default function Contact() {
   const { language } = useLanguage();
