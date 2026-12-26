@@ -13,6 +13,16 @@ create table if not exists centre.staff (
   created_at  timestamptz not null default now()
 );
 alter table centre.staff add column if not exists last_sign_in_at timestamptz;
+alter table centre.staff add column if not exists pending boolean not null default false; -- invited, address not proved yet: not staff
+-- Invitation links: only the hash of the secret in the link. One works at a time for each role.
+create table if not exists centre.staff_invites (
+  token_hash text primary key,
+  role       text not null check (role in ('office', 'teacher')),
+  made_by    bigint not null references centre.staff(id),
+  created_at timestamptz not null default now(),
+  ended_at   timestamptz,
+  uses       int not null default 0
+);
 -- The authenticator app of each person: its key sealed by the staff site, the last half-minute used, and wrong tries.
 create table if not exists centre.staff_totp (
   staff_id     bigint primary key references centre.staff(id) on delete cascade,

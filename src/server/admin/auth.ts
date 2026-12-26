@@ -4,6 +4,7 @@ import { rows, tx, type Db } from '../db';
 import { googleIdentity } from '../familyAuth';
 import { Refusal, cookie, readCookie } from '../http';
 import { hash, newToken, same } from '../secrets';
+import { join } from './join';
 import { newSecret, seal, stepOf, unseal } from './totp';
 
 // The staff entrance: 1) Google, or an address and its password (password.ts), says who it is, 2) six digits from an authenticator app, asked once every 30 days on a device.
@@ -22,9 +23,9 @@ function master() {
   if (s.length < 32) throw new Error('STAFF_GATE_SECRET is not set');
   return s;
 }
-const signed = (audience: string, subject: string, life: string, claims: Record<string, unknown> = {}) =>
+export const signed = (audience: string, subject: string, life: string, claims: Record<string, unknown> = {}) =>
   new SignJWT(claims).setProtectedHeader({ alg: 'HS256' }).setSubject(subject).setAudience(audience).setIssuedAt().setExpirationTime(life).sign(new TextEncoder().encode(master()));
-async function opened(req: Request, name: string) {
+export async function opened(req: Request, name: string) {
   const pass = readCookie(req, name), key = new TextEncoder().encode(master());
   if (!pass) return null;
   return jwtVerify(pass, key, { audience: name, algorithms: ['HS256'], requiredClaims: ['exp', 'sub'] }).then((v) => v.payload, () => null);
@@ -56,9 +57,10 @@ async function openSession(db: Db, staff: number): Promise<string> {
 }
 
 // ---- Step 1: Google. It hands a signed identity to our page (no secret needed), which posts it back here. ----
-export function toGoogle(): { url: string; cookie: string } | null {
+export function toGoogle(req: Request): { url: string; cookie: string } | null {
   const client = process.env.GOOGLE_SIGNIN_CLIENT_ID;
-  const site = process.env.ADMIN_ORIGIN; // the staff site's own address, "https://..."
+  // the staff site's own addresses, "https://...", with commas; Google returns to the one being visited
+  const sites = (process.env.ADMIN_ORIGIN ?? '').split(',').filter(Boolean), site = sites.find((s) => new URL(s).host === req.headers.get('host')) ?? sites[0];
   if (!client || !site) return null;
   const state = newToken(), nonce = newToken();
   const url = `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
@@ -84,7 +86,8 @@ export async function fromGoogle(req: Request, token: string, state: string): Pr
   const [wanted, nonce] = (readCookie(req, GOOGLE) ?? '').split('.');
   if (!nonce || !same(wanted, state)) throw new Refusal(400, 'google');
   const { email } = await googleIdentity(token, nonce).catch(() => { throw new Refusal(400, 'google'); });
-  const s = await known(email);
+  let s = await known(email);
+  if (!s) { await join(req, email); s = await known(email); }
   if (!s) throw new Refusal(403, 'not_staff');
   return [cookie(GOOGLE, '', 0), ...await pastFirst(req, s)];
 }

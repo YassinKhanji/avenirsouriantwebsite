@@ -9,7 +9,7 @@ export const POST = route(async (req, input) => {
   if (input.code !== undefined) cookies = await confirmPassword(req, address, digits(input, 'code'));
   else {
     if (typeof password !== 'string' || !password || password.length > 200) throw new Refusal(400, 'invalid:password');
-    if (input.new === true) return choosePassword(address, password, oneOf(input, 'language', ['en', 'fr', 'ar']));
+    if (input.new === true) return choosePassword(req, address, password, oneOf(input, 'language', ['en', 'fr', 'ar']));
     cookies = await passwordIn(req, address, password);
   }
   const res = json({ ok: true });

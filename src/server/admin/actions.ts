@@ -9,6 +9,7 @@ import { born, date, email, flag, id, longText, maybe, oneOf, text, time, whole 
 import { bookMeeting, tellMeetingChanged } from '../meetings';
 import { accountFor, studentFor } from '../registrations';
 import { audit, type Role, type Staff } from './auth';
+import { endInvite, invite, invites } from './join';
 import { tellPlaced, tellSession } from './tell';
 
 const OFFICE: Role[] = ['owner', 'office'];
@@ -409,10 +410,15 @@ export const actions = {
   'staff.list': read(OWNER, () =>
     rows<{ id: number; email: string; name: string; role: Role; active: boolean; authenticator: boolean; lastSignInAt: string | null }>(
       `select s.id, s.email, s.name, s.role, s.active, t.confirmed_at is not null as authenticator, s.last_sign_in_at as "lastSignInAt"
-       from centre.staff s left join centre.staff_totp t on t.staff_id = s.id order by s.active desc, s.name`)),
+       from centre.staff s left join centre.staff_totp t on t.staff_id = s.id where not s.pending order by s.active desc, s.name`)),
+  'staff.invites': read(OWNER, invites),
+  /** A new invitation link for that role; the one before it stops working. Its secret is shown this once. */
+  'staff.invite': write(OWNER, (staff, i) => invite(staff.id, oneOf(i, 'role', ['office', 'teacher']))),
+  'staff.inviteEnd': write(OWNER, (_staff, i) => endInvite(oneOf(i, 'role', ['office', 'teacher']))),
   'staff.save': write(OWNER, async (staff, i) => {
     if (i.id === undefined) {
-      const [s] = await rows<{ id: number }>('insert into centre.staff (email, name, role) values ($1, $2, $3) on conflict (email) do nothing returning id',
+      const [s] = await rows<{ id: number }>(`insert into centre.staff as s (email, name, role) values ($1, $2, $3)
+         on conflict (email) do update set name = $2, role = $3, active = true, pending = false where s.pending returning id`,
         [email(i), text(i, 'name', 120), oneOf(i, 'role', ROLES)]);
       if (!s) throw new Refusal(409, 'email_taken');
       return { id: s.id };
