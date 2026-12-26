@@ -5,7 +5,7 @@
     color-scheme: dark;
     --color-ink: #f4efe1; --color-body: #cbd8d1; --color-muted: #a3b8b0; --color-line: #2c4b44; --color-paper: #0f2723; --color-tint: #18362f; --color-sheet: #18362f;
     --color-pine: #1c4c40; --color-field: #7f9a93; --color-danger: #ffa296; --color-primary: #6ad3ad; --color-primary-light: #1f4c40; --color-secondary-light: #1b444c;
-    --mint-paper: #1a433a; --sky-paper: #12383f;
+    --hover: #28514a; --mint-paper: #1a433a; --sky-paper: #12383f;
   }
   html[data-theme="dark"] body { background: linear-gradient(#0a2226, #17444a 46%, #8a6a35 82%, #c98a35) fixed; }
   /* lit pieces: sun, mint and picture papers keep the colours of the day */
