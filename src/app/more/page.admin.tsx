@@ -13,7 +13,7 @@ const NAMES: [Language, string][] = [['fr', 'Français'], ['en', 'English'], ['a
 
 export default function More() {
   const { t, me, office, lang, say, failed, leave } = useStaff(), { setLanguage } = useLanguage(), [busy, setBusy] = useState(false);
-  const links = [...(office ? [['messages', t.messages, t.messagesText]] : []), ...(me.role === 'owner' ? [['team', t.team, t.teamText], ['log', t.log, t.logText]] : [])];
+  const links = [...(office ? [['messages', t.messages, t.messagesText], ['forms', t.forms, t.formsText]] : []), ...(me.role === 'owner' ? [['team', t.team, t.teamText], ['log', t.log, t.logText]] : [])];
   const key = async () => { setBusy(true); try { await passkey('register', deviceName()); say(t.saved); } catch { say(t.keyFail); } finally { setBusy(false); } };
   return (
     <div className="staff-page"><h1>{t.more}</h1><div className="staff-column">

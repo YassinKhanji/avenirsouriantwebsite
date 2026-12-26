@@ -384,7 +384,7 @@ test('admin: nothing without the gate, the passkey and the role', async (t) => {
     for (const [q, most] of [['kind=registration', 1], ['kind=idea', 2], [`kind=registration&id=${id}`, 1], [`kind=attendance&id=${mine.id}`, 1]]) for (const lang of ['en', 'fr', 'ar']) {
       await page.goto(`${ADMIN_URL}/api/admin/paper/?${q}&lang=${lang}`);
       const blankOne = !q.includes('&'), dir = process.env.FORMS_DIR;
-      if (dir) await page.addStyleTag({ url: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=block' }).then(() => page.evaluate(() => document.fonts.ready));
+      if (dir) await page.addStyleTag({ url: 'https://fonts.googleapis.com/css2?family=Literata:wght@600&family=Noto+Naskh+Arabic:wght@600&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=block' }).then(() => page.evaluate(() => document.fonts.ready));
       const pdf = await page.pdf({ preferCSSPageSize: true, ...(dir && { path: blankOne ? `${dir}/avenir-${q.slice(5)}-${lang}.pdf` : `/tmp/avenir-${q.split('&')[0].slice(5)}-filled-${lang}.pdf` }) });
       assert.ok((pdf.toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length <= most, `${q} ${lang} is longer than ${most} page`);
     }

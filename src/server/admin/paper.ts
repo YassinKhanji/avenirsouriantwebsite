@@ -61,13 +61,15 @@ const day = (iso: string | Date) => new Date(iso).toLocaleDateString('en-CA', { 
 function page(l: Lang, title: string, body: string, landscape = false): Response {
   const nonce = randomBytes(12).toString('base64');
   const html = `<!doctype html><html lang="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${title} - Avenir Souriant</title><style>
-@page{size:letter${landscape ? ' landscape' : ''};margin:12mm 14mm}*{box-sizing:border-box}body{font:10.5pt/1.35 "IBM Plex Sans","IBM Plex Sans Arabic",Arial,"Noto Sans Arabic","Geeza Pro",sans-serif;color:#000;background:#fff;max-width:${landscape ? '250mm' : '188mm'};margin:0 auto;padding:14px}
-header{display:flex;align-items:center;gap:12px;border-bottom:1.5pt solid #000;padding-bottom:7px}header img{width:44px;filter:grayscale(1)}h1{font-size:17pt;margin:0;line-height:1.2}header p{margin:0;font-size:9pt}
-h2{font-size:11.5pt;margin:11px 0 5px}section{break-inside:avoid}.g{display:flex;flex-wrap:wrap;gap:7px 16px}.f{flex:1 1 40%;min-width:0}.f.w{flex-basis:100%}small{display:block;font-size:8.5pt}.f b{display:block;min-height:22px;border-bottom:.75pt solid #000;font-weight:500;overflow-wrap:anywhere}
-.r b{min-height:33px}.roomy .f b{min-height:33px}.roomy p{margin:11px 0}.roomy h2{margin-top:18px}.back{break-before:page}.c{display:inline-flex;align-items:center;gap:6px;margin-inline-end:16px;padding:2px 0}.c i{flex:none;width:13px;height:13px;border:1pt solid #000;font:700 11px/11px Arial;text-align:center}.two{columns:2}.two .c{display:flex}
-.o{border:.75pt solid #000;padding:6px 10px;margin-top:13px}.o h2{margin-top:0}p{margin:5px 0}table{border-collapse:collapse;width:100%;margin-top:10px}th,td{border:.75pt solid #000;padding:4px 5px;text-align:center;height:25px;font-size:9.5pt}th:first-child,td:first-child{text-align:start;min-width:42mm}tr{break-inside:avoid}
-button{font:inherit;font-weight:600;padding:10px 18px;border:0;border-radius:99px;background:#0b3a31;color:#fff;margin-bottom:14px;cursor:pointer}@media print{button{display:none}body{padding:0;max-width:none}}
-</style></head><body><button type="button">${word(l)('print')}</button><header><img src="/icon-192.png" alt=""><div><h1>${title}</h1><p>Avenir Souriant · 1325 Rue Cartier, Saint-Laurent, QC H4L 2N6 · <bdi>(514) 581-5305</bdi> · administration@avenirsouriant.com</p></div></header>${body}<script nonce="${nonce}">document.querySelector('button').onclick=()=>print()</script></body></html>`;
+@page{size:letter${landscape ? ' landscape' : ''};margin:11mm 14mm}*{box-sizing:border-box}:root{--ink:#0b3a31;--line:#5f7a73}
+body{font:10.5pt/1.35 "IBM Plex Sans","IBM Plex Sans Arabic",Arial,"Noto Sans Arabic","Geeza Pro",sans-serif;color:#111;background:#fff;max-width:${landscape ? '250mm' : '188mm'};margin:0 auto;padding:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2{font-family:Literata,"Noto Naskh Arabic",Georgia,"Times New Roman",serif;font-weight:600;color:var(--ink)}header{display:flex;align-items:center;gap:16px;border-bottom:2.5pt solid #f59c10;padding-bottom:9px}header img{width:72px}h1{font-size:21pt;margin:0;line-height:1.15}header p{margin:2px 0 0;font-size:8.5pt}
+h2{font-size:12.5pt;line-height:1.25;margin:0}section{display:grid;grid-template-columns:34mm minmax(0,1fr);column-gap:6mm;padding:9px 0;border-bottom:.5pt solid #b9c8c2;break-inside:avoid}section>div>:first-child{margin-top:0}.g{display:flex;flex-wrap:wrap;gap:7px 18px}.f{flex:1 1 40%;min-width:0}.f.w{flex-basis:100%}small{display:block;font-size:8.5pt;color:#333}.f b{display:block;min-height:25px;padding-top:4px;border-bottom:.75pt solid var(--line);font-weight:500;overflow-wrap:anywhere}
+.r b{min-height:33px}.roomy .f b{min-height:34px}.roomy p{margin:12px 0}.roomy section{padding-block:15px}.back{break-before:page}.c{display:inline-flex;vertical-align:middle;align-items:center;gap:7px;margin-inline-end:18px;padding:2.5px 0}.c i{flex:none;width:14px;height:14px;border:1pt solid var(--ink);border-radius:3px;font:700 11px/12px Arial;text-align:center}.two{columns:2;column-gap:14px}.two .c{display:flex;margin:0;break-inside:avoid}
+.o{border:0;border-radius:9px;background:#eef5ee;padding:10px 12px;margin-top:11px}p{margin:6px 0}table{border-collapse:collapse;width:100%;margin-top:10px}th,td{border:.6pt solid var(--line);padding:4px 5px;text-align:center;height:27px;font-size:9.5pt}thead th{background:#eef5ee;color:var(--ink)}th:first-child,td:first-child{text-align:start;min-width:46mm}tr{break-inside:avoid}body>h2{font-size:15pt;margin-top:12px;text-align:start}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 24px;border:0;border-radius:99px;background:var(--ink);color:#fff;margin-bottom:18px;cursor:pointer}button:focus-visible{outline:3px solid #f59c10;outline-offset:3px}@media print{button{display:none}body{padding:0;max-width:none}}
+@media screen and (max-width:640px){section{grid-template-columns:minmax(0,1fr);row-gap:6px}.two{columns:1}.f{flex-basis:100%}table{display:block;overflow-x:auto}}
+</style></head><body><button type="button">${word(l)('print')}</button><header><img src="/images/logo.png" alt=""><div><h1>${title}</h1><p>Avenir Souriant · 1325 Rue Cartier, Saint-Laurent, QC H4L 2N6 · <bdi>(514) 581-5305</bdi> · administration@avenirsouriant.com</p></div></header>${body}<script nonce="${nonce}">document.querySelector('button').onclick=()=>print()</script></body></html>`;
   return new Response(html, { headers: {
     'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store',
     'Content-Security-Policy': `default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'`,
@@ -81,7 +83,7 @@ function registration(l: Lang, r?: Registration): Response {
   const relation = r && web && !own ? a.relationship : '', known = is(relation, 'Mother', 'Father', 'Legal Guardian');
   const paid = r && web ? a.payment : '', paidKnown = is(paid, 'Cash', 'e-Transfer');
   const courses = FALL_2026_COURSES.filter((c) => c.isActive), listed = courses.some((c) => c.id === r?.courseId);
-  const section = (title: string, body: string) => `<section><h2>${title}</h2>${body}</section>`;
+  const section = (title: string, body: string) => `<section><h2>${title}</h2><div>${body}</div></section>`;
   return page(l, t('registration'), [
     r ? '' : `<p>${t('oneSheet')}</p>`,
     section(t('who'), box(t('child'), !!r && web && !own) + box(t('self'), own)),
@@ -91,12 +93,12 @@ function registration(l: Lang, r?: Registration): Response {
     section(t('payment'), box(t('cash'), is(paid, 'Cash')) + box(t('transfer'), is(paid, 'e-Transfer')) + box(`${t('other')} ${paid && !paidKnown ? esc(paid) : '______________'}`, !!paid && !paidKnown)),
     web ? '' : section(t('answers'), `<div class="g">${Object.entries(a).map(([k, v]) => line(esc(k), v)).join('')}</div>`),
     section(t('agree'), `<p>${t('consent')}</p><div class="g">${line(t('sign'))}${line(t('date'))}</div>`),
-    `<section class="o"><h2>${t('office')}</h2><div class="g">${line(t('received'))}${line(t('date'), r ? day(r.createdAt) : '')}</div><p>${box(t('entered'), !!r)}</p></section>`,
+    `<section class="o"><h2>${t('office')}</h2><div><div class="g">${line(t('received'))}${line(t('date'), r ? day(r.createdAt) : '')}</div><p>${box(t('entered'), !!r)}</p></div></section>`,
   ].join(''));
 }
 
 function idea(l: Lang): Response {
-  const t = word(l), section = (title: string, body: string) => `<section><h2>${title}</h2>${body}</section>`;
+  const t = word(l), section = (title: string, body: string) => `<section><h2>${title}</h2><div>${body}</div></section>`;
   return page(l, t('idea'), [ // two sides, with room to write by hand
     `<div class="roomy"><p>${t('ideaIntro')}</p>`,
     section(t('about'), `<div class="g">${line(t('name'))}${line(t('phone'))}${line(t('email'), '', true)}${blank(t('experience'), 3)}</div>`),
@@ -104,7 +106,7 @@ function idea(l: Lang): Response {
     '<div class="back"></div>',
     section(t('when'), `<div class="g">${line(t('days'), '', true)}${line(t('start'))}${line(t('count'))}</div><p>${t('place')}: ${box(t('centre'))}${box(t('online'))}</p><p>${t('size')}</p><p>${t('price')} ${box(t('perClass'))}${box(t('perCourse'))}</p><div class="g">${blank(t('needs'), 3)}</div>`),
     section(t('agree'), `<p>${t('ideaConsent')}</p><div class="g">${line(t('sign'))}${line(t('date'))}</div>`),
-    `<section class="o"><h2>${t('office')}</h2><div class="g">${line(t('received'))}${line(t('date'))}</div><p>${t('decision')}: ${box(t('accepted'))}${box(t('later'))}${box(t('declined'))}</p></section></div>`,
+    `<section class="o"><h2>${t('office')}</h2><div><div class="g">${line(t('received'))}${line(t('date'))}</div><p>${t('decision')}: ${box(t('accepted'))}${box(t('later'))}${box(t('declined'))}</p></div></section></div>`,
   ].join(''));
 }
 

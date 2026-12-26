@@ -40,7 +40,7 @@ export default function SignUp() {
         {Object.entries(r.answers).filter(([k, v]) => v && !SHOWN.test(k)).map(([k, v]) => <div key={k} className="contents"><dt>{k}</dt><dd dir="auto">{v}</dd></div>)}
         {r.staffNote && <><dt>{t.teamNote}</dt><dd dir="auto">{r.staffNote}</dd></>}
       </dl>
-      <div className="staff-buttons">{r.status !== 'placed' && <button type="button" className="btn btn-ink" onClick={() => panel.show('place')}>{t.confirm}</button>}<button type="button" className="btn fam-soft" onClick={() => panel.show('options')}>{t.options}</button></div>
+      <div className="staff-buttons">{r.status !== 'placed' && <button type="button" className="btn btn-ink" onClick={() => panel.show('place')}>{t.confirm}</button>}<button type="button" className="btn fam-soft" onClick={() => panel.show('options')}>{t.options}</button><a className="btn fam-soft" href={`/api/admin/paper/?kind=registration&lang=${lang}&id=${id}`} target="_blank" rel="noopener">{t.printIt}</a></div>
       {r.accountId && <Link href={`/families/${r.accountId}`} className="fam-link mt-2">{t.openFamily}</Link>}
       {panel.last === 'place' && <PlacePanel key={panel.key} r={r} open={!!panel.now} close={close} />}
       {panel.last === 'options' && <Options key={panel.key} r={r} open={!!panel.now} close={close} to={to} busy={busy} />}

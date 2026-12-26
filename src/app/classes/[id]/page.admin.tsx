@@ -32,7 +32,7 @@ export default function ClassPage() {
   return (
     <div className="staff-page">
       <Link href="/classes" className="fam-back"><Icon name="back" />{t.classes}</Link>
-      <div className="staff-title"><div><h1><bdi>{k.title}</bdi></h1><p>{[k.room && `${t.room} ${k.room}`, t.places(k.enrolled, k.capacity)].filter(Boolean).join(c)}{k.teacher && <>{c}<bdi>{k.teacher}</bdi></>}</p></div>{office && <button type="button" className="btn fam-soft" onClick={() => panel.show({ what: 'edit' })}>{t.editClass}</button>}</div>
+      <div className="staff-title"><div><h1><bdi>{k.title}</bdi></h1><p>{[k.room && `${t.room} ${k.room}`, t.places(k.enrolled, k.capacity)].filter(Boolean).join(c)}{k.teacher && <>{c}<bdi>{k.teacher}</bdi></>}</p></div><div className="flex flex-wrap gap-3"><a className="btn fam-soft" href={`/api/admin/paper/?kind=attendance&lang=${lang}&id=${id}`} target="_blank" rel="noopener">{t.sheet}</a>{office && <button type="button" className="btn fam-soft" onClick={() => panel.show({ what: 'edit' })}>{t.editClass}</button>}</div></div>
       <div className="staff-two">
         <section>
           {past.length > 0 && <Days label={t.whichDay} value={s?.id} change={(x) => { setDay(x); setChanged({}); }} days={past.slice(-14).reverse().map((x) => ({ key: x.id, day: x.date, todo: !x.cancelled && !x.marked && x.enrolled > 0 }))} />}
