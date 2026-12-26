@@ -28,7 +28,7 @@ export const PRIVACY_PAGE: Record<Language, PrivacyPage> = {
       { h: 'Children', body: ['A parent or guardian gives the information of a child under 14 and agrees to its use.'] },
       { h: 'Who can see it', body: [[
         'The people at the centre who handle registrations and classes.',
-        'The companies that run our tools, each only for its part: Google (email, calendar, video meetings and the map on our contact page), Vercel and Cloudflare (this website, with its normal technical records such as internet addresses).',
+        'The companies that run our tools, each only for its part: Google (email, calendar, video meetings and the map on our contact page), Vercel (this website) and Cloudflare (it stands in front of this website and passes on the emails sent to the centre). Vercel and Cloudflare keep normal technical records, such as internet addresses.',
       ], 'We do not sell your information or use it for advertising. We share it with anyone else only if you agree or the law requires it.'] },
       { h: 'Outside Quebec', body: ['These companies can keep information outside Quebec, mainly in the United States, where other laws apply.'] },
       { h: 'On your device', body: ['We remember your language and, if you started the Arabic class form, your answers, on your own device. We use no advertising or tracking cookies. The map comes from Google, which can set its own.'] },
@@ -56,7 +56,7 @@ export const PRIVACY_PAGE: Record<Language, PrivacyPage> = {
       { h: 'Les enfants', body: ['Un parent ou un tuteur fournit les renseignements d’un enfant de moins de 14 ans et consent à leur utilisation.'] },
       { h: 'Qui peut les voir', body: [[
         'Les personnes du centre qui s’occupent des inscriptions et des cours.',
-        'Les entreprises qui font fonctionner nos outils, chacune pour sa partie seulement : Google (courriel, agenda, rencontres vidéo et carte de la page Contact), Vercel et Cloudflare (ce site, avec ses données techniques habituelles, comme les adresses Internet).',
+        'Les entreprises qui font fonctionner nos outils, chacune pour sa partie seulement : Google (courriel, agenda, rencontres vidéo et carte de la page Contact), Vercel (ce site) et Cloudflare (devant ce site, et pour acheminer les courriels envoyés au centre). Vercel et Cloudflare gardent des données techniques habituelles, comme les adresses Internet.',
       ], 'Nous ne vendons pas vos renseignements et ne les utilisons pas pour la publicité. Nous les communiquons à d’autres seulement si vous y consentez ou si la loi l’exige.'] },
       { h: 'À l’extérieur du Québec', body: ['Ces entreprises peuvent conserver des renseignements à l’extérieur du Québec, surtout aux États-Unis, où d’autres lois s’appliquent.'] },
       { h: 'Sur votre appareil', body: ['Votre langue et, si vous avez commencé le formulaire du cours d’arabe, vos réponses sont gardées sur votre propre appareil. Nous n’utilisons aucun témoin publicitaire ou de suivi. La carte vient de Google, qui peut utiliser ses propres témoins.'] },
@@ -84,7 +84,7 @@ export const PRIVACY_PAGE: Record<Language, PrivacyPage> = {
       { h: 'الأطفال', body: ['يقدّم أحد الوالدين أو الوصي معلومات الطفل الذي يقل عمره عن 14 عاماً، ويوافق على استخدامها.'] },
       { h: 'من يمكنه الاطلاع عليها', body: [[
         'العاملون في المركز الذين يتولون التسجيل والدورات.',
-        'الشركات التي تشغّل أدواتنا، كل منها في حدود عملها فقط: Google (البريد الإلكتروني والتقويم واللقاءات المرئية والخريطة في صفحة التواصل)، وVercel وCloudflare (هذا الموقع وبياناته التقنية المعتادة، مثل عناوين الإنترنت).',
+        'الشركات التي تشغّل أدواتنا، كل منها في حدود عملها فقط: Google (البريد الإلكتروني والتقويم واللقاءات المرئية والخريطة في صفحة التواصل)، وVercel (هذا الموقع)، وCloudflare (تمرّ عبرها زيارات هذا الموقع والرسائل المرسلة إلى المركز). وتحتفظ Vercel وCloudflare ببيانات تقنية معتادة، مثل عناوين الإنترنت.',
       ], 'لا نبيع معلوماتكم ولا نستخدمها في الإعلانات. ولا نشاركها مع أي جهة أخرى إلا بموافقتكم أو إذا ألزمنا القانون بذلك.'] },
       { h: 'خارج كيبك', body: ['قد تحتفظ هذه الشركات بمعلومات خارج كيبك، ولا سيما في الولايات المتحدة، حيث تُطبَّق قوانين أخرى.'] },
       { h: 'على جهازكم', body: ['نحفظ على جهازكم لغتكم المختارة، وكذلك إجاباتكم إن بدأتم بملء استمارة دورة اللغة العربية. لا نستخدم أي ملفات تعريف ارتباط للإعلانات أو التتبع. الخريطة مقدّمة من Google، وقد تستخدم ملفات خاصة بها.'] },
