@@ -193,7 +193,7 @@ input.good{border-color:var(--teal);background:#fff7e6 url("data:image/svg+xml,%
 .seg span{display:grid;place-items:center;height:50px;border:2px solid #092c3080;border-radius:8px;font-weight:600;background:#fff7e6}.seg :checked+span{background:var(--ink);color:var(--sand2);border-color:var(--ink)}
 .agree{align-items:start;font-size:16px}
 .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.priv{margin-top:8px;font-size:15px}.faq summary{padding-inline-start:26px!important;text-indent:-22px}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
+.pv{display:inline-flex;min-height:44px;align-items:center;color:inherit;text-decoration:underline;text-underline-offset:4px}.priv{margin-top:8px;font-size:15px}.faq summary{padding-inline-start:26px!important;text-indent:-22px}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:600}
 .acts{display:flex;gap:10px;margin-top:24px}.acts .btn{flex:1}
 .review>div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;border-top:1px solid #092c3055;padding:8px 0}
 .review dt{font-size:15px}.review dd{grid-column:1;font-weight:600;overflow-wrap:anywhere}.review .ed{grid-column:2;grid-row:1/3}
@@ -442,7 +442,7 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid #f4e5c855;font-size
           <div class="field" data-by="email" hidden><label for="email" data-t="emailL">Email address</label><input id="email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" dir="ltr" aria-describedby="e-email"><p class="err" id="e-email"></p><button type="button" class="link" id="did" hidden></button></div>
           <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="hp_topic" tabindex="-1" autocomplete="off"></label></div>
           <label class="opt sq agree"><input type="checkbox" name="consent" aria-describedby="e-consent"><span data-tx="consent|consent@child"></span></label><p class="err" id="e-consent"></p>
-          <details class="priv"><summary data-t="privH">What happens to my details?</summary><p data-t="privP">They are used to answer this request and nothing else. You can ask to see, correct or delete them, or take back your agreement, by calling <bdi dir="ltr">(514) 581-5305</bdi>. Until you send the form, your answers stay on this device. Your name and contact details are forgotten when you close the tab.</p></details>
+          <details class="priv"><summary data-t="privH">What happens to my details?</summary><p data-t="privP">They are used to answer this request and nothing else. You can ask to see, correct or delete them, or take back your agreement, by calling <bdi dir="ltr">(514) 581-5305</bdi>. Until you send the form, your answers stay on this device. Your name and contact details are forgotten when you close the tab.</p><p><a class="pv" href="/privacy/" target="_blank" rel="noopener" data-t="privL">How we use your information</a></p></details>
         </fieldset>
         <fieldset data-step="5" hidden>
           <legend tabindex="-1" data-t="q5">Check your answers</legend>
@@ -487,7 +487,7 @@ footer{margin-top:44px;padding-top:18px;border-top:1px solid #f4e5c855;font-size
     <a class="btn" href="#register" data-cta="register_final" data-t="cta">Register for the class</a>
     <a class="telbig" href="tel:+15145815305" data-cta="call_final" data-t="call">Call <bdi dir="ltr">(514) 581-5305</bdi></a>
   </div>
-  <footer><p dir="ltr" lang="en">Avenir Souriant, 1325 Rue Cartier, Saint-Laurent, QC H4L 2N6</p><p data-t="ftIll">The clay house is an illustration, not the school building.</p></footer>
+  <footer><p dir="ltr" lang="en">Avenir Souriant, 1325 Rue Cartier, Saint-Laurent, QC H4L 2N6</p><p data-t="ftIll">The clay house is an illustration, not the school building.</p><p><a class="pv" href="/privacy/" data-t="privF">Privacy</a></p></footer>
 </section>
 </main>
 <div class="bar" id="bar" inert><span data-t="bar">$15 a session</span><a class="btn" href="#register" data-cta="register_sticky" data-t="barCta">Register</a></div>
@@ -1038,6 +1038,7 @@ const STR = {
   phoneL: ['Phone number', 'Numéro de téléphone', 'رقم الهاتف'], phoneH: ['Any format is fine', 'Tous les formats sont acceptés', 'أي صيغة مقبولة'], emailL: ['Email address', 'Adresse courriel', 'البريد الإلكتروني'], did: ['Did you mean {e}?', 'Vouliez-vous dire {e}?', 'هل تقصدون {e}؟'],
   consent: ['I agree that Avenir Souriant uses these details to answer me about this registration.', 'J’accepte qu’Avenir Souriant utilise ces renseignements pour me répondre au sujet de cette inscription.', 'أوافق على أن يستخدم Avenir Souriant هذه المعلومات للرد عليّ بشأن هذا التسجيل.'],
   'consent@child': ['I am this child’s parent or guardian, and I agree that Avenir Souriant uses these details to answer me about this registration.', 'Je suis le parent ou le tuteur de cet enfant et j’accepte qu’Avenir Souriant utilise ces renseignements pour me répondre au sujet de cette inscription.', 'أنا أحد والدي هذا الطفل أو الوصي عليه، وأوافق على أن يستخدم Avenir Souriant هذه المعلومات للرد عليّ بشأن هذا التسجيل.'],
+  privL: ['How we use your information', 'Comment nous utilisons vos renseignements', 'كيف نستخدم معلوماتكم'], privF: ['Privacy', 'Confidentialité', 'الخصوصية'],
   privH: ['What happens to my details?', 'Que deviennent mes renseignements?', 'ماذا يحدث لمعلوماتي؟'],
   privP: ['They are used to answer this request and nothing else. You can ask to see, correct or delete them, or take back your agreement, by calling {tel}. Until you send the form, your answers stay on this device. Your name and contact details are forgotten when you close the tab.', 'Ils servent à répondre à cette demande et à rien d’autre. Vous pouvez demander à les voir, à les corriger ou à les supprimer, ou retirer votre accord, en appelant le {tel}. Avant l’envoi, vos réponses restent sur cet appareil. Votre nom et vos coordonnées sont oubliés à la fermeture de l’onglet.', 'تُستخدم للرد على هذا الطلب فقط. يمكنكم طلب الاطلاع عليها أو تصحيحها أو حذفها، أو سحب موافقتكم، بالاتصال على {tel}. وقبل الإرسال تبقى إجاباتكم على هذا الجهاز، ويُنسى الاسم ووسيلة التواصل عند إغلاق الصفحة.'],
   req: ['Every question needs an answer.', 'Toutes les questions sont obligatoires.', 'جميع الأسئلة مطلوبة.'],
@@ -1387,6 +1388,8 @@ function success() {
   $('#ok1').innerHTML = t(S.by === 'phone' ? 'ok1p' : 'ok1e', { c: contact() });
 }
 $('#reveal').onclick = e => { $('#answer').hidden = false; e.currentTarget.hidden = true; track('lesson_recalled', {}); };
+// the rest of the site opens in the language chosen here
+$$('.pv').forEach(a => a.addEventListener('click', () => { try { localStorage.setItem('as_preferred_lang', lang); } catch (e) {} }));
 $('#more').onclick = () => { sent = false; returning = false; Object.assign(S, { level: '', age: '', clevel: '', day: '', days: [], consent: false }); $('#answer').hidden = true; $('#reveal').hidden = false; shown.clear(); syncInputs(); showStep(1); };
 addEventListener('beforeunload', e => { if (!sent && (S.name || S.phone || S.email) && step > 3) { e.preventDefault(); e.returnValue = ''; } });
 
