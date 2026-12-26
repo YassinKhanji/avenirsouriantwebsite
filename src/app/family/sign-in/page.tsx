@@ -10,6 +10,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { familyApi } from '@/lib/family/api';
 import { FamilyError } from '@/lib/family/types';
 import { FAMILY_WORDS } from '@/lib/family/words';
+import { digits } from '@/lib/typed';
 import { PRIVACY_LINK } from '@/lib/translations/privacyPage';
 
 /** Shown only once the centre's own Google keys are set (docs/BACKEND.md). */
@@ -31,7 +32,7 @@ export default function SignInPage() {
   useEffect(() => { setGoogle(new URLSearchParams(location.search).get('google')); }, []);
   useEffect(() => { if (sent) box.current?.focus(); }, [sent]);
 
-  const explain = (e: unknown) => setNote({ text: code(e) === 'wrong_code' ? d.wrong : code(e) === 'too_many' ? d.tooMany : code(e).startsWith('invalid') ? d.needEmail : t.errors[code(e)] ?? t.failedText });
+  const explain = (e: unknown) => setNote({ text: code(e) === 'wrong_code' ? d.wrong : code(e) === 'code_over' ? d.over : code(e) === 'too_many' ? d.tooMany : code(e).startsWith('invalid') ? d.needEmail : t.errors[code(e)] ?? t.failedText });
   const ask = async (again = false) => {
     if (!/^\S+@\S+\.\S{2,}$/.test(email.trim())) return setNote({ text: d.needEmail });
     setBusy(true); setNote(null); setGoogle(null);
@@ -62,7 +63,7 @@ export default function SignInPage() {
             <p className="mt-1 text-center"><Link href="/privacy/" className="fam-link">{PRIVACY_LINK[language]}</Link></p>
           </form> : <form noValidate onSubmit={(e) => { e.preventDefault(); void enter(numbers); }}>
             <h1>{d.codeTitle}</h1><p className="mt-2">{d.codeText(email.trim())}</p>
-            <label htmlFor="code">{d.code}</label><input ref={box} id="code" className="fam-field fam-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={7} aria-describedby={says ? 'says' : undefined} value={numbers} onChange={(e) => { const n = e.target.value.replace(/\D/g, '').slice(0, 6); setNumbers(n); setNote(null); if (n.length === 6) void enter(n); }} />{message}
+            <label htmlFor="code">{d.code}</label><input ref={box} id="code" className="fam-field fam-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={7} aria-describedby={says ? 'says' : undefined} value={numbers} onChange={(e) => { const n = digits(e.target.value).slice(0, 6); setNumbers(n); setNote(null); if (n.length === 6) void enter(n); }} />{message}
             <button className="btn btn-ink mt-5 w-full" disabled={busy}>{d.enter}</button>
             <div className="mt-4 flex flex-wrap justify-between gap-x-6"><button type="button" className="fam-link" disabled={busy} onClick={() => void ask(true)}>{d.again}</button><button type="button" className="fam-link" onClick={() => { setSent(false); setNote(null); }}>{d.other}</button></div>
           </form>}

@@ -25,8 +25,10 @@ export default function ClassPage() {
   // a day before someone joined is not theirs: they are not on its list
   const learners = k.students.filter((x) => x.active && (!s || x.since <= s.date || saved.has(x.id)));
   // on a day already saved, someone without a mark stays unmarked until a person says so
-  const mark = (student: string): Mark | null => changed[student] ?? saved.get(student) ?? (saved.size ? null : 'present'), dirty = learners.some((x) => mark(x.id) !== (saved.get(x.id) ?? null)), up = (m: Mark | null) => m === 'present' || m === 'late';
-  const save = () => act(() => admin('attendance.save', { sessionId: s!.id, marks: learners.filter((x) => mark(x.id)).map((x) => ({ studentId: x.id, mark: mark(x.id) })) }), t.done).then((ok) => { if (ok) setChanged({}); });
+  const mark = (student: string): Mark | null => changed[student] ?? saved.get(student) ?? (saved.size ? null : 'present'), up = (m: Mark | null) => m === 'present' || m === 'late';
+  // only what this person says: the marks they changed and, on a day nobody has saved, "here" for the others
+  const marks = learners.filter((x) => mark(x.id) !== (saved.get(x.id) ?? null)).map((x) => ({ studentId: x.id, mark: mark(x.id), untouched: !changed[x.id] })), dirty = marks.length > 0;
+  const save = () => act(() => admin('attendance.save', { sessionId: s!.id, marks }), t.done).then((ok) => { if (ok) setChanged({}); });
   const back = (x: ClassSession) => act(() => admin('sessions.update', { id: x.id, cancelled: false, note: '' }), t.saved, () => admin('sessions.update', { id: x.id, cancelled: true, note: x.note }));
   const learner = last?.what === 'learner' ? k.students.find((x) => x.id === last.id) : undefined;
   return (

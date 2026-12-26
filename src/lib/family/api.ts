@@ -20,7 +20,8 @@ export const familyApi = {
   signOut: () => call('/api/family/sign-out/', {}),
   load: async (): Promise<FamilyData> => toView(await call<Answer>('/api/family/dashboard/')),
   savePerson: (p: { name: string; phone: string; language: Language }) => call('/api/family/profile/', p),
-  addLearner: async (l: NewLearner) => (await call<{ id: string }>('/api/family/student/', { fullName: l.name, dateOfBirth: l.born, gender: l.gender, isSelf: l.me })).id,
+  /** Adds a learner, or corrects the one named by `id`. */
+  saveLearner: async (l: NewLearner, id?: string) => (await call<{ id: string }>('/api/family/student/', { id, fullName: l.name, dateOfBirth: l.born, gender: l.gender, isSelf: l.me })).id,
   register: (studentId: string, courseId: string) => call('/api/family/register/', { studentId, courseId }),
   withdraw: (id: string) => call('/api/family/withdraw/', { id }),
   book: (starts: string, how: How) => call('/api/family/appointment/', { action: 'book', ...at(starts), ...(how === 'centre' ? { kind: 'in-person' } : { kind: 'virtual', virtualOption: how === 'phone' ? 'phone' : 'meet' }) }),

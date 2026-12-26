@@ -57,9 +57,11 @@ export async function checkCode(email: string, code: string): Promise<void> {
      where id = (select id from centre.email_codes where email = $1 and not used order by id desc limit 1)
        and attempts < $2 and created_at > now() - make_interval(mins => $3)
      returning id, code_hash`, [email, CODE_TRIES, CODE_MINUTES]);
-  if (!row || !same(row.code_hash, hash(`${email}:${code}`))) throw new Refusal(400, 'wrong_code');
+  // None left to compare with: used, too old, or tried too often. Only a new code helps.
+  if (!row) throw new Refusal(400, 'code_over');
+  if (!same(row.code_hash, hash(`${email}:${code}`))) throw new Refusal(400, 'wrong_code');
   const used = await rows('update centre.email_codes set used = true where id = $1 and not used returning id', [row.id]);
-  if (!used.length) throw new Refusal(400, 'wrong_code');
+  if (!used.length) throw new Refusal(400, 'code_over');
 }
 
 /** Signs in the owner of a proven address, making the account on the first visit. Returns the cookie. */

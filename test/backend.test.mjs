@@ -161,14 +161,14 @@ test('family sign-in cannot be guessed, flooded or forged', async () => {
   const code = codeFor(email);
   const bad = code === '000000' ? '000001' : '000000';
   for (let i = 0; i < 5; i++) assert.equal((await site('/api/family/verify/', { body: { email, code: bad, language: 'en' } })).data.error, 'wrong_code');
-  assert.equal((await site('/api/family/verify/', { body: { email, code, language: 'en' } })).data.error, 'wrong_code', 'the right code after five wrong ones');
+  assert.equal((await site('/api/family/verify/', { body: { email, code, language: 'en' } })).data.error, 'code_over', 'the right code after five wrong ones');
   for (let i = 0; i < 4; i++) await site('/api/family/code/', { body: { email, language: 'en' }, headers: { 'cf-connecting-ip': `9.9.9.${i}` } });
   assert.equal((await site('/api/family/code/', { body: { email, language: 'en' }, headers: { 'cf-connecting-ip': '8.8.8.8' } })).status, 429);
   assert.equal((await site('/api/family/code/', { body: { email: 'x@test.ca', language: 'en' }, origin: 'https://evil.example' })).status, 403);
   assert.equal((await site('/api/family/dashboard/', { cookie: 'as_family=made-up' })).status, 401);
   const used = 'used@test.ca';
   await family(used);
-  assert.equal((await site('/api/family/verify/', { body: { email: used, code: codeFor(used), language: 'en' } })).data.error, 'wrong_code', 'a code works once');
+  assert.equal((await site('/api/family/verify/', { body: { email: used, code: codeFor(used), language: 'en' } })).data.error, 'code_over', 'a code works once');
 });
 
 test('Google: a made-up return is refused, keys missing sends back', async () => {
@@ -195,13 +195,6 @@ test('registering takes an account: the old form is closed and sends to it', asy
   await site('/api/family/profile/', { cookie, body: { name: 'Father', phone: '514 555 0111', language: 'ar' } });
   const studentId = (await site('/api/family/student/', { cookie, body: { fullName: 'Omar', dateOfBirth: `${new Date().getFullYear() - 11}-02-03`, gender: 'male', isSelf: false } })).data.id;
   assert.equal((await site('/api/family/register/', { cookie, body: { courseId: 'chess-beginners-9-14', studentId } })).status, 200);
-});
-
-test('the Arabic class form is kept, once', async () => {
-  const one = async (q) => Number((await db.query(q)).rows[0].count);
-  const ask = { submissionId: 'sub-1', program: 'arabic-non-speakers-16', learner: { level: 'none' }, day: 'sun', contact: { name: 'Sam', replyBy: 'phone', phone: '+15145550123' }, consent: { given: true }, language: 'en' };
-  assert.equal((await site('/api/class-request/', { body: ask })).status, 200);
-  assert.equal(await one("select count(*) from centre.registrations where source = 'learn-arabic'"), 1);
 });
 
 test('the public site holds no admin route', async () => {
@@ -344,6 +337,8 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
     const classId = (await office.ok('classes.save', { title: 'Arabic 8-12', courseId: 'arabic-language-8-12', teacherId: names.find((n) => n.name === 'Teacher').id, room: '2', capacity: 1, priceCents: 1500 })).id;
     const today = soon(-1);
     assert.equal((await office.ok('sessions.add', { classId, from: today, to: soon(20), weekdays: [0, 1, 2, 3, 4, 5, 6], starts: '18:00', ends: '20:00' })).added, 22);
+    // one sent from the page /learn-arabic/ before registering took an account: no student, no email
+    await db.query("insert into centre.registrations (source, contact_name, contact_phone, course_title, answers) values ('learn-arabic', 'Sam', '+15145550123', 'Arabic', '{}')");
     const list = await office.ok('registrations.list', {});
     const lina = list.find((r) => r.studentName === 'Lina A');
     const placed = await office.ok('registrations.place', { id: lina.id, classId });
@@ -367,6 +362,9 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
     await office.ok('registrations.place', { id: lina.id, classId, since: c.sessions[0].date });
     assert.equal((await teacher.ok('overview')).attendanceMissing.length, 1);
     await teacher.ok('attendance.save', { sessionId: c.sessions[0].id, marks });
+    // an older open screen says "here" for everyone nobody touched: the mark already saved stays
+    await office.ok('attendance.save', { sessionId: c.sessions[0].id, marks: [{ studentId: placed.studentId, mark: 'present', untouched: true }] });
+    assert.equal((await teacher.ok('classes.get', { id: classId })).attendance[0].mark, 'late');
     assert.equal((await teacher.act('attendance.save', { sessionId: c.sessions.at(-1).id, marks })).error, 'closed', 'a class to come');
     await teacher.ok('notes.add', { classId, studentId: placed.studentId, body: 'Reads well.', shared: true });
     await teacher.ok('notes.add', { classId, studentId: placed.studentId, body: 'STAFF ONLY', shared: false });
@@ -396,6 +394,9 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
     // A brother joins: 10% less from the next class on. Absent or cancelled costs nothing, and a price change never touches the past.
     const owes = async () => (await office.ok('families.get', { id: placed.accountId })).money.balanceCents;
     const brother = (await office.ok('students.save', { accountId: placed.accountId, fullName: 'Adam A' })).id;
+    // added without a date of birth: his family completes it, and only then can a course be chosen
+    assert.equal((await site('/api/family/register/', { cookie, body: { studentId: brother, courseId: 'arabic-language-8-12' } })).data.error, 'profile_incomplete');
+    assert.equal((await site('/api/family/student/', { cookie, body: { id: brother, fullName: 'Adam A', dateOfBirth: '2016-05-05', gender: 'male', isSelf: false } })).status, 200);
     const chess = (await office.ok('classes.save', { title: 'Chess' })).id;
     await office.ok('enrolments.set', { classId: chess, studentId: brother, active: true });
     await office.ok('classes.save', { id: classId, priceCents: 2000 });

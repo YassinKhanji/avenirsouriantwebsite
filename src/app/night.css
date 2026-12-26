@@ -10,7 +10,7 @@
   html[data-theme="dark"] body { background: linear-gradient(#0a2226, #17444a 46%, #8a6a35 82%, #c98a35) fixed; }
   /* lit pieces: sun, mint and picture papers keep the colours of the day */
   html[data-theme="dark"] :is(.btn-sun, .course, .course-top, .show-vowels span, .fam-bar [aria-current] > span, .fam-day[data-today] > p, .fam-choices li:first-child button, .fam-face,
-    :is(.fam-pick, .fam-times, .fam-days, .staff-switch, .staff-week, .staff-pick, .theme-pick) [aria-pressed="true"], .staff-top > [aria-current], .staff-todos a:not([data-quiet]), .staff-moving,
+    :is(.fam-pick, .fam-times, .fam-days, .staff-switch, .staff-week, .staff-pick, .theme-pick) [aria-pressed="true"], .staff-top > [aria-current], .staff-todos a:first-child:not([data-quiet]), .staff-moving,
     .staff-rail .staff-logo ~ [aria-current], .staff-rail-end [aria-current]),
   html[data-theme="dark"] body:has(.course-top:not([data-dark])) .site-head:not([data-paper], [data-open]) {
     --color-ink: #0b3a31; --color-body: #2f4f48; --color-muted: #46635c; --color-paper: #fffdf6; --color-primary: #0a6a52; --color-pine: #0b4a3e; --color-line: #d5dfd8; --color-secondary-light: #fff0cf; color: var(--color-ink);

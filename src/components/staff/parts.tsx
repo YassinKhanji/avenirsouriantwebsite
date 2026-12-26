@@ -57,6 +57,8 @@ export function useAct() {
   };
   return { busy, act };
 }
+/** What this person changed since the panel opened, and nothing else: a colleague's change to another field stays. */
+export const changes = <T extends object>(was: T, now: T): Partial<T> => Object.fromEntries(Object.entries(now).filter(([k, v]) => v !== was[k as keyof T])) as Partial<T>;
 /** A form in a panel: made new each time it opens, one button that names what it does. */
 export function FormPanel({ open, close, title, action, run, busy, children }: { open: boolean; close: () => void; title: string; action: string; run: () => void; busy?: boolean; children: ReactNode }) {
   const { t } = useStaff();
