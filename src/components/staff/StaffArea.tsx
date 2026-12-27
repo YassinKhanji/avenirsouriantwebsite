@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, use, useCallback, useEffect, useState, ViewTransition, type ReactNode } from 'react';
 import { Icon } from '@/components/family/drawings';
+import { Toast } from '@/components/family/Toast';
 import { LivingLogo } from '@/components/LivingLogo';
 import { useLanguage, type Language } from '@/contexts/LanguageContext';
 import { admin, ApiError } from '@/lib/adminClient';
@@ -74,7 +75,7 @@ export function StaffArea({ children }: { children: ReactNode }) {
   return (
     <StaffContext value={{ me, office: me.role !== 'teacher', t, lang, say, failed, lost, leave }}>
       <div className="fam staff"><Frame>{trouble ? <div className="fam-page fam-trouble"><h1>{t.trouble}</h1><p>{t.troubleText}</p><button type="button" className="btn btn-ink mt-6" onClick={() => setTrouble(false)}>{t.retry}</button></div> : children}</Frame>
-        <div role="status" className="fam-toast" data-on={toast ? '' : undefined}><span>{toast?.text}</span>{toast?.undo && <button type="button" onClick={() => void undo()}>{t.undo}</button>}</div>
+        <Toast text={toast?.text}>{toast?.undo && <button type="button" onClick={() => void undo()}>{t.undo}</button>}</Toast>
       </div>
     </StaffContext>
   );

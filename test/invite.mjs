@@ -5,7 +5,7 @@ export async function invitation({ ADMIN_URL, db, call, person, owner, office, m
   assert.equal((await office.act('staff.invite', { role: 'office' })).status, 403, 'the person in charge alone makes a link');
   assert.equal((await owner.act('staff.invite', { role: 'owner' })).status, 400, 'no link makes a person in charge');
   await owner.page.goto(`${ADMIN_URL}/more/team/`);
-  await owner.page.locator('.staff-title button').first().click();
+  await owner.page.locator('.fam-head button').first().click();
   await owner.page.locator('.fam-panel-end .btn-ink:visible').click();
   const link = await owner.page.locator('.staff-field input[readonly]').inputValue(), secret = link.split('#join=')[1];
   assert.ok(link.startsWith(`${ADMIN_URL}/#join=`) && secret.length > 40);

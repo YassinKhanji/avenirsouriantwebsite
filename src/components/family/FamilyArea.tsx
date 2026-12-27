@@ -10,6 +10,7 @@ import { FamilyError, type FamilyData } from '@/lib/family/types';
 import { FAMILY_WORDS, type FamilyWords } from '@/lib/family/words';
 import { Icon } from './drawings';
 import { MeetingPanel } from './MeetingPanel';
+import { Toast } from './Toast';
 
 interface Area { data: FamilyData; t: FamilyWords; lang: Language; reload: () => Promise<void>; say: (text: string) => void; failed: (e: unknown) => void; openMeeting: () => void }
 const FamilyContext = createContext<Area | null>(null);
@@ -79,7 +80,7 @@ export function FamilyArea({ children }: { children: ReactNode }) {
         )}
       </main>
       <nav aria-label={t.nav.label} className="fam-bar">{links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}><span><Icon name={l.p} /></span>{t.nav[l.p]}</Link>)}</nav>
-      <div role="status" className="fam-toast" data-on={toast ? '' : undefined}>{toast}</div>
+      <Toast text={toast} />
     </div>
   );
 }

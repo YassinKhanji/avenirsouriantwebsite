@@ -34,7 +34,7 @@ export function Select({ label, value, change, options }: { label: string; value
 export function Pick<V extends string>({ label, value, change, options }: { label?: string; value: V | null; change: (v: V) => void; options: [V, ReactNode][] }) {
   return <div className="staff-field" role="group" aria-label={label}>{label && <b>{label}</b>}<div className="fam-pick" data-of={options.length}>{options.map(([v, n]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => change(v)}>{n}</button>)}</div></div>;
 }
-export const Tick = ({ label, on, change }: { label: string; on: boolean; change: (on: boolean) => void }) => <label className="staff-tick"><input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} />{label}</label>;
+export const Tick = ({ label, on, change }: { label: string; on: boolean; change: (on: boolean) => void }) => <label className="staff-tick"><span>{label}</span><input type="checkbox" role="switch" checked={on} onChange={(e) => change(e.target.checked)} /></label>;
 export function Chips<V extends string>({ value, change, options }: { value: V; change: (v: V) => void; options: [V, string][] }) {
   return <div className="fam-chips">{options.map(([v, n]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => change(v)}>{n}</button>)}</div>;
 }

@@ -61,7 +61,7 @@ function PlacePanel({ r, open, close }: { r: Registration; open: boolean; close:
   const free = (classes ?? []).filter((c) => c.active).sort((a, b) => Number(b.courseId === r.courseId) - Number(a.courseId === r.courseId)), alone = !r.studentId;
   const pick = chosen ?? free.find((c) => c.courseId === r.courseId && !(c.capacity && c.enrolled >= c.capacity))?.id ?? null;
   const run = async () => {
-    if (!pick || (alone && (!name.trim() || (!r.contactEmail && !r.accountId && !email.trim())))) { setBad(true); return say(t.missing); }
+    if (!pick || (alone && (!name.trim() || (!r.contactEmail && !r.accountId && !email.trim())))) { setBad(true); return say(pick ? t.missing : t.inWhich); }
     const who = firstName(r.studentName ?? name);
     if (await act(() => admin('registrations.place', { id: r.id, classId: pick, ...(since && { since }), ...(alone && { studentName: name.trim(), ...(born && { dateOfBirth: born }), email: r.contactEmail || email.trim() }) }), t.placed(who))) close();
   };
