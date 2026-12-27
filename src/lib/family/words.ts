@@ -8,12 +8,12 @@ export const longDay = (l: Language, s: string) => show(l, s, { weekday: 'long',
 export const plainDay = (l: Language, s: string) => show(l, s, { month: 'long', day: 'numeric' });
 export const shortDay = (l: Language, s: string) => show(l, s, { month: 'short', day: 'numeric' });
 export const weekday = (l: Language, s: string, size: 'short' | 'long' = 'short') => show(l, s, { weekday: size });
-export const clock = (l: Language, s: string) => (l === 'en' ? show(l, s, { hour: 'numeric', minute: '2-digit', hour12: true }).replace('a.m.', 'AM').replace('p.m.', 'PM') : l === 'fr' ? show(l, s, { hour: 'numeric', minute: '2-digit', hour12: false }) : show(l, s, { hour: 'numeric', minute: '2-digit', hour12: true }));
+export const clock = (l: Language, s: string) => (l === 'en' ? show(l, s, { hour: 'numeric', minute: '2-digit', hour12: true }).replace('a.m.', 'AM').replace('p.m.', 'PM') : l === 'fr' ? show(l, s, { hour: 'numeric', minute: '2-digit', hour12: false }) : show(l, s, { hour: 'numeric', minute: '2-digit', hour12: true })).replace(/ /g, '\u00a0'); // a time never breaks in two
 export const money = (l: Language, n: number) => { const v = new Intl.NumberFormat(l === 'fr' ? 'fr-CA' : 'en-CA', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }).format(n); return l === 'en' ? '$' + v : v + '\u00a0$'; };
 /** A name in Latin letters inside an Arabic line keeps its own direction, and the numbers after it stay in place. */
 export const own = (s: string) => `\u2068${s}\u2069`;
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-export const monthName = (l: Language, m: string) => show(l, m + '-15', { month: 'long' });
+export const monthName = (l: Language, m: string) => show(l, m.slice(0, 7) + '-15', { month: 'long' });
 /** Monday to Friday, or "Tuesday and Thursday". */
 export const weekdays = (l: Language, days: string[], t: Pick<FamilyWords, 'from'>) => {
   const set = new Map(days.map((d) => [at(d).getUTCDay(), d])), all = [...set.keys()].sort((a, b) => a - b).map((k) => weekday(l, set.get(k)!, 'long'));
@@ -22,6 +22,7 @@ export const weekdays = (l: Language, days: string[], t: Pick<FamilyWords, 'from
 const count = (l: Language, n: number, w: Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }) => (w[new Intl.PluralRules(LOCALE[l]).select(n)] ?? w.other).replace('#', String(n));
 
 const en = {
+  today: 'Today', all: 'All', news: 'News', nothingOn: 'No class that day.', attended: (a: number, b: number) => `${a} of ${count('en', b, { one: '# class', other: '# classes' })}`, nextMonth: 'Next month', lastMonth: 'Previous month', comingClasses: 'Coming days', meetingShort: 'Meeting', payments2: 'Payments made',
   nav: { home: 'Home', schedule: 'Schedule', payments: 'Payments', account: 'Account', label: 'Family area' },
   next: 'Next class', nextTomorrow: 'Next class, tomorrow', noNext: 'No class planned yet', noNextText: 'The centre will add the days here.', inRoom: (n: string, r: string) => `${n} in Room ${r}`, and: ', ',
   children: 'Learners', noChildren: 'Nobody is registered yet.', register: 'Register for a course', courses: (n: number) => count('en', n, { one: '# course', other: '# courses' }), you: 'You',
@@ -46,6 +47,7 @@ const en = {
 };
 export type FamilyWords = typeof en;
 const fr: FamilyWords = {
+  today: 'Aujourd’hui', all: 'Tous', news: 'Nouvelles', nothingOn: 'Aucun cours ce jour-là.', attended: (a, b) => `${a} cours sur ${b}`, nextMonth: 'Mois suivant', lastMonth: 'Mois précédent', comingClasses: 'Prochains jours', meetingShort: 'Rencontre', payments2: 'Paiements reçus',
   nav: { home: 'Accueil', schedule: 'Horaire', payments: 'Paiements', account: 'Compte', label: 'Espace famille' },
   next: 'Prochain cours', nextTomorrow: 'Prochain cours, demain', noNext: 'Aucun cours prévu', noNextText: 'Le centre ajoutera les jours ici.', inRoom: (n, r) => `${n} en salle ${r}`, and: ', ',
   children: 'Élèves', noChildren: 'Personne n’est encore inscrit.', register: 'S’inscrire à un cours', courses: (n) => count('fr', n, { one: '# cours', other: '# cours' }), you: 'Vous',
@@ -69,6 +71,7 @@ const fr: FamilyWords = {
   back: 'Accueil', loading: 'Chargement', failed: 'La page ne s’est pas chargée', failedText: 'Vérifiez votre connexion, puis réessayez.', retry: 'Réessayer', notSaved: 'Ce n’est pas enregistré. Réessayez.', taken: 'Cette heure vient d’être prise. Choisissez-en une autre.',
 };
 const ar: FamilyWords = {
+  today: 'اليوم', all: 'الكل', news: 'الأخبار', nothingOn: 'لا دروس في هذا اليوم.', attended: (a, b) => `${a} من ${b}`, nextMonth: 'الشهر التالي', lastMonth: 'الشهر السابق', comingClasses: 'الأيام القادمة', meetingShort: 'اللقاء', payments2: 'الدفعات المستلمة',
   nav: { home: 'الرئيسية', schedule: 'المواعيد', payments: 'الدفعات', account: 'الحساب', label: 'صفحة العائلة' },
   next: 'الدرس القادم', nextTomorrow: 'الدرس القادم، غدًا', noNext: 'لا درس محدّد بعد', noNextText: 'سيضيف المركز الأيام هنا.', inRoom: (n, r) => `${own(n)} في القاعة ${own(r)}`, and: '، ',
   children: 'المتعلّمون', noChildren: 'لا أحد مسجّل بعد.', register: 'التسجيل في دورة', courses: (n) => count('ar', n, { one: 'دورة واحدة', two: 'دورتان', few: '# دورات', many: '# دورة', other: '# دورة' }), you: 'أنت',

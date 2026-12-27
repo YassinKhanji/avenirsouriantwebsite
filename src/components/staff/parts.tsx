@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
-import { Picture } from '@/components/family/drawings';
+import { Icon, Picture } from '@/components/family/drawings';
 import { Panel } from '@/components/family/Panel';
 import { todayHere } from '@/lib/family/view';
 import { capital, clock, longDay, weekday } from '@/lib/family/words';
@@ -36,9 +36,18 @@ export function Pick<V extends string>({ label, value, change, options }: { labe
 }
 export const Tick = ({ label, on, change }: { label: string; on: boolean; change: (on: boolean) => void }) => <label className="staff-tick"><input type="checkbox" checked={on} onChange={(e) => change(e.target.checked)} />{label}</label>;
 export function Chips<V extends string>({ value, change, options }: { value: V; change: (v: V) => void; options: [V, string][] }) {
-  return <div className="staff-chips">{options.map(([v, n]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => change(v)}>{n}</button>)}</div>;
+  return <div className="fam-chips">{options.map(([v, n]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => change(v)}>{n}</button>)}</div>;
 }
-export const Find = ({ label, value, change }: { label: string; value: string; change: (v: string) => void }) => <input type="search" className="fam-field staff-find" placeholder={label} aria-label={label} value={value} onChange={(e) => change(e.target.value)} />;
+export const Find = ({ label, value, change, focus }: { label: string; value: string; change: (v: string) => void; focus?: boolean }) => <div className="staff-find"><Icon name="search" /><input type="search" className="fam-field" placeholder={label} aria-label={label} autoFocus={focus} value={value} onChange={(e) => change(e.target.value)} /></div>;
+/** Two or three parts of one page: buttons on a phone, side by side on a computer. */
+export function Tabs<V extends string>({ value, change, options }: { value: V; change: (v: V) => void; options: [V, string][] }) {
+  return <div className="staff-tabs" data-of={options.length}>{options.map(([v, n]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => change(v)}>{n}</button>)}</div>;
+}
+/** The ways to reach someone, one tap each. */
+export function Reach({ phone, email, children }: { phone: string; email: string; children?: ReactNode }) {
+  const { t } = useStaff();
+  return <div className="staff-reach">{phone && <a href={`tel:${phone.replace(/[^\d+]/g, '')}`}><Icon name="phone" />{t.call}</a>}{email && <a href={`mailto:${email}`}><Icon name="mail" />{t.write}</a>}{children}</div>;
+}
 export const Waiting = () => { const { t } = useStaff(); return <div role="status" className="fam-wait staff-wait"><span className="sr-only">{t.loading}</span><i /><i /><i /></div>; };
 
 /** A row of days. The chosen one is brought into view. */
@@ -61,12 +70,11 @@ export function useAct() {
 export const changes = <T extends object>(was: T, now: T): Partial<T> => Object.fromEntries(Object.entries(now).filter(([k, v]) => v !== was[k as keyof T])) as Partial<T>;
 /** A form in a panel: made new each time it opens, one button that names what it does. */
 export function FormPanel({ open, close, title, action, run, busy, children }: { open: boolean; close: () => void; title: string; action: string; run: () => void; busy?: boolean; children: ReactNode }) {
-  const { t } = useStaff();
   return (
     <Panel open={open} close={close} title={title}>
       <form noValidate onSubmit={(e) => { e.preventDefault(); if (!busy) run(); }}>
         {children}
-        <div className="fam-panel-end"><button className="btn btn-ink" disabled={busy}>{action}</button><button type="button" className="btn fam-soft" onClick={close}>{t.close}</button></div>
+        <div className="fam-panel-end"><button className="btn btn-ink" disabled={busy}>{action}</button></div>
       </form>
     </Panel>
   );

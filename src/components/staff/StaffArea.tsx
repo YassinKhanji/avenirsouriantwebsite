@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, use, useCallback, useEffect, useState, ViewTransition, type ReactNode } from 'react';
-import { Icon as FamilyIcon } from '@/components/family/drawings';
+import { Icon } from '@/components/family/drawings';
 import { LivingLogo } from '@/components/LivingLogo';
 import { useLanguage, type Language } from '@/contexts/LanguageContext';
 import { admin, ApiError } from '@/lib/adminClient';
@@ -11,9 +11,7 @@ import { STAFF_WORDS, type StaffWords } from '@/lib/staff/words';
 import type { AdminActions } from '@/server/admin/actions';
 import type { Role } from '@/server/admin/auth';
 import { Door, type Session } from './Door';
-
-const DRAWN = { signups: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01', classes: 'M12 6.5C10 5 7 4.6 4 5v13c3-.4 6 0 8 1.5 2-1.5 5-1.9 8-1.5V5c-3-.4-6 0-8 1.5zM12 6.5v13', meetings: 'M4 5h16v11H10l-4 4v-4H4z', families: 'M9 11a3.2 3.2 0 1 0 0-6.4A3.2 3.2 0 0 0 9 11M3 19c.5-3.4 2.8-5 6-5s5.5 1.6 6 5M16 5.2a3 3 0 0 1 0 5.6M17.5 14.4c2 .7 3.2 2.2 3.5 4.6', more: 'M5 7h14M5 12h14M5 17h14' };
-export const Drawn = ({ name }: { name: keyof typeof DRAWN }) => <svg className="fam-icon" viewBox="0 0 24 24" aria-hidden><path d={DRAWN[name]} /></svg>;
+import { Search } from './Search';
 
 interface Area { me: Session; office: boolean; t: StaffWords; lang: Language; say: (text: string, undo?: () => Promise<unknown>) => void; failed: (e: unknown) => void; lost: (e: unknown, blank: boolean) => void; leave: () => void }
 const StaffContext = createContext<Area | null>(null);
@@ -75,7 +73,7 @@ export function StaffArea({ children }: { children: ReactNode }) {
   const undo = async () => { const back = toast!.undo!; setToast(null); try { await back(); await refresh(); setToast({ text: t.undone }); } catch (e) { failed(e); } };
   return (
     <StaffContext value={{ me, office: me.role !== 'teacher', t, lang, say, failed, lost, leave }}>
-      <div className="fam staff"><Frame>{trouble ? <div className="staff-page fam-trouble"><h1>{t.trouble}</h1><p>{t.troubleText}</p><button type="button" className="btn btn-ink mt-6" onClick={() => setTrouble(false)}>{t.retry}</button></div> : children}</Frame>
+      <div className="fam staff"><Frame>{trouble ? <div className="fam-page fam-trouble"><h1>{t.trouble}</h1><p>{t.troubleText}</p><button type="button" className="btn btn-ink mt-6" onClick={() => setTrouble(false)}>{t.retry}</button></div> : children}</Frame>
         <div role="status" className="fam-toast" data-on={toast ? '' : undefined}><span>{toast?.text}</span>{toast?.undo && <button type="button" onClick={() => void undo()}>{t.undo}</button>}</div>
       </div>
     </StaffContext>
@@ -83,21 +81,28 @@ export function StaffArea({ children }: { children: ReactNode }) {
 }
 
 function Frame({ children }: { children: ReactNode }) {
-  const { me, office, t } = useStaff(), path = usePathname().replace(/\/$/, '') || '/';
+  const { me, office, t } = useStaff(), path = usePathname().replace(/\/$/, '') || '/', [seeking, setSeeking] = useState(false);
   const fresh = useRead('overview')?.counts?.newRegistrations ?? 0;
   const part = path === '/' ? 'today' : path.startsWith('/more') ? 'more' : PLACES.find(([, href]) => href !== '/' && path.startsWith(href))?.[0];
-  const links = PLACES.filter(([p]) => FOR[me.role].includes(p)).map(([p, href]) => (
-    <Link key={p} href={href} aria-current={p === part ? 'page' : undefined}><span>{p === 'today' ? <FamilyIcon name="home" /> : <Drawn name={p} />}{p === 'signups' && office && fresh > 0 && <i>{fresh}</i>}</span>{t[p]}</Link>
-  ));
-  const logo = <Link href="/" className="staff-logo"><LivingLogo className="h-10 w-auto" /><span className="max-w-[6rem]">Avenir Souriant</span></Link>;
-  const more = <Link href="/more" aria-current={part === 'more' ? 'page' : undefined}><span><Drawn name="more" /></span>{t.more}</Link>;
+  // "/" or Ctrl K opens the search from any page
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (document.querySelector('dialog[open]')) return; if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !(e.target as HTMLElement).closest('input, textarea, select'))) { e.preventDefault(); setSeeking(true); } };
+    addEventListener('keydown', key); return () => removeEventListener('keydown', key);
+  }, []);
+  const links = PLACES.filter(([p]) => FOR[me.role].includes(p)).map(([p, href]) => ({ p, href, now: p === part ? ('page' as const) : undefined, icon: <Icon name={p === 'today' ? 'home' : p} />, count: p === 'signups' && office && fresh > 0 && <i className="fam-count">{fresh}</i> }));
+  const brand = <Link href="/" className="fam-brand"><LivingLogo /><span className="max-w-[6rem]">Avenir Souriant</span></Link>, on = part === 'more' ? ('page' as const) : undefined;
   return (
     <>
-      <nav aria-label={t.menu} className="staff-rail">{logo}{links}<div className="staff-rail-end">{more}<small><bdi>{me.name}</bdi></small></div></nav>
-      <header className="staff-top">{logo}{more}</header>
+      <nav aria-label={t.menu} className="fam-side">{brand}
+        <button type="button" className="staff-seek" onClick={() => setSeeking(true)}><Icon name="search" />{t.search}<kbd>/</kbd></button>
+        {links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}>{l.icon}{t[l.p]}{l.count}</Link>)}
+        <div><Link href="/more" aria-current={on}><Icon name="account" /><span className="min-w-0"><bdi className="block truncate">{me.name}</bdi><small className="block">{t.more}</small></span></Link></div>
+      </nav>
+      <header className="fam-top">{brand}<button type="button" className="fam-round" aria-label={t.search} onClick={() => setSeeking(true)}><Icon name="search" /></button><Link href="/more" className="fam-round" aria-label={t.more} aria-current={on}><Icon name="account" /></Link></header>
       {/* a list and the line opened from it are one place: only its right side changes */}
       <main><ViewTransition key={path.startsWith('/sign-ups') ? 'sign-ups' : path} default="none" enter="fam-in-view" exit="fam-out-view"><div>{children}</div></ViewTransition></main>
-      <nav aria-label={t.menu} className="fam-bar">{links}</nav>
+      <nav aria-label={t.menu} className="fam-bar">{links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}><span>{l.icon}{l.count}</span>{t[l.p]}</Link>)}</nav>
+      <Search open={seeking} close={() => setSeeking(false)} />
     </>
   );
 }

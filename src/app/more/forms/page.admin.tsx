@@ -14,11 +14,11 @@ const NAMES: [Language, string][] = [['fr', 'Français'], ['en', 'English'], ['a
 export default function Forms() {
   const { t, lang } = useStaff(), [paper, setPaper] = useState<Language>(lang);
   return (
-    <div className="staff-page">
+    <div className="fam-page">
       <Link href="/more" className="fam-back"><Icon name="back" />{t.more}</Link>
-      <h1>{t.forms}</h1>
+      <h1 className="mb-1">{t.forms}</h1>
       <div className="staff-column">
-        <Pick label={t.paperLanguage} value={paper} change={setPaper} options={NAMES.map(([l, n]) => [l, <span key={l} lang={l}>{n}</span>])} />
+        <div className="fam-card"><Pick label={t.paperLanguage} value={paper} change={setPaper} options={NAMES.map(([l, n]) => [l, <span key={l} lang={l}>{n}</span>])} /></div>
         <ul className="staff-papers">
           {([['registration', t.paperRegistration, t.paperRegistrationText], ['idea', t.paperIdea, t.paperIdeaText]] as const).map(([k, name, text]) => (
             <li key={k}>

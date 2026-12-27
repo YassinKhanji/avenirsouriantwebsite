@@ -48,9 +48,9 @@ export default function SignInPage() {
   const message = says && <p id="says" role="alert" className={note?.good ? 'mt-3 font-medium text-primary' : 'field-error'}>{says}</p>;
   return (
     <div className="fam fam-door">
-      <header className="fam-in flex items-center justify-between gap-4 py-3"><Link href="/" className="flex min-h-11 items-center gap-3 font-semibold leading-tight text-ink"><LivingLogo className="h-10 w-auto" /><span className="max-w-[6rem]">Avenir Souriant</span></Link><LanguageSwitcher /></header>
+      <header className="fam-top"><Link href="/" className="fam-brand"><LivingLogo /><span className="max-w-[6rem]">Avenir Souriant</span></Link><LanguageSwitcher /></header>
       <main className="flex-1">
-        <div className="fam-in fam-ask">
+        <div className="fam-page fam-ask">
           {!sent ? <form noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); void ask(); }}>
             <h1>{d.title}</h1><p className="mt-2">{d.text}</p>
             <label htmlFor="email">{d.email}</label><input id="email" className="fam-field" type="email" dir="ltr" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} aria-describedby={says ? 'says' : undefined} value={email} onChange={(e) => setEmail(e.target.value)} />{message}

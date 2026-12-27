@@ -21,7 +21,7 @@ export default function ChildPage() {
   const [edit, setEdit] = useState<Learner | null>(null);
   const [busy, setBusy] = useState(false);
   const child = data.children.find((c) => c.id === id);
-  if (!child) return <div className="fam-in fam-page"><Link href="/family" className="fam-back"><Icon name="back" />{t.back}</Link><p className="fam-empty">{t.errors.not_found}</p></div>;
+  if (!child) return <div className="fam-page"><Link href="/family" className="fam-back"><Icon name="back" />{t.back}</Link><p className="fam-empty">{t.errors.not_found}</p></div>;
   const comma = lang === 'ar' ? '، ' : ', ';
   const [note, ...older] = child.notes, courses = child.courses.filter((r) => r.status !== 'withdrawn'), placed = courses.some((c) => c.status === 'placed');
   const leave = () => familyApi.withdraw(leaving!.id).then(reload).then(() => say(t.left), failed).finally(() => setSure(false));
@@ -29,28 +29,28 @@ export default function ChildPage() {
     setBusy(true);
     try { await familyApi.saveLearner({ me: edit!.me!, name: edit!.name.trim(), born: edit!.born, gender: edit!.gender! }, child.id); await reload(); setEdit(null); say(t.saved); } catch (x) { failed(x); } finally { setBusy(false); }
   };
-  if (edit) return <div className="fam-in fam-page fam-ask"><h1><bdi>{child.name}</bdi></h1><LearnerForm value={edit} change={setEdit} done={() => void save()} action={t.save} busy={busy}><button type="button" className="btn fam-soft mt-3 w-full" onClick={() => setEdit(null)}>{t.form.cancel}</button></LearnerForm></div>;
+  if (edit) return <div className="fam-page fam-ask"><h1><bdi>{child.name}</bdi></h1><LearnerForm value={edit} change={setEdit} done={() => void save()} action={t.save} busy={busy}><button type="button" className="btn fam-soft mt-2 w-full" onClick={() => setEdit(null)}>{t.form.cancel}</button></LearnerForm></div>;
+  const last = child.attendance.slice(-8), up = (m: string) => m === 'present' || m === 'late';
   return (
-    <div className="fam-in fam-page">
+    <div className="fam-page">
       <Link href="/family" className="fam-back"><Icon name="back" />{t.back}</Link>
-      <div className="mb-8 flex items-center gap-4"><Picture of={child.picture} large /><div className="min-w-0"><h1><bdi>{child.name}</bdi></h1>{child.age !== null && <small>{t.age(child.age)}</small>}{!placed && <button type="button" className="fam-link block" onClick={() => setEdit({ id: child.id, me: child.me, name: child.name, born: child.born ?? '', gender: child.gender })}>{t.edit}</button>}</div></div>
-      <div className="fam-two">
-        {(placed || note || child.attendance.length > 0) && <div>
-          <section>
-            <h2>{t.teacherSays}</h2>
+      <div className="fam-head"><div className="flex items-center gap-4"><Picture of={child.picture} large /><div className="min-w-0"><h1><bdi>{child.name}</bdi></h1>{child.age !== null && <small>{t.age(child.age)}</small>}</div></div>{!placed && <button type="button" className="btn fam-soft" onClick={() => setEdit({ id: child.id, me: child.me, name: child.name, born: child.born ?? '', gender: child.gender })}><Icon name="pen" />{t.edit}</button>}</div>
+      <div className="fam-grid">
+        {(placed || note || last.length > 0) && <div>
+          <section className="fam-card">
+            <header><h2>{t.teacherSays}</h2></header>
             {note ? <><p className="fam-quote" dir="auto">{note.text}</p><small className="mt-2 block">{own(note.teacher)}{comma}{plainDay(lang, note.day)}</small></> : <p className="fam-empty">{t.noNotes}</p>}
-            {older.length > 0 && <details className="mt-3"><summary className="fam-link">{t.older}</summary>{older.map((n) => <div key={n.id} className="mt-4"><p dir="auto">{n.text}</p><small>{own(n.teacher)}{comma}{plainDay(lang, n.day)}</small></div>)}</details>}
+            {older.length > 0 && <details className="mt-1"><summary className="fam-link">{t.older}</summary>{older.map((n) => <div key={n.id} className="mt-3 border-t border-line pt-3"><p dir="auto">{n.text}</p><small>{own(n.teacher)}{comma}{plainDay(lang, n.day)}</small></div>)}</details>}
           </section>
-          <section className="mt-10">
-            <h2>{t.attendance}</h2>
-            {child.attendance.length ? <ul className="fam-suns">{child.attendance.slice(-8).map((a) => { const up = a.mark === 'present' || a.mark === 'late'; return <li key={a.day} data-away={up ? undefined : ''}><Sun up={up} /><b>{t.here[a.mark]}</b>{shortDay(lang, a.day)}</li>; })}</ul> : <p className="fam-empty">{t.noAttendance}</p>}
+          <section className="fam-card">
+            <header><h2>{t.attendance}</h2>{last.length > 0 && <strong className="text-ink">{t.attended(last.filter((a) => up(a.mark)).length, last.length)}</strong>}</header>
+            {last.length ? <ul className="fam-suns">{last.map((a, i) => <li key={i} data-away={up(a.mark) ? undefined : ''}><Sun up={up(a.mark)} /><b>{t.here[a.mark]}</b>{shortDay(lang, a.day)}</li>)}</ul> : <p className="fam-empty">{t.noAttendance}</p>}
           </section>
         </div>}
-        <section className="grid gap-9">
-          {courses.map((r) => <div key={r.id}>
-            <h2>{courseName(r.courseId, lang, r.title)}</h2>
-            <p className="mt-2"><em className="fam-tag" data-is={r.status}>{t.status[r.status]}</em></p>
-            {t.statusText[r.status] && <p className="mt-2">{t.statusText[r.status]}</p>}
+        <div>
+          {courses.map((r) => <section key={r.id} className="fam-card">
+            <header><h2>{courseName(r.courseId, lang, r.title)}</h2><em className="fam-tag" data-is={r.status}>{t.status[r.status]}</em></header>
+            {t.statusText[r.status] && <p className="mt-1">{t.statusText[r.status]}</p>}
             <dl className="fam-facts">
               <dt>{t.days}</dt><dd>{r.klass?.days.length ? weekdays(lang, r.klass.days, t) : courseWhen(r.courseId, lang, child.gender)}</dd>
               {r.klass?.hours && <><dt>{t.hours}</dt><dd>{t.from(clock(lang, `2027-01-01T${r.klass.hours[0]}`), clock(lang, `2027-01-01T${r.klass.hours[1]}`))}</dd></>}
@@ -58,14 +58,14 @@ export default function ChildPage() {
               {r.klass?.teacher && <><dt>{t.teacher}</dt><dd><bdi>{r.klass.teacher}</bdi></dd></>}
               {coursePrice(r.courseId, lang) && <><dt>{t.price}</dt><dd>{coursePrice(r.courseId, lang)}</dd></>}
             </dl>
-            {r.canWithdraw ? <button type="button" className="fam-link mt-3" onClick={() => { setLeaving(r); setSure(true); }}>{t.leave}</button> : r.status === 'placed' && <><p className="mt-4"><small>{t.askLeave}</small></p><a href="tel:+15145815305" className="fam-link"><bdi dir="ltr">(514) 581-5305</bdi></a></>}
-          </div>)}
-          <div><Link href="/family/register" className={`btn ${courses.length ? 'fam-soft' : 'btn-ink'}`}>{t.register}</Link></div>
-        </section>
+            {r.canWithdraw ? <button type="button" className="fam-link mt-2" onClick={() => { setLeaving(r); setSure(true); }}>{t.leave}</button> : r.status === 'placed' && <p className="mt-3 border-t border-line pt-3"><small>{t.askLeave}</small><br /><a href="tel:+15145815305" className="fam-link"><Icon name="phone" /><bdi dir="ltr">(514) 581-5305</bdi></a></p>}
+          </section>)}
+          <Link href="/family/register" className={`btn ${courses.length ? 'bg-(--card) text-ink' : 'btn-ink'}`}><Icon name="plus" />{t.register}</Link>
+        </div>
       </div>
       <Panel open={sure} close={() => setSure(false)} title={leaving ? t.leaveAsk(child.me ? t.you : firstName(child.name), courseName(leaving.courseId, lang, leaving.title)) : ''}>
         <p className="mt-2">{t.leaveText}</p>
-        <div className="mt-6 flex flex-wrap gap-3"><button type="button" className="btn btn-ink" onClick={() => setSure(false)}>{t.keep}</button><button type="button" className="btn fam-soft" onClick={() => void leave()}>{t.leaveYes}</button></div>
+        <div className="fam-panel-end"><button type="button" className="btn btn-ink" onClick={() => setSure(false)}>{t.keep}</button><button type="button" className="btn fam-soft" onClick={() => void leave()}>{t.leaveYes}</button></div>
       </Panel>
     </div>
   );

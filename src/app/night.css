@@ -9,9 +9,7 @@
   }
   html[data-theme="dark"] body { background: linear-gradient(#0a2226, #17444a 46%, #8a6a35 82%, #c98a35) fixed; }
   /* lit pieces: sun, mint and picture papers keep the colours of the day */
-  html[data-theme="dark"] :is(.btn-sun, .course, .course-top, .show-vowels span, .fam-bar [aria-current] > span, .fam-day[data-today] > p, .fam-choices li:first-child button, .fam-face,
-    :is(.fam-pick, .fam-times, .fam-days, .staff-switch, .staff-week, .staff-pick, .theme-pick) [aria-pressed="true"], .staff-top > [aria-current], .staff-todos a:first-child:not([data-quiet]), .staff-moving,
-    .staff-rail .staff-logo ~ [aria-current], .staff-rail-end [aria-current]),
+  html[data-theme="dark"] :is(.btn-sun, .course, .course-top, .show-vowels span, .fam-face, .fam-day[data-today] > p, .staff-moving, .theme-pick:not(.fam-pick) [aria-pressed="true"]),
   html[data-theme="dark"] body:has(.course-top:not([data-dark])) .site-head:not([data-paper], [data-open]) {
     --color-ink: #0b3a31; --color-body: #2f4f48; --color-muted: #46635c; --color-paper: #fffdf6; --color-primary: #0a6a52; --color-pine: #0b4a3e; --color-line: #d5dfd8; --color-secondary-light: #fff0cf; color: var(--color-ink);
   }
@@ -24,7 +22,7 @@
   html[data-theme="dark"] body:has(.course-top[data-dark]) .site-head:not([data-paper], [data-open]) .btn-ink { color: #0b3a31; }
   html[data-theme="dark"] body:has(.course-top:not([data-dark])) .site-head:not([data-paper], [data-open]) .logo-book { fill: #00664b; }
   /* a wide field of yellow would dazzle: it becomes the sky before sunrise */
-  html[data-theme="dark"] :is(.centre, .fam-sun, .fam-head[data-sunny]) { background: var(--sky-paper); }
+  html[data-theme="dark"] .centre { background: var(--sky-paper); }
   html[data-theme="dark"] .closing { background: linear-gradient(#0f2723, #17444a); }
   html[data-theme="dark"] .app-home { background: var(--mint-paper); }
   html[data-theme="dark"] .app-home .text-\[\#1e4a4f\] { color: var(--color-ink); }
@@ -34,13 +32,13 @@
   html[data-theme="dark"] .course-face > img { filter: brightness(0.86); }
   html[data-theme="dark"] .logo-book { fill: #35bd93; }
   html[data-theme="dark"] footer { background: #091b18; }
-  html[data-theme="dark"] .fam { --edge: #78958d; --mint: #1f4c40; }
+  /* the dashboards: groups a little lighter than the ground; what is chosen or pressed is lit green */
+  html[data-theme="dark"] .fam { --ground: #0b1f1b; --card: #15312a; --soft: #21443a; --edge: #78958d; --mint: #245346; --color-pine: #1d5042; --color-muted: #a9beb6; }
+  html[data-theme="dark"] :is(.fam, .fam-sheet) :is(.btn-ink, :is(.fam-pick, .fam-times, .fam-days, .fam-chips, .staff-week, .staff-pick, .staff-tabs) [aria-pressed="true"], .staff-switch [aria-pressed="true"]:first-child):not(#_) { --color-ink: #06261f; --color-muted: #143c33; background: #6ad3ad; color: #06261f; } html[data-theme="dark"] :is(.fam, .fam-sheet) .fam-days [aria-pressed="true"] b { color: #06261f; }
   html[data-theme="dark"] .fam-tag { background: #453716; color: #ffd48a; }
-  html[data-theme="dark"] .fam-tag[data-is="placed"] { background: #1f4c40; color: #a6ecd2; }
-  html[data-theme="dark"] .fam-tag[data-is="waitlist"] { background: #27403a; color: #d0ddd7; }
-  html[data-theme="dark"] .fam-tag[data-is="declined"] { background: #4c2420; color: #ffc1b9; }
-  html[data-theme="dark"] .staff-switch { background: #27403a; } html[data-theme="dark"] .staff-switch button:not([aria-pressed="true"]) { color: #cbd8d1; }
-  html[data-theme="dark"] .staff nav i { color: #3a0b07; }
+  html[data-theme="dark"] .fam-tag[data-is="placed"] { background: #245346; color: #a6ecd2; }
+  html[data-theme="dark"] .fam-tag[data-is="waitlist"] { background: #2c4a42; color: #d0ddd7; }
+  html[data-theme="dark"] .fam-tag:is([data-is="declined"], [data-is="withdrawn"]) { background: #4c2420; color: #ffc1b9; }
   html[data-theme="dark"] .fam-sheet::backdrop { background: rgb(3 12 11 / 0.66); }
 }
 /* the change itself: one soft fade of the whole page */

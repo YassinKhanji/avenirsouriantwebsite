@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/family/drawings';
 import { Panel } from '@/components/family/Panel';
 import { ClassPanel } from '@/components/staff/ClassPanel';
-import { comma, Days, Face, Field, FormPanel, fullDay, hour, moment, Tick, useAct, usePanel, Waiting, Writing } from '@/components/staff/parts';
+import { comma, Days, Face, Field, FormPanel, fullDay, hour, moment, Tabs, Tick, useAct, usePanel, Waiting, Writing } from '@/components/staff/parts';
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { admin } from '@/lib/adminClient';
 import { nowHere, todayHere } from '@/lib/family/view';
@@ -16,9 +16,9 @@ import type { ClassSession, Mark } from '@/server/admin/actions';
 export default function ClassPage() {
   const { id } = useParams<{ id: string }>(), asked = useSearchParams().get('day'), { t, lang, office, me } = useStaff();
   const k = useRead('classes.get', { id }), { busy, act } = useAct(), today = todayHere(), c = comma(lang);
-  const [day, setDay] = useState(asked), [changed, setChanged] = useState<Record<string, Mark>>({}), [all, setAll] = useState(false);
+  const [day, setDay] = useState(asked), [changed, setChanged] = useState<Record<string, Mark>>({}), [all, setAll] = useState(false), [tab, setTab] = useState<'marks' | 'days' | 'notes'>('marks');
   const panel = usePanel<{ what: 'edit' | 'days' } | { what: 'cancel'; s: ClassSession } | { what: 'learner'; id: string }>(), close = panel.hide, last = panel.last, on = !!panel.now;
-  if (!k) return <div className="staff-page"><Waiting /></div>;
+  if (!k) return <div className="fam-page"><Waiting /></div>;
   const past = k.sessions.filter((s) => s.date <= today), next = k.sessions.filter((s) => s.date > today);
   const s = past.find((x) => x.id === day) ?? past.at(-1);
   const saved = new Map(k.attendance.filter((a) => a.sessionId === s?.id).map((a) => [a.studentId, a.mark]));
@@ -32,29 +32,30 @@ export default function ClassPage() {
   const back = (x: ClassSession) => act(() => admin('sessions.update', { id: x.id, cancelled: false, note: '' }), t.saved, () => admin('sessions.update', { id: x.id, cancelled: true, note: x.note }));
   const learner = last?.what === 'learner' ? k.students.find((x) => x.id === last.id) : undefined;
   return (
-    <div className="staff-page">
+    <div className="fam-page">
       <Link href="/classes" className="fam-back"><Icon name="back" />{t.classes}</Link>
-      <div className="staff-title"><div><h1><bdi>{k.title}</bdi></h1><p>{[k.room && `${t.room} ${k.room}`, t.places(k.enrolled, k.capacity)].filter(Boolean).join(c)}{k.teacher && <>{c}<bdi>{k.teacher}</bdi></>}</p></div><div className="flex flex-wrap gap-3"><a className="btn fam-soft" href={`/api/admin/paper/?kind=attendance&lang=${lang}&id=${id}`} target="_blank" rel="noopener">{t.sheet}</a>{office && <button type="button" className="btn fam-soft" onClick={() => panel.show({ what: 'edit' })}>{t.editClass}</button>}</div></div>
-      <div className="staff-two">
-        <section>
+      <div className="fam-head !flex-nowrap"><div><h1><bdi>{k.title}</bdi></h1><p>{[k.room && `${t.room} ${k.room}`, t.places(k.enrolled, k.capacity)].filter(Boolean).join(c)}{k.teacher && <>{c}<bdi>{k.teacher}</bdi></>}</p></div><div className="flex flex-none gap-2 self-start"><a className="fam-round" aria-label={t.sheet} title={t.sheet} href={`/api/admin/paper/?kind=attendance&lang=${lang}&id=${id}`} target="_blank" rel="noopener"><Icon name="print" /></a>{office && <button type="button" className="fam-round" aria-label={t.editClass} title={t.editClass} onClick={() => panel.show({ what: 'edit' })}><Icon name="pen" /></button>}</div></div>
+      <Tabs value={tab} change={setTab} options={[['marks', t.tAttendance], ['days', t.tDays], ...(k.notes.length ? [['notes', t.notes] as ['notes', string]] : [])]} />
+      <div className="fam-grid" data-tab={tab}>
+        <section className="fam-card" data-part="marks">
           {past.length > 0 && <Days label={t.whichDay} value={s?.id} change={(x) => { setDay(x); setChanged({}); }} days={past.slice(-14).reverse().map((x) => ({ key: x.id, day: x.date, todo: !x.cancelled && !x.marked && x.enrolled > 0 }))} />}
-          {s && <h2 className="mt-5">{fullDay(lang, s.date)}{c}{hour(lang, s.starts)}</h2>}
+          {s && <header className="staff-when"><div><h2>{fullDay(lang, s.date)}</h2><small>{hour(lang, s.starts)}{!s.cancelled && learners.length > 0 && c + t.hereCount(learners.filter((x) => up(mark(x.id))).length, learners.length)}</small></div></header>}
           {!learners.length ? <p className="fam-empty">{t.noLearners}</p> : s?.cancelled ? <><p className="mt-3"><em className="fam-tag" data-is="declined">{t.cancelled}</em> <bdi>{s.note}</bdi></p><button type="button" className="fam-link" disabled={busy} onClick={() => void back(s)}>{t.bringBack}</button></> : <>
-            {s && !saved.size && <p className="mt-1">{t.startHere}</p>}
+            {s && !saved.size && <p className="staff-tip">{t.startHere}</p>}
             <ul className="fam-rows">{learners.map((x) => { const m = mark(x.id); return (
-              <li key={x.id}><div><Face id={x.id} /><span><b><bdi>{x.fullName}</bdi></b><button type="button" className="staff-more" onClick={() => panel.show({ what: 'learner', id: x.id })}>{m === 'late' || m === 'excused' ? t[m] : t.options}</button></span>
+              <li key={x.id}><div><Face id={x.id} /><span><b><bdi>{x.fullName}</bdi></b><button type="button" className="staff-more" onClick={() => panel.show({ what: 'learner', id: x.id })}>{m === 'late' || m === 'excused' ? t[m] : t.options}<span className="sr-only"> {x.fullName}</span></button></span>
                 {s && <div className="staff-switch" role="group" aria-label={x.fullName}><button type="button" aria-pressed={up(m)} onClick={() => setChanged({ ...changed, [x.id]: 'present' })}>{t.here}</button><button type="button" aria-pressed={!!m && !up(m)} onClick={() => setChanged({ ...changed, [x.id]: 'absent' })}>{t.away}</button></div>}</div></li>); })}</ul>
             {s && <div className="staff-save"><button type="button" className="btn btn-ink" disabled={busy || !dirty} onClick={() => void save()}>{dirty ? t.saveAttendance : t.done}</button></div>}
-            {s?.date === today && !saved.size && <button type="button" className="fam-link" onClick={() => panel.show({ what: 'cancel', s })}>{t.cancelToday}</button>}
+            {s?.date === today && !saved.size && <button type="button" className="fam-link" onClick={() => panel.show({ what: 'cancel', s })}><Icon name="close" />{t.cancelToday}</button>}
           </>}
         </section>
-        <div className="grid gap-10">
-          <section>
-            <h2>{t.nextDays}</h2>
+        <div>
+          <section className="fam-card" data-part="days">
+            <header><h2>{t.nextDays}</h2>{office && <button type="button" className="fam-link" onClick={() => panel.show({ what: 'days' })}><Icon name="plus" />{t.addDays}</button>}</header>
             {next.length ? <ul className="fam-rows">{next.slice(0, all ? undefined : 5).map((x) => <li key={x.id}><div><span><b data-off={x.cancelled || undefined}>{fullDay(lang, x.date)}</b><small>{x.cancelled ? <bdi>{x.note}</bdi> : `${hour(lang, x.starts)}${x.room && c + t.room + ' ' + x.room}`}</small></span>{x.cancelled ? <button type="button" className="fam-link" disabled={busy} onClick={() => void back(x)}>{t.bringBack}</button> : <button type="button" className="fam-link" onClick={() => panel.show({ what: 'cancel', s: x })}>{t.cancelClass}</button>}</div></li>)}</ul> : <p className="fam-empty">{t.noDays}</p>}
-            <div className="staff-buttons">{office && <button type="button" className="btn fam-soft" onClick={() => panel.show({ what: 'days' })}>{t.addDays}</button>}{next.length > 5 && !all && <button type="button" className="btn fam-soft" onClick={() => setAll(true)}>{t.moreDays}</button>}</div>
+            {next.length > 5 && !all && <button type="button" className="btn fam-soft my-2" onClick={() => setAll(true)}>{t.moreDays}</button>}
           </section>
-          {k.notes.length > 0 && <section><h2>{t.notes}</h2><ul className="staff-notes">{k.notes.slice(0, 12).map((n) => <li key={n.id}><b><bdi>{n.studentName}</bdi></b><p dir="auto">{n.body}</p><small><bdi>{n.author}</bdi>{c}{moment(lang, n.createdAt)}{!n.shared && `${c}${t.teamOnly}`}</small>{(office || n.author === me.name) && <button type="button" className="fam-link" disabled={busy} onClick={() => void act(() => admin('notes.share', { id: n.id, shared: !n.shared }), t.saved, () => admin('notes.share', { id: n.id, shared: n.shared }))}>{n.shared ? t.hide : t.show}</button>}</li>)}</ul></section>}
+          {k.notes.length > 0 && <section className="fam-card" data-part="notes"><header><h2>{t.notes}</h2></header><ul className="staff-notes">{k.notes.slice(0, 12).map((n) => <li key={n.id}><b><bdi>{n.studentName}</bdi></b><p dir="auto">{n.body}</p><small><bdi>{n.author}</bdi>{c}{moment(lang, n.createdAt)}{!n.shared && `${c}${t.teamOnly}`}</small>{(office || n.author === me.name) && <button type="button" className="fam-link" disabled={busy} onClick={() => void act(() => admin('notes.share', { id: n.id, shared: !n.shared }), t.saved, () => admin('notes.share', { id: n.id, shared: n.shared }))}>{n.shared ? t.hide : t.show}</button>}</li>)}</ul></section>}
         </div>
       </div>
       {last?.what === 'edit' && <ClassPanel key={panel.key} was={k} open={on} close={close} />}
@@ -96,7 +97,7 @@ function LearnerPanel({ open, classId, who, mark, set, close }: { open: boolean;
       <Writing label={t.writeNote} bad={bad && !body.trim()} value={body} change={setBody} />
       <Tick label={t.familySees} on={shared} change={setShared} />
       {office && <button type="button" className="fam-link staff-red" disabled={busy} onClick={() => void act(() => admin('enrolments.set', { classId, studentId: who.id, active: false }), t.removed, () => admin('enrolments.set', { classId, studentId: who.id, active: true, since: who.since })).then((ok) => ok && close())}>{t.removeFrom}</button>}
-      <div className="fam-panel-end"><button type="button" className="btn btn-ink" disabled={busy} onClick={() => void write()}>{t.save}</button><button type="button" className="btn fam-soft" onClick={close}>{t.close}</button></div>
+      <div className="fam-panel-end"><button type="button" className="btn btn-ink" disabled={busy} onClick={() => void write()}>{t.save}</button></div>
     </Panel>
   );
 }

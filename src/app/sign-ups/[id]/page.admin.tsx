@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Icon } from '@/components/family/drawings';
 import { Panel } from '@/components/family/Panel';
-import { birthday, Face, Field, FormPanel, moment, useAct, usePanel, Waiting, Writing } from '@/components/staff/parts';
+import { birthday, Face, Field, FormPanel, moment, useAct, usePanel, Reach, Waiting, Writing } from '@/components/staff/parts';
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { admin } from '@/lib/adminClient';
 import { calculateAge } from '@/lib/coursesConfig';
@@ -32,21 +32,23 @@ export default function SignUp() {
   return (
     <>
       <Link href="/sign-ups" scroll={false} className="fam-back staff-phone"><Icon name="back" />{t.signups}</Link>
-      <div className="flex items-center gap-4"><Face id={r.studentId ?? r.id} large /><div><h2><bdi>{r.studentName ?? r.contactName}</bdi></h2>{age !== null && <small>{t.age(age)}</small>}</div></div>
-      <p className="mt-4"><em className="fam-tag" data-is={r.status}>{t.tag[r.status]}</em></p>
+      <section className="fam-card">
+      <div className="flex items-center gap-3.5"><Face id={r.studentId ?? r.id} large /><div className="min-w-0 flex-1"><h2><bdi>{r.studentName ?? r.contactName}</bdi></h2>{age !== null && <small>{t.age(age)}</small>}</div><em className="fam-tag" data-is={r.status}>{t.tag[r.status]}</em></div>
+      <Reach phone={r.contactPhone} email={r.contactEmail}><a href={`/api/admin/paper/?kind=registration&lang=${lang}&id=${id}`} target="_blank" rel="noopener"><Icon name="print" />{t.printIt}</a></Reach>
       <dl className="fam-facts">
         <dt>{t.course}</dt><dd>{courseName(r.courseId, lang, r.courseTitle)}{when && <><br />{when}</>}</dd>
         {r.studentName && r.studentName !== r.contactName && <><dt>{t.by}</dt><dd><bdi>{r.contactName}</bdi></dd></>}
-        {r.contactPhone && <><dt>{t.phone}</dt><dd><a dir="ltr" href={`tel:${r.contactPhone.replace(/[^\d+]/g, '')}`}>{r.contactPhone}</a></dd></>}
-        {r.contactEmail && <><dt>{t.email}</dt><dd><a dir="ltr" href={`mailto:${r.contactEmail}`}>{r.contactEmail}</a></dd></>}
+        {r.contactPhone && <><dt>{t.phone}</dt><dd><bdi dir="ltr">{r.contactPhone}</bdi></dd></>}
+        {r.contactEmail && <><dt>{t.email}</dt><dd><bdi dir="ltr">{r.contactEmail}</bdi></dd></>}
         <dt>{t.language}</dt><dd>{LANGUAGES[r.language] ?? r.language}</dd>
         {r.dateOfBirth && <><dt>{t.born}</dt><dd>{birthday(lang, r.dateOfBirth)}</dd></>}
         <dt>{t.sent}</dt><dd>{moment(lang, r.createdAt)}</dd>
         {Object.entries(r.answers).filter(([k, v]) => v && v !== 'Does not apply' && !SHOWN.test(k)).map(([k, v]) => <div key={k} className="contents"><dt>{ASKED[k] ?? k}</dt><dd dir="auto">{(ASKED[k] && SAID[v.toLowerCase()]) || v}</dd></div>)}
         {r.staffNote && <><dt>{t.teamNote}</dt><dd dir="auto">{r.staffNote}</dd></>}
       </dl>
-      <div className="staff-buttons">{r.status !== 'placed' && <button type="button" className="btn btn-ink" onClick={() => panel.show('place')}>{t.confirm}</button>}<button type="button" className="btn fam-soft" onClick={() => panel.show('options')}>{t.options}</button><a className="btn fam-soft" href={`/api/admin/paper/?kind=registration&lang=${lang}&id=${id}`} target="_blank" rel="noopener">{t.printIt}</a></div>
-      {r.accountId && <Link href={`/families/${r.accountId}`} className="fam-link mt-2">{t.openFamily}</Link>}
+      {r.accountId && <Link href={`/families/${r.accountId}`} className="fam-link mt-2">{t.openFamily}<Icon name="next" /></Link>}
+      </section>
+      <div className="staff-foot">{r.status !== 'placed' && <button type="button" className="btn btn-ink" onClick={() => panel.show('place')}>{t.confirm}</button>}<button type="button" className="btn fam-soft" onClick={() => panel.show('options')}>{t.options}</button></div>
       {panel.last === 'place' && <PlacePanel key={panel.key} r={r} open={!!panel.now} close={close} />}
       {panel.last === 'options' && <Options key={panel.key} r={r} open={!!panel.now} close={close} to={to} busy={busy} />}
     </>
@@ -83,7 +85,7 @@ function Options({ r, open, close, to, busy }: { r: Registration; open: boolean;
     <Panel open={open} close={close} title={t.options}>
       {r.status !== 'placed' && <ul className="staff-menu">{ways.map(([s, n]) => <li key={s}><button type="button" disabled={busy} data-red={s === 'declined' || undefined} onClick={() => void to(s)}>{n}</button></li>)}</ul>}
       <Writing label={t.teamNote} hint={t.teamNoteHint} value={note} change={setNote} />
-      <div className="fam-panel-end"><button type="button" className="btn btn-ink" disabled={saving || note === r.staffNote} onClick={() => void act(() => admin('registrations.update', { id: r.id, staffNote: note.trim() }), t.saved).then((ok) => ok && close())}>{t.save}</button><button type="button" className="btn fam-soft" onClick={close}>{t.close}</button></div>
+      <div className="fam-panel-end"><button type="button" className="btn btn-ink" disabled={saving || note === r.staffNote} onClick={() => void act(() => admin('registrations.update', { id: r.id, staffNote: note.trim() }), t.saved).then((ok) => ok && close())}>{t.save}</button></div>
     </Panel>
   );
 }
