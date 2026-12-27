@@ -20,7 +20,7 @@ export default function Family() {
   const first = (id: string | null) => f.students.find((s) => s.id === id)?.fullName.split(' ')[0] ?? t.classKind;
   // the classes of one learner in one month are one line, which opens to their days
   const lines = [...Map.groupBy(f.money.lines, (l) => (l.kind === 'class' ? `${l.studentId} ${l.date.slice(0, 7)}` : l.id))].map(([key, all]) => ({ key, all }));
-  const way = { cash: t.cash, 'e-transfer': t.transfer, other: t.other };
+  const way = { cash: t.cash, 'e-transfer': t.transfer, other: t.other, card: t.card };
   return (
     <div className="fam-page">
       <Link href="/families" className="fam-back"><Icon name="back" />{t.families}</Link>
@@ -42,7 +42,7 @@ export default function Family() {
           <section className="fam-card staff-ledger"><header><h2>{t.money}</h2></header>
           {lines.length ? <ul className="fam-rows">{lines.slice(0, more ? undefined : 8).map(({ key, all: [l, ...rest] }) => l.kind === 'class'
             ? <li key={key}><details className="staff-fold"><summary><span><b><bdi>{first(l.studentId)}</bdi></b><small>{capital(monthName(lang, l.date))}{c}{t.classCount(rest.length + 1)}</small></span><strong>{money(lang, [l, ...rest].reduce((n, x) => n + x.cents, 0) / 100)}</strong><Icon name="next" /></summary><ul>{[l, ...rest].map((x) => <li key={x.id}>{plainDay(lang, x.date)}<span>{money(lang, x.cents / 100)}</span></li>)}</ul></details></li>
-            : <li key={key}><div className="staff-line"><span><b>{l.kind === 'payment' ? way[l.method ?? 'other'] : <bdi>{l.description}</bdi>}</b><small>{plainDay(lang, l.date)}</small></span><button type="button" className="staff-more" disabled={busy} onClick={() => void act(() => admin('money.void', { id: l.id, voided: true }), t.saved, () => admin('money.void', { id: l.id, voided: false }))}>{t.remove}</button><strong data-in={l.kind === 'payment' || undefined}>{l.kind === 'payment' ? '−' : ''}{money(lang, l.cents / 100)}</strong></div></li>)}
+            : <li key={key}><div className="staff-line"><span><b>{l.kind === 'payment' ? way[l.method ?? 'other'] : <bdi>{l.description === 'refund' ? t.refund : l.description}</bdi>}</b><small>{plainDay(lang, l.date)}</small></span><button type="button" className="staff-more" disabled={busy} onClick={() => void act(() => admin('money.void', { id: l.id, voided: true }), t.saved, () => admin('money.void', { id: l.id, voided: false }))}>{t.remove}</button><strong data-in={l.kind === 'payment' || undefined}>{l.kind === 'payment' ? '−' : ''}{money(lang, l.cents / 100)}</strong></div></li>)}
             {!more && lines.length > 8 && <li><button type="button" className="staff-rest" onClick={() => setMore(true)}>{t.moreDays}{c}{lines.length}</button></li>}</ul> : <p className="fam-empty">{t.noMoney}</p>}
           </section>
         </div>

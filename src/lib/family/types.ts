@@ -22,7 +22,8 @@ export interface FamilyData {
   /** In dollars. Above 0: owed; below 0: paid in advance. Worked out by the server only. */
   balance: number;
   counted: { key: string; name: string; month: string; sessions: number; amount: number; what: string }[];
-  payments: { id: string; day: string; amount: number; method: 'cash' | 'e-transfer' | 'other' | null }[];
+  payments: { id: string; day: string; amount: number; method: 'cash' | 'e-transfer' | 'other' | 'card' | null }[];
+  online: boolean;
 }
 export interface NewLearner { me: boolean; name: string; born: string; gender: Gender }
 /** The server said no: `code` is one of the short codes of docs/BACKEND.md, or `offline`. */

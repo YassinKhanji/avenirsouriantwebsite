@@ -214,6 +214,37 @@ create table if not exists centre.money (
 );
 create index if not exists money_account on centre.money (account_id, on_date);
 
+-- Paid online by card through Stripe (owner 2026-12-27). Nobody at the centre enters these: the two functions below write them, once each, and
+-- the public website may do nothing else with money.
+alter table centre.money add column if not exists stripe_ref text unique;
+alter table centre.money alter column entered_by drop not null;
+alter table centre.money drop constraint if exists money_method_check;
+alter table centre.money add constraint money_method_check check (method in ('cash', 'e-transfer', 'other', 'card'));
+alter table centre.money drop constraint if exists money_someone;
+alter table centre.money add constraint money_someone check (entered_by is not null or stripe_ref is not null);
+
+create or replace function centre.card_paid(family uuid, paid_cents int, ref text) returns boolean
+language plpgsql security definer set search_path = pg_catalog as $$
+begin
+  insert into centre.money (account_id, kind, cents, on_date, method, stripe_ref)
+  values (family, 'payment', paid_cents, (now() at time zone 'America/Toronto')::date, 'card', ref) on conflict (stripe_ref) do nothing;
+  return found;
+end $$;
+-- `total_cents`: everything given back so far on that payment. Only what is new is written, as a line the family owes again.
+create or replace function centre.card_refunded(ref text, total_cents int) returns boolean
+language plpgsql security definer set search_path = pg_catalog as $$
+declare p record; before int;
+begin
+  select id, account_id, cents into p from centre.money where stripe_ref = ref for update;
+  if not found then return false; end if;
+  select coalesce(sum(cents), 0) into before from centre.money where starts_with(stripe_ref, ref || ':back:');
+  if least(total_cents, p.cents) <= before then return false; end if;
+  insert into centre.money (account_id, kind, cents, on_date, description, stripe_ref)
+  values (p.account_id, 'charge', least(total_cents, p.cents) - before, (now() at time zone 'America/Toronto')::date, 'refund', ref || ':back:' || total_cents);
+  return true;
+end $$;
+revoke all on function centre.card_paid(uuid, int, text), centre.card_refunded(text, int) from public;
+
 create table if not exists centre.audit_log (
   id       bigint generated always as identity primary key,
   at       timestamptz not null default now(),

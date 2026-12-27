@@ -53,7 +53,7 @@ export function toView(a: Answer): FamilyData {
     sessions: a.sessions.flatMap((s) => a.classes.filter((c) => c.classId === s.classId).map((c) => ({ id: s.id + c.studentId, childId: c.studentId, starts: `${s.date}T${s.starts}`, ends: `${s.date}T${s.ends}`, room: s.room, teacher: c.teacher ?? '', cancelled: s.cancelled, why: s.note }))),
     news: a.announcements.filter((n) => Date.now() - Date.parse(n.createdAt) < 30 * 864e5).slice(0, 3).map((n) => ({ id: n.id, texts: n.texts })),
     meeting: meeting ? { id: meeting.id, starts: `${meeting.date}T${meeting.time}`, how: meeting.kind === 'in-person' ? 'centre' : meeting.virtualOption === 'phone' ? 'phone' : 'video', link: meeting.meetingLink } : null,
-    balance: a.money.balanceCents / 100,
+    balance: a.money.balanceCents / 100, online: a.money.online,
     counted: [...counted.values()],
     payments: a.money.lines.filter((l) => l.kind === 'payment').map((l) => ({ id: l.id, day: l.date, amount: l.cents / 100, method: l.method })),
   };

@@ -14,6 +14,7 @@ grant select, insert, update on centre.appointments to avenir_site;
 grant select on centre.class_info, centre.sessions, centre.enrolments, centre.announcements to avenir_site;
 grant select (session_id, student_id, mark) on centre.attendance to avenir_site;
 grant select on centre.money_lines to avenir_site;
+grant execute on function centre.card_paid(uuid, int, text), centre.card_refunded(text, int) to avenir_site; -- the only way it writes money
 create or replace view centre.shared_notes as
   select n.id, n.student_id, n.class_id, n.body, n.created_at, s.name as teacher
   from centre.notes n join centre.staff s on s.id = n.written_by where n.shared;
