@@ -23,6 +23,9 @@ export const familyApi = {
   /** Adds a learner, or corrects the one named by `id`. */
   saveLearner: async (l: NewLearner, id?: string) => (await call<{ id: string }>('/api/family/student/', { id, fullName: l.name, dateOfBirth: l.born, gender: l.gender, isSelf: l.me })).id,
   register: (studentId: string, courseId: string) => call('/api/family/register/', { studentId, courseId }),
+  /** Goes to Stripe's page for what is owed. */
+  pay: async () => { location.assign((await call<{ url: string }>('/api/family/pay/', {})).url); },
+  paid: async (session: string) => (await call<{ paid: boolean }>('/api/family/pay/', { session })).paid,
   withdraw: (id: string) => call('/api/family/withdraw/', { id }),
   book: (starts: string, how: How) => call('/api/family/appointment/', { action: 'book', ...at(starts), ...(how === 'centre' ? { kind: 'in-person' } : { kind: 'virtual', virtualOption: how === 'phone' ? 'phone' : 'meet' }) }),
   move: (id: string, starts: string) => call('/api/family/appointment/', { action: 'move', id, ...at(starts) }),

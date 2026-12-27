@@ -516,6 +516,80 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
   assert.doesNotMatch(log, /STAFF ONLY|Reads well/, 'the log holds no contents');
 });
 
+test('paying by card: what is owed, once, by its own family, and a refund', async () => {
+  const sessions = new Map(), asked = [];
+  const stripe = http(async (req, res) => {
+    let raw = '';
+    for await (const c of req) raw += c;
+    const send = (code, body) => res.writeHead(code, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    if (req.headers.authorization !== 'Bearer sk_test_pretend') return send(401, {});
+    if (req.method === 'POST') {
+      const f = Object.fromEntries(new URLSearchParams(raw)), id = `cs_test_${String(asked.length).padStart(12, '0')}`;
+      asked.push(f);
+      const s = { id, url: `https://checkout.stripe.com/c/${id}`, payment_status: 'unpaid', amount_total: Number(f['line_items[0][price_data][unit_amount]']), currency: 'cad', client_reference_id: f.client_reference_id, payment_intent: null };
+      sessions.set(id, s);
+      return send(200, s);
+    }
+    const s = sessions.get(req.url.split('/').at(-1));
+    return s ? send(200, s) : send(404, { error: { code: 'resource_missing' } });
+  }).listen(3815);
+  try {
+    const { cookie } = await family('payer@test.ca'), other = await family('other-payer@test.ca');
+    const c = new pg.Client({ connectionString: process.env.TEST_DB });
+    await c.connect();
+    const me = (await c.query("select id from centre.accounts where email = 'payer@test.ca'")).rows[0].id, staff = (await c.query('select id from centre.staff limit 1')).rows[0].id;
+    await c.query("update centre.accounts set name = 'A B', phone = '514 555 0100' where id = $1", [me]);
+    const pay = (body, who = cookie) => site('/api/family/pay/', { cookie: who, body });
+    const balance = async () => (await site('/api/family/dashboard/', { cookie })).data.money.balanceCents;
+    assert.equal((await pay({})).data.error, 'nothing_owed');
+    assert.equal((await site('/api/family/pay/', { body: {} })).status, 401);
+    await c.query("insert into centre.money (account_id, kind, cents, on_date, entered_by) values ($1, 'charge', 12050, current_date, $2)", [me, staff]);
+    let r = await pay({ cents: 1 });
+    assert.match(r.data.url, /^https:\/\/checkout\.stripe\.com\//);
+    assert.equal(asked.at(-1)['line_items[0][price_data][unit_amount]'], '12050', 'the server counts, not the browser');
+    for (const [lang, words] of [['en', 'Pay by card'], ['fr', 'Payer par carte'], ['ar', 'الدفع بالبطاقة']]) for (const width of [320, 390, 1280]) {
+      const context = await browser.newContext({ viewport: { width, height: 760 }, bypassCSP: true }), page = await context.newPage();
+      const [name, value] = cookie.split(/=(.*)/s);
+      await context.addCookies([{ name, value: value.split(';')[0], url: process.env.SITE_URL }]);
+      await page.addInitScript((l) => localStorage.setItem('as_preferred_lang', l), lang);
+      await page.goto(`${process.env.SITE_URL}/family/payments/`);
+      await page.getByRole('button', { name: words }).waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${lang} ${width} fits`);
+      if (process.env.SHOTS && width === 390) { await page.waitForTimeout(700); await page.screenshot({ path: `${process.env.SHOTS}/pay-${lang}.png` }); }
+      await context.close();
+    }
+    const id = [...sessions.keys()].at(-1), s = sessions.get(id);
+    assert.deepEqual((await pay({ session: id })).data, { paid: false }, 'not paid yet');
+    assert.equal(await balance(), 12050);
+    Object.assign(s, { payment_status: 'paid', payment_intent: 'pi_test_1' });
+    assert.equal((await pay({ session: id }, other.cookie)).status, 404, 'another family cannot claim it');
+    assert.deepEqual((await pay({ session: id })).data, { paid: true });
+    assert.deepEqual((await pay({ session: id })).data, { paid: true });
+    const hook = async (event, { secret = 'whsec_pretend', at = Math.floor(Date.now() / 1000) } = {}) => {
+      const raw = JSON.stringify(event), v1 = createHmac('sha256', secret).update(`${at}.${raw}`).digest('hex');
+      return (await fetch(`${process.env.SITE_URL}/api/stripe/`, { method: 'POST', headers: { 'stripe-signature': `t=${at},v1=${v1}` }, body: raw })).status;
+    };
+    const done = { type: 'checkout.session.completed', data: { object: { id } } };
+    assert.equal(await hook(done), 200);
+    assert.equal(await balance(), 0, 'written once, though told four times');
+    assert.equal((await site('/api/family/dashboard/', { cookie })).data.money.lines.find((l) => l.kind === 'payment').method, 'card');
+    const back = (cents) => ({ type: 'charge.refunded', data: { object: { payment_intent: 'pi_test_1', amount_refunded: cents } } });
+    assert.equal(await hook(back(2000), { secret: 'whsec_wrong' }), 400);
+    assert.equal(await hook(back(2000), { at: Math.floor(Date.now() / 1000) - 900 }), 400, 'an old message sent again');
+    assert.equal(await balance(), 0);
+    assert.deepEqual([await hook(back(2000)), await hook(back(2000)), await balance()], [200, 200, 2000]);
+    assert.deepEqual([await hook(back(12050)), await balance()], [200, 12050]);
+    assert.equal(await hook({ type: 'charge.refunded', data: { object: { payment_intent: 'pi_unknown', amount_refunded: 5 } } }), 200);
+    const pub = new pg.Client({ connectionString: process.env.TEST_SITE_DB });
+    await pub.connect();
+    await assert.rejects(pub.query("insert into centre.money (account_id, kind, cents, on_date, method, stripe_ref) values ($1, 'payment', 5, current_date, 'card', 'x')", [me]), /permission denied/);
+    await pub.end();
+    await c.end();
+  } finally {
+    stripe.close();
+  }
+});
+
 test('odd requests get an answer, not a fault', async () => {
   assert.equal((await site('/api/family/dashboard/', { cookie: 'as_family=%E0%A4%A' })).status, 401);
   for (const q of ['month=2026-99', 'date=2026-02-31', 'date=2026-13-01']) assert.equal((await site(`/api/appointments/?${q}`)).status, 400, q);

@@ -1,5 +1,6 @@
 import 'server-only';
 import { rows } from './db';
+import { payReady } from './pay';
 
 /** An announcement in the languages the centre wrote it in, one at least. */
 export type Texts = Partial<Record<'en' | 'fr' | 'ar', { title: string; body: string }>>;
@@ -15,7 +16,7 @@ export interface FamilyView {
   attendance: { studentId: string; classId: string; date: string; mark: 'present' | 'late' | 'absent' | 'excused' }[];
   notes: { id: string; studentId: string; classId: string | null; body: string; teacher: string; createdAt: string }[];
   /** `class`: a class attended, at the price of that day with the family discount. */
-  money: { balanceCents: number; lines: { id: string; studentId: string | null; classId: string | null; kind: 'class' | 'charge' | 'payment'; cents: number; date: string; method: 'cash' | 'e-transfer' | 'other' | null; description: string }[] };
+  money: { /** paying by card on this page is open */ online: boolean; balanceCents: number; lines: { id: string; studentId: string | null; classId: string | null; kind: 'class' | 'charge' | 'payment'; cents: number; date: string; method: 'cash' | 'e-transfer' | 'other' | 'card' | null; description: string }[] };
 }
 
 /** Everything one family may see, and nothing of any other family: each query starts from the account. */
@@ -48,5 +49,5 @@ export async function familyView(account: string): Promise<FamilyView> {
           from centre.money_lines where account_id = $1 order by on_date desc, id`, v),
   ]);
   const balanceCents = lines.reduce((sum, l) => sum + (l.kind === 'payment' ? -l.cents : l.cents), 0);
-  return { students, registrations, appointments, classes, sessions, announcements, attendance, notes, money: { balanceCents, lines } } as unknown as FamilyView;
+  return { students, registrations, appointments, classes, sessions, announcements, attendance, notes, money: { online: payReady(), balanceCents, lines } } as unknown as FamilyView;
 }

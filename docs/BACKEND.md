@@ -99,9 +99,16 @@ Every read and write is one action of `POST do/` `{ action, input }` → `{ data
 
 Every write leaves a line in the log: who, when, which action, which record, which fields. Never the contents.
 
+**By card** (owner 2026-12-27, `src/server/pay.ts`). `POST /api/family/pay/` with `{}` answers `{ url }`: Stripe's page for the whole balance, counted by the server. Back
+on `/family/payments/?paid=<session>` the page sends `{ session }` and gets `{ paid }`. Stripe also tells `/api/stripe/`, for whoever closed the page. Either way the payment is written
+once (`centre.card_paid`, unique `stripe_ref`, method `card`), which is all the public login may do with money. A refund is made at Stripe and comes back by
+itself as a charge named `refund` (`centre.card_refunded`). Codes: `409 nothing_owed`, `404 not_found` (closed, or another family's payment).
+
 ## Settings (names only; values live in Vercel)
 - Both: `DATABASE_URL` (each its own login), `SMTP_*`, `CONTACT_EMAIL`, the calendar's `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REFRESH_TOKEN`, `GOOGLE_CALENDAR_ID`.
 - Public: `SITE_ORIGIN` (`https://www.avenirsouriant.com`), `GOOGLE_SIGNIN_CLIENT_ID`, `GOOGLE_SIGNIN_CLIENT_SECRET`. Return address at Google: `<SITE_ORIGIN>/api/family/google/callback/`.
+- Public, to open card payments: `STRIPE_SECRET_KEY` (the centre's own Stripe account), `STRIPE_WEBHOOK_SECRET`. At Stripe, a webhook to `<SITE_ORIGIN>/api/stripe/` (with
+  the last `/`) for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`. Without the key no button shows.
 - Admin: `SITE=admin`, `ADMIN_ORIGIN`, `STAFF_GATE_SECRET` (32 random characters or more; a change makes everyone set up the app again), `GOOGLE_SIGNIN_CLIENT_ID`, the same `SMTP_*` as the public site. `ADMIN_DEV_EMAIL` works in `next dev` only.
 
 Without `DATABASE_URL` the public forms still send their emails, as before.
