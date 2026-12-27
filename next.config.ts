@@ -11,12 +11,12 @@ const pageExtensions = process.env.SITE === 'admin' ? ['admin.tsx', 'admin.ts'] 
 // shortcut: inline scripts stay allowed (Next writes them, most pages are prerendered); nonces need every page rendered per request.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com", // Cloudflare adds its visitor counter to our pages on the way
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "media-src 'self' blob:",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "frame-src https://www.google.com",
   "object-src 'none'",
   "base-uri 'self'",
