@@ -111,6 +111,9 @@ itself as a charge named `refund` (`centre.card_refunded`). Codes: `409 nothing_
   the last `/`) for `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`. Without the key no button shows.
 - Admin: `SITE=admin`, `ADMIN_ORIGIN`, `STAFF_GATE_SECRET` (32 random characters or more; a change makes everyone set up the app again), `GOOGLE_SIGNIN_CLIENT_ID`, the same `SMTP_*` as the public site. `ADMIN_DEV_EMAIL` works in `next dev` only.
 
+Browser rules (`next.config.ts`): pages load and send only to our own address, plus the map's frame. A new outside service called from a page must be
+added there. The printed forms write their own, stricter rules.
+
 Without `DATABASE_URL` the public forms still send their emails, as before.
 
 ## Setting it up
