@@ -13,10 +13,10 @@ interface Person { id: number; email: string; name: string; role: Role; active: 
 export default function Team() {
   const { t, lang } = useStaff(), list = useRead('staff.list'), panel = usePanel<{ was?: Person }>(), link = usePanel<object>(), c = comma(lang);
   return (
-    <div className="staff-page">
+    <div className="fam-page">
       <Link href="/more" className="fam-back"><Icon name="back" />{t.more}</Link>
-      <div className="staff-title"><h1>{t.team}</h1><button type="button" className="btn btn-ink" onClick={() => link.show({})}>{t.inviteLink}</button><button type="button" className="btn fam-soft" onClick={() => panel.show({})}>{t.addPerson}</button></div>
-      <div className="staff-column">{!list ? <Waiting /> : <ul className="fam-rows">{list.map((p) => <li key={p.id}><button type="button" onClick={() => panel.show({ was: p })}><Face id={`staff${p.id}`} /><span><b><bdi>{p.name}</bdi></b><small>{t.role[p.role]}{c}{p.lastSignInAt ? moment(lang, p.lastSignInAt) : t.neverIn}</small></span>{!p.active && <em className="fam-tag" data-is="declined">{t.closedClass}</em>}<Icon name="next" /></button></li>)}</ul>}</div>
+      <div className="fam-head"><h1>{t.team}</h1><button type="button" className="btn btn-ink" onClick={() => link.show({})}>{t.inviteLink}</button><button type="button" className="btn bg-(--card) text-ink" onClick={() => panel.show({})}>{t.addPerson}</button></div>
+      <div className="staff-column">{!list ? <Waiting /> : <ul className="fam-rows fam-card !py-1">{list.map((p) => <li key={p.id}><button type="button" onClick={() => panel.show({ was: p })}><Face id={`staff${p.id}`} /><span><b><bdi>{p.name}</bdi></b><small>{t.role[p.role]}{c}{p.lastSignInAt ? moment(lang, p.lastSignInAt) : t.neverIn}</small></span>{!p.active && <em className="fam-tag" data-is="declined">{t.closedClass}</em>}<Icon name="next" /></button></li>)}</ul>}</div>
       <PersonPanel key={panel.key} was={panel.last?.was} open={!!panel.now} close={panel.hide} />
       <InvitePanel key={`link${link.key}`} open={!!link.now} close={link.hide} />
     </div>

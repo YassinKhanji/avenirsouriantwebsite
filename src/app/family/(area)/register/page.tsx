@@ -75,7 +75,7 @@ export default function RegisterPage() {
   const at = steps.indexOf(step === 'complete' ? 'who' : step), later = at > 0 || step === 'complete';
 
   return (
-    <div className="fam-in fam-page fam-ask">
+    <div className="fam-page fam-ask">
       {step !== 'sent' && <div className="flex min-h-11 items-center justify-between">
         {later ? <button type="button" className="fam-back mb-0" onClick={() => history.back()}><Icon name="back" />{f.back}</button> : first ? <span /> : <Link href="/family" className="fam-back mb-0">{f.cancel}</Link>}
         <p className="fam-steps"><span className="sr-only">{f.step(at + 1, steps.length)}</span>{steps.map((s, i) => <span key={s} aria-hidden data-on={i <= at || undefined} />)}</p>
@@ -84,12 +84,12 @@ export default function RegisterPage() {
         <h1 ref={title} tabIndex={-1}>{f.about}</h1><p className="mt-2">{f.aboutText}</p>
         <label htmlFor="name">{f.name}</label><input {...field('name')} autoComplete="name" maxLength={120} value={you.name} onChange={(e) => tell('name', () => setYou({ ...you, name: e.target.value }))} />{oops('name')}
         <label htmlFor="phone">{f.phone}</label><input {...field('phone')} type="tel" dir="ltr" autoComplete="tel" maxLength={40} value={you.phone} onChange={(e) => tell('phone', () => setYou({ ...you, phone: e.target.value }))} />{oops('phone')}
-        <button className="btn btn-ink mt-8 w-full" disabled={busy}>{f.next}</button>
+        <button className="btn btn-ink mt-6 w-full" disabled={busy}>{f.next}</button>
       </form>}
       {step === 'who' && <>
         <h1 ref={title} tabIndex={-1}>{f.who}</h1>
-        {data.children.length > 0 && <ul className="fam-rows mt-4">{data.children.map((c) => <li key={c.id}><button type="button" onClick={() => choose(c)}><Picture of={c.picture} /><span><b><bdi>{c.me ? t.you : c.name}</bdi></b><small>{c.age === null ? '' : t.age(c.age)}</small></span><Icon name="next" /></button></li>)}</ul>}
-        {data.children.length > 0 && <h2 className="mt-8">{f.someone}</h2>}
+        {data.children.length > 0 && <ul className="fam-rows fam-card mt-4 !py-1">{data.children.map((c) => <li key={c.id}><button type="button" onClick={() => choose(c)}><Picture of={c.picture} /><span><b><bdi>{c.me ? t.you : c.name}</bdi></b><small>{c.age === null ? '' : t.age(c.age)}</small></span><Icon name="next" /></button></li>)}</ul>}
+        {data.children.length > 0 && <h2 className="mt-6">{f.someone}</h2>}
         <div className="fam-pick fam-pick-2" role="group" aria-label={f.who}>{([[false, f.child], [true, f.me]] as const).filter(([me]) => !me || !data.children.some((c) => c.me)).map(([me, n]) => <button key={n} type="button" aria-pressed={!fresh.id && fresh.me === me} onClick={() => { setKnown(null); setCourse(''); setWrong({}); setFresh({ ...fresh, id: undefined, me, name: me ? data.person.name || you.name : fresh.me || fresh.id ? '' : fresh.name, gender: null }); }}>{n}</button>)}</div>
         {fresh.me !== null && !fresh.id && <LearnerForm key={String(fresh.me)} value={fresh} change={(v) => { setKnown(null); setCourse(''); setFresh(v); }} done={() => go('course')} action={f.next} />}
       </>}
@@ -100,8 +100,8 @@ export default function RegisterPage() {
       </> : <><h1 ref={title} tabIndex={-1}>{f.none}</h1><p className="mt-2">{who.me && age < 18 ? f.young : f.noneText}</p><a href="tel:+15145815305" className="btn btn-ink mt-6">{t.call}&nbsp;<bdi dir="ltr">(514) 581-5305</bdi></a></>)}
       {step === 'check' && who && <>
         <h1 ref={title} tabIndex={-1}>{f.check}</h1>
-        <dl className="fam-facts"><dt>{f.learner}</dt><dd><bdi>{who.name}</bdi>{lang === 'ar' ? '، ' : ', '}{t.age(age)}</dd><dt>{f.courseLabel}</dt><dd>{courseName(course, lang)}<br />{courseWhen(course, lang, who.gender)}</dd><dt>{t.price}</dt><dd>{coursePrice(course, lang)}</dd></dl>
-        <button type="button" className="btn btn-ink mt-8 w-full" disabled={busy} onClick={() => void send()}>{f.send}</button><p className="mt-3"><small>{f.free}</small></p>
+        <dl className="fam-facts fam-card"><dt>{f.learner}</dt><dd><bdi>{who.name}</bdi>{lang === 'ar' ? '، ' : ', '}{t.age(age)}</dd><dt>{f.courseLabel}</dt><dd>{courseName(course, lang)}<br />{courseWhen(course, lang, who.gender)}</dd><dt>{t.price}</dt><dd>{coursePrice(course, lang)}</dd></dl>
+        <button type="button" className="btn btn-ink mt-6 w-full" disabled={busy} onClick={() => void send()}>{f.send}</button><p className="mt-3"><small>{f.free}</small></p>
       </>}
       {step === 'sent' && <div className="fam-sent" role="status">
         <Sun up /><h1 ref={title} tabIndex={-1}>{f.sent}</h1><p className="mt-2">{f.sentText}</p>

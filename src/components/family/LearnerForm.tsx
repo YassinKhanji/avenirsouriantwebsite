@@ -24,7 +24,7 @@ export function LearnerForm({ value, change, done, action, busy, children }: { v
       <label htmlFor="born">{f.born}</label><input {...field('born')} type="date" max={data.today} min="1920-01-01" autoComplete={value.me ? 'bday' : 'off'} value={value.born} onChange={(e) => set({ born: e.target.value })} />{oops('born')}
       <p className="fam-label" id="gender">{value.me ? f.genderMe : f.gender}</p>
       <div className="fam-pick fam-pick-2" role="group" aria-labelledby="gender">{(['female', 'male'] as const).map((g) => <button key={g} type="button" aria-pressed={value.gender === g} onClick={() => set({ gender: g })}>{value.me ? (g === 'female' ? f.woman : f.man) : g === 'female' ? f.girl : f.boy}</button>)}</div>{oops('gender')}
-      <button className="btn btn-ink mt-8 w-full" disabled={busy}>{action}</button>{children}
+      <button className="btn btn-ink mt-6 w-full" disabled={busy}>{action}</button>{children}
     </form>
   );
 }

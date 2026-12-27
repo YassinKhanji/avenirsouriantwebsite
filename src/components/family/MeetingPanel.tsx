@@ -51,8 +51,8 @@ export function MeetingPanel({ open, close }: { open: boolean; close: () => void
       </>}
       <div className="fam-panel-end">
         {time ? <button type="button" className="btn btn-ink w-full" disabled={busy} onClick={() => void send(() => (now ? familyApi.move(now.id, time) : familyApi.book(time, how)), now ? t.movedTo : t.booked)}>{(now ? t.move : t.book)(named)}</button>
-          : sure && now ? <><p className="w-full font-semibold text-ink">{t.sureCancel}</p><button type="button" className="btn btn-ink" onClick={() => setSure(false)}>{t.keepMeeting}</button><button type="button" className="btn fam-soft" disabled={busy} onClick={() => void send(() => familyApi.cancel(now.id), t.meetingGone)}>{t.yesCancel}</button></>
-          : <>{now && <button type="button" className="btn fam-soft" onClick={() => setSure(true)}>{t.cancelMeeting}</button>}<button type="button" className="btn fam-soft" onClick={close}>{t.close}</button></>}
+          : sure && now ? <><p className="font-semibold text-ink">{t.sureCancel}</p><button type="button" className="btn btn-ink" onClick={() => setSure(false)}>{t.keepMeeting}</button><button type="button" className="btn fam-soft" disabled={busy} onClick={() => void send(() => familyApi.cancel(now.id), t.meetingGone)}>{t.yesCancel}</button></>
+          : now && <button type="button" className="btn fam-soft" onClick={() => setSure(true)}>{t.cancelMeeting}</button>}
       </div>
     </Panel>
   );

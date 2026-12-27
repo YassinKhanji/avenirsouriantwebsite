@@ -10,6 +10,7 @@ import { FamilyError, type FamilyData } from '@/lib/family/types';
 import { FAMILY_WORDS, type FamilyWords } from '@/lib/family/words';
 import { Icon } from './drawings';
 import { MeetingPanel } from './MeetingPanel';
+import { Toast } from './Toast';
 
 interface Area { data: FamilyData; t: FamilyWords; lang: Language; reload: () => Promise<void>; say: (text: string) => void; failed: (e: unknown) => void; openMeeting: () => void }
 const FamilyContext = createContext<Area | null>(null);
@@ -58,22 +59,19 @@ export function FamilyArea({ children }: { children: ReactNode }) {
   const here = PLACES.find((p) => p !== 'home' && path.startsWith('/family/' + p)) ?? 'home';
   const links = PLACES.map((p) => ({ p, href: p === 'home' ? '/family' : '/family/' + p, now: p === here ? ('page' as const) : undefined }));
   const area: Area | null = data && (!newcomer || asking) ? { data, t, lang, reload, say: setToast, failed, openMeeting: () => { setToast(null); setChoosing(true); } } : null;
+  const brand = <Link href="/" className="fam-brand"><LivingLogo /><span className="max-w-[6rem]">Avenir Souriant</span></Link>;
   return (
     <div className="fam" data-asking={asking || undefined}>
-      <header className="fam-head" data-sunny={(path === '/family' && !!area && !trouble) || undefined}>
-        <div className="fam-in flex items-center justify-between gap-4 py-3">
-          <Link href="/" className="flex min-h-11 items-center gap-3 font-semibold leading-tight text-ink"><LivingLogo className="h-10 w-auto" /><span className="max-w-[6rem]">Avenir Souriant</span></Link>
-          <nav aria-label={t.nav.label} className="fam-links">{links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}>{t.nav[l.p]}</Link>)}</nav>
-        </div>
-      </header>
-      <main className="flex-1">
+      <nav aria-label={t.nav.label} className="fam-side">{brand}{links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}><Icon name={l.p} />{t.nav[l.p]}</Link>)}</nav>
+      <header className="fam-top">{brand}</header>
+      <main className="min-w-0 flex-1">
         {trouble ? (
-          <div className="fam-in fam-page fam-trouble">
+          <div className="fam-page fam-trouble">
             <h1>{t.failed}</h1><p>{t.failedText}</p>
             <button type="button" className="btn btn-ink mt-6" onClick={() => { setTrouble(false); setData(null); setTries(tries + 1); }}>{t.retry}</button>
           </div>
         ) : !area ? (
-          <div className="fam-in fam-page" role="status"><span className="sr-only">{t.loading}</span><div className="fam-wait"><i /><i /><i /><i /></div></div>
+          <div className="fam-page" role="status"><span className="sr-only">{t.loading}</span><div className="fam-wait"><i /><i /><i /><i /></div></div>
         ) : (
           <FamilyContext value={area}>
             <ViewTransition key={path} default="none" enter="fam-in-view" exit="fam-out-view"><div>{children}</div></ViewTransition>
@@ -82,7 +80,7 @@ export function FamilyArea({ children }: { children: ReactNode }) {
         )}
       </main>
       <nav aria-label={t.nav.label} className="fam-bar">{links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}><span><Icon name={l.p} /></span>{t.nav[l.p]}</Link>)}</nav>
-      <div role="status" className="fam-toast" data-on={toast ? '' : undefined}>{toast}</div>
+      <Toast text={toast} />
     </div>
   );
 }
