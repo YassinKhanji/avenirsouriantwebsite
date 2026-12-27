@@ -500,6 +500,16 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
     await context.close();
   });
 
+  await t.test('the staff pages are refused nothing by the browser rules, and a paper keeps its stricter ones', async () => {
+    const context = await browser.newContext({ storageState: await owner.context.storageState() }), seen = [];
+    const paths = ['/', '/sign-ups/', '/classes/', '/families/', '/meetings/', '/more/', '/more/team/'];
+    await Promise.all(paths.map(async (path) => seen.push(...(await refused(context, ADMIN_URL + path)))));
+    assert.deepEqual(seen, []);
+    const paper = await context.request.get(`${ADMIN_URL}/api/admin/paper/?kind=registration&lang=en`);
+    assert.match(paper.headers()['content-security-policy'], /default-src 'none'/);
+    await context.close();
+  });
+
   const team = await owner.ok('staff.list');
   assert.equal((await owner.act('staff.save', { id: team.find((s) => s.role === 'owner').id, active: false })).error, 'yourself');
   await owner.ok('staff.save', { id: team.find((s) => s.name === 'Other').id, active: false });
@@ -588,6 +598,30 @@ test('paying by card: what is owed, once, by its own family, and a refund', asyn
   } finally {
     stripe.close();
   }
+});
+
+/** Opens a page and gives what the browser refused it under the Content-Security-Policy. */
+async function refused(context, url) {
+  const page = await context.newPage(), seen = [];
+  page.on('console', (m) => { if (/Content Security Policy/i.test(m.text())) seen.push(`${new URL(url).pathname}: ${m.text().slice(0, 200)}`); });
+  await page.goto(url, { waitUntil: 'load' });
+  await page.waitForTimeout(700);
+  await page.close();
+  return seen;
+}
+
+test('browser rules: every public page works under them, and nothing can be sent elsewhere', async () => {
+  const { cookie } = await family('rules@test.ca'), context = await browser.newContext(), seen = [];
+  const [name, value] = cookie.split(/=(.*)/s);
+  await context.addCookies([{ name, value: value.split(';')[0], url: process.env.SITE_URL }]);
+  const paths = ['/', '/register/', '/privacy/', '/learn-arabic/', '/family/', '/family/register/', '/family/schedule/', '/family/payments/', '/family/account/', '/family/sign-in/'];
+  await Promise.all(paths.map(async (path) => seen.push(...(await refused(context, process.env.SITE_URL + path)))));
+  assert.deepEqual(seen, []);
+  const page = await context.newPage();
+  await page.goto(`${process.env.SITE_URL}/privacy/`);
+  assert.equal(await page.evaluate(() => fetch('https://example.com/', { mode: 'no-cors' }).then(() => 'sent', () => 'blocked')), 'blocked');
+  assert.match((await context.request.get(`${process.env.SITE_URL}/`)).headers()['content-security-policy'], /object-src 'none'/);
+  await context.close();
 });
 
 test('odd requests get an answer, not a fault', async () => {
