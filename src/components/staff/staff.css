@@ -48,3 +48,8 @@
   .staff-split, .staff-split[data-open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); gap: 1.4rem; align-items: start; } .staff-split > .staff-list, .staff-split[data-open] > .staff-list, .staff-split > .staff-pane { display: block; } .staff-pane { position: sticky; top: 1.9rem; max-height: calc(100dvh - 3.8rem); overflow: auto; border-radius: 1.25rem; } .staff-list a[aria-current] { background: var(--soft); }
 }
 @media (hover: hover) { :is(.staff-add, .staff-times, .staff-yesno) button:not(:disabled):hover, .staff-reach > :hover, .staff-classes a:hover, .staff-pick button:not([aria-pressed="true"], :disabled):hover, .staff-week button:not([aria-pressed="true"]):hover, .staff-tabs button:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--soft), var(--color-primary) 9%) !important; } .staff-plan a:hover { filter: brightness(0.97); } }
+
+/* the four quick actions are the colour itself */
+.staff .staff-add button { background: var(--hue) !important; color: var(--lit); transition: scale 0.18s var(--ease), filter 0.2s; } .staff .staff-add .fam-icon { color: var(--lit); } .staff .staff-add button:active { scale: 0.975; }
+.staff .staff-plan a { border-inline-start: 0.3rem solid var(--violet); } .staff .staff-plan a[data-meeting] { border-color: var(--blue); }
+@media (hover: hover) { .staff .staff-add button:hover { filter: brightness(1.06); } }

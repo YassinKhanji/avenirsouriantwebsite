@@ -32,9 +32,13 @@
   html[data-theme="dark"] .course-face > img { filter: brightness(0.86); }
   html[data-theme="dark"] .logo-book { fill: #35bd93; }
   html[data-theme="dark"] footer { background: #091b18; }
-  /* the dashboards: groups a little lighter than the ground; what is chosen or pressed is lit green */
-  html[data-theme="dark"] .fam { --ground: #0b1f1b; --card: #15312a; --soft: #21443a; --edge: #78958d; --mint: #245346; --color-pine: #1d5042; --color-muted: #a9beb6; }
-  html[data-theme="dark"] :is(.fam, .fam-sheet) :is(.btn-ink, :is(.fam-pick, .fam-times, .fam-days, .fam-chips, .staff-week, .staff-pick, .staff-tabs) [aria-pressed="true"], .staff-switch [aria-pressed="true"]:first-child):not(#_) { --color-ink: #06261f; --color-muted: #143c33; background: #6ad3ad; color: #06261f; } html[data-theme="dark"] :is(.fam, .fam-sheet) .fam-days [aria-pressed="true"] b { color: #06261f; }
+  /* the dashboards: groups a little lighter than a neutral ground, so that only the places' own colours speak; what is chosen or pressed is lit green */
+  html[data-theme="dark"] .fam {
+    --ground: #0f1012; --card: #1b1d20; --soft: #292c30; --edge: #858d94; --mint: #1d5443; --deep: #0a6b54;
+    --color-ink: #f6f7f8; --color-body: #cdd2d6; --color-muted: #a0a8af; --color-line: #2e3236; --color-paper: #0f1012; --color-tint: #292c30; --color-sheet: #121315; --color-field: #858d94; --color-primary: #57d6a4; --color-pine: #0a6b54; --hover: #34383d;
+    --sun-line: var(--sun); --coral-line: var(--coral); --violet-line: var(--violet); --blue-line: var(--blue); --leaf-line: var(--leaf);
+  }
+  html[data-theme="dark"] :is(.fam, .fam-sheet) :is(.btn-ink, :is(.fam-pick, .fam-times, .fam-days, .fam-chips, .staff-week, .staff-pick, .staff-tabs) [aria-pressed="true"], .staff-switch [aria-pressed="true"]:first-child):not(#_) { --color-ink: #06261f; --color-muted: #143c33; background: var(--leaf, #57d6a4); color: #06261f; } html[data-theme="dark"] :is(.fam, .fam-sheet) .fam-days [aria-pressed="true"] b { color: #06261f; }
   html[data-theme="dark"] .fam-tag { background: #453716; color: #ffd48a; }
   html[data-theme="dark"] .fam-tag[data-is="placed"] { background: #245346; color: #a6ecd2; }
   html[data-theme="dark"] .fam-tag[data-is="waitlist"] { background: #2c4a42; color: #d0ddd7; }

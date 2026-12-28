@@ -21,7 +21,7 @@ const ICONS = {
   print: 'M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z', send: 'M20 4 10 14M20 4l-6 16-4-6-6-4z', pin: 'M12 21c4-4.5 6-7.6 6-10.5a6 6 0 0 0-12 0C6 13.4 8 16.5 12 21M12 12.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4', out: 'M10 5H5v14h5M14 8l4 4-4 4M18 12H9', team: 'M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M6.5 19c.4-3.3 2.5-5 5.5-5s5.1 1.7 5.5 5', log: 'M12 7v5l3 2M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16', paper: 'M6 4h8l4 4v12H6zM14 4v4h4M9 12h6M9 16h6',
 };
 export function Icon({ name }: { name: keyof typeof ICONS }) {
-  return <svg className={`fam-icon${name === 'next' || name === 'back' || name === 'out' ? ' rtl:-scale-x-100' : ''}`} viewBox="0 0 24 24" aria-hidden><path d={ICONS[name]} /></svg>;
+  return <svg className={`fam-icon${name === 'next' || name === 'back' || name === 'out' ? ' rtl:-scale-x-100' : ''}`} data-i={name} viewBox="0 0 24 24" aria-hidden><path d={ICONS[name]} /></svg>;
 }
 export function Sun({ up }: { up: boolean }) {
   return up

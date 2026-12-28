@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Dawn } from '@/components/family/Dawn';
 import { Icon, Picture, Sun } from '@/components/family/drawings';
 import { useFamily } from '@/components/family/FamilyArea';
 import { LearnerForm, type Learner } from '@/components/family/LearnerForm';
@@ -76,6 +77,7 @@ export default function RegisterPage() {
 
   return (
     <div className="fam-page fam-ask">
+      <Dawn day={step === 'sent' ? 1 : at / 3} />
       {step !== 'sent' && <div className="flex min-h-11 items-center justify-between">
         {later ? <button type="button" className="fam-back mb-0" onClick={() => history.back()}><Icon name="back" />{f.back}</button> : first ? <span /> : <Link href="/family" className="fam-back mb-0">{f.cancel}</Link>}
         <p className="fam-steps"><span className="sr-only">{f.step(at + 1, steps.length)}</span>{steps.map((s, i) => <span key={s} aria-hidden data-on={i <= at || undefined} />)}</p>
@@ -92,6 +94,7 @@ export default function RegisterPage() {
         {data.children.length > 0 && <h2 className="mt-6">{f.someone}</h2>}
         <div className="fam-pick fam-pick-2" role="group" aria-label={f.who}>{([[false, f.child], [true, f.me]] as const).filter(([me]) => !me || !data.children.some((c) => c.me)).map(([me, n]) => <button key={n} type="button" aria-pressed={!fresh.id && fresh.me === me} onClick={() => { setKnown(null); setCourse(''); setWrong({}); setFresh({ ...fresh, id: undefined, me, name: me ? data.person.name || you.name : fresh.me || fresh.id ? '' : fresh.name, gender: null }); }}>{n}</button>)}</div>
         {fresh.me !== null && !fresh.id && <LearnerForm key={String(fresh.me)} value={fresh} change={(v) => { setKnown(null); setCourse(''); setFresh(v); }} done={() => go('course')} action={f.next} />}
+        {first && <p className="mt-4 text-center"><Link href="/family" className="fam-link">{f.skip}</Link></p>}
       </>}
       {step === 'complete' && <><h1 ref={title} tabIndex={-1}><bdi>{fresh.me ? t.you : fresh.name}</bdi></h1><LearnerForm value={fresh} change={setFresh} done={() => void complete()} action={f.next} busy={busy} /></>}
       {step === 'course' && who && (fits.length ? <>
