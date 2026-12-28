@@ -129,7 +129,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       items: [
         { q: 'What if we miss a class?', a: 'You are not charged for it. In the Arabic programs you pay by the session, and only for the sessions you attend.' },
         { q: 'Nobody at home speaks Arabic. Is that a problem?', a: 'No. Both Arabic programs are made for people who do not speak it, and the beginner groups start from the first letter.' },
-        { q: 'Is there a discount for families?', a: 'Yes, 10% for brothers, sisters and other members of the same family. Ten Arabic sessions together cost $150.' },
+        { q: 'How much do the Arabic courses cost?', a: '$15 a session, the same price for everyone. Ten sessions cost $150.' },
         { q: 'Can I have private lessons?', a: 'Yes, one-on-one Arabic lessons are available from age 16. Call us to arrange a time.' },
       ],
     },
@@ -224,7 +224,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       items: [
         { q: 'Et si nous manquons un cours ?', a: 'Il ne vous est pas facturé. Les programmes d’arabe se paient à la séance, et seulement pour les séances suivies.' },
         { q: 'Personne ne parle arabe à la maison. Est-ce un problème ?', a: 'Non. Nos deux programmes d’arabe sont conçus pour les personnes qui ne le parlent pas, et les groupes débutants commencent à la première lettre.' },
-        { q: 'Y a-t-il un rabais pour les familles ?', a: 'Oui, 10 % pour les frères, les sœurs et les autres membres d’une même famille. Dix séances d’arabe coûtent 150 $.' },
+        { q: 'Combien coûtent les cours d’arabe ?', a: '15 $ la séance, le même prix pour tous. Dix séances coûtent 150 $.' },
         { q: 'Peut-on suivre des cours particuliers ?', a: 'Oui, des cours d’arabe individuels sont offerts dès 16 ans. Appelez-nous pour convenir d’un horaire.' },
       ],
     },
@@ -319,7 +319,7 @@ export const HOME_TRANSLATIONS: Record<Language, HomeTranslations> = {
       items: [
         { q: 'ماذا لو فاتتنا حصة؟', a: 'لا تدفع ثمنها. الدفع في برامج العربية بالحصة، وللحصص التي تحضرها فقط.' },
         { q: 'لا أحد في البيت يتكلم العربية. هل هذه مشكلة؟', a: 'لا. برنامجا العربية مصمَّمان لغير الناطقين بها، ومجموعات المبتدئين تبدأ من الحرف الأول.' },
-        { q: 'هل هناك خصم للعائلات؟', a: 'نعم، 10% للإخوة وأفراد العائلة الواحدة. وعشر حصص عربية بـ 150 دولاراً.' },
+        { q: 'كم تكلف دورات اللغة العربية؟', a: '15 دولاراً للحصة، والسعر نفسه للجميع. وعشر حصص بـ 150 دولاراً.' },
         { q: 'هل يمكن أخذ دروس خاصة؟', a: 'نعم، تتوفر دروس عربية فردية من عمر 16 سنة. اتصل بنا لترتيب الموعد.' },
       ],
     },

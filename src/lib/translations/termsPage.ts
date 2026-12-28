@@ -4,7 +4,7 @@ import type { PrivacyPage } from './privacyPage';
 /** The day this text was last published. Change it whenever the text changes. */
 export const TERMS_DATE = '2026-12-28';
 
-// The refund rule is the owner's (2026-12-28). Prices and the discount must stay what the course pages say.
+// The refund rule is the owner's (2026-12-28). Prices must stay what the course pages say; no family discount (owner, 2026-12-28).
 export const TERMS_PAGE: Record<Language, PrivacyPage> = {
   en: {
     title: 'Terms',
@@ -21,7 +21,6 @@ export const TERMS_PAGE: Record<Language, PrivacyPage> = {
         'The price of each course is on its page. You see it before you register.',
         'For classes priced by the session, you pay only for the sessions the student attends. A day away is not charged.',
         'For homeschooling support, you pay for the period you choose: a month, a term or a school year.',
-        'When several members of a family take classes, the Arabic courses cost 10% less.',
         'You pay at the centre in cash or by e-Transfer. When the website offers it, you can also pay by card. Stripe handles the card, and we never see its number.',
         'A new price does not apply to the sessions or the period you already agreed to.',
       ]] },
@@ -65,7 +64,6 @@ export const TERMS_PAGE: Record<Language, PrivacyPage> = {
         'Le prix de chaque cours est sur sa page. Vous le voyez avant de vous inscrire.',
         'Pour les cours payés à la séance, vous payez seulement les séances auxquelles l’élève assiste. Une absence n’est pas facturée.',
         'Pour l’accompagnement à l’école à la maison, vous payez la période choisie : un mois, un trimestre ou une année scolaire.',
-        'Quand plusieurs membres d’une famille suivent des cours, les cours d’arabe coûtent 10 % de moins.',
         'Vous payez au centre en argent comptant ou par virement Interac. Quand le site le propose, vous pouvez aussi payer par carte. Stripe s’occupe de la carte, et nous ne voyons jamais son numéro.',
         'Un nouveau prix ne s’applique pas aux séances ni à la période que vous avez déjà acceptées.',
       ]] },
@@ -109,7 +107,6 @@ export const TERMS_PAGE: Record<Language, PrivacyPage> = {
         'سعر كل دورة مكتوب في صفحتها، وترونه قبل التسجيل.',
         'في الدورات المسعّرة بالحصة، تدفعون فقط ثمن الحصص التي يحضرها الطالب. ولا يُحتسب يوم الغياب.',
         'في دعم التعليم المنزلي، تدفعون عن الفترة التي تختارونها: شهر أو فصل أو سنة دراسية.',
-        'عندما يدرس عدة أفراد من العائلة، ينخفض سعر دورات اللغة العربية بنسبة 10%.',
         'تدفعون في المركز نقدًا أو بتحويل إلكتروني. وعندما يتيح الموقع ذلك، يمكنكم الدفع بالبطاقة أيضًا. تتولى Stripe أمر البطاقة، ولا نرى رقمها أبدًا.',
         'لا يُطبَّق السعر الجديد على الحصص أو الفترة التي وافقتم عليها من قبل.',
       ]] },

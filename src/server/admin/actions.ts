@@ -348,11 +348,9 @@ export const actions = {
         // "Here" that nobody touched never replaces what a colleague has saved meanwhile.
         if (m.untouched === true && (await rows('select 1 from centre.attendance where session_id = $1 and student_id = $2', [key, id(m, 'studentId')], db)).length) continue;
         mustExist(await rows(
-          // Owed when present: the price of that class day, less 10% when another member of the family is in a class too.
+          // Owed when present: the price of that class day, the same for everyone.
           `insert into centre.attendance (session_id, student_id, mark, marked_by, cents)
-           select $1, e.student_id, $3, $4, case when $3 in ('present', 'late') then round(coalesce((select price_cents from centre.sessions where id = $1), 0) * case when exists (
-               select 1 from centre.enrolments o join centre.classes oc on oc.id = o.class_id join centre.students os on os.id = o.student_id
-               where o.active and oc.active and os.id <> s.id and os.account_id = s.account_id) then 0.9 else 1 end)::int else 0 end
+           select $1, e.student_id, $3, $4, case when $3 in ('present', 'late') then coalesce((select price_cents from centre.sessions where id = $1), 0) else 0 end
            from centre.enrolments e join centre.classes c on c.id = e.class_id join centre.students s on s.id = e.student_id
            -- not for a day before they joined, unless a mark already there is being corrected
            where e.class_id = $5 and e.student_id = $2 and (e.since <= (select on_date from centre.sessions where id = $1)

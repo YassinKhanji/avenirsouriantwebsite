@@ -36,7 +36,7 @@ receives phone numbers, addresses, birth dates, prices or payments.
 - Undo: `attendance.save`, `sessions.update` (`cancelled`), `money.void` (`voided`), `registrations.update`, `announcements.archive`, a moved meeting: send the old value again. A cancelled meeting: book the same slot again. A meeting change sends emails at once, so hold it on screen for the 6 seconds and send it after (and when the page is left, with `fetch(..., { keepalive: true })`).
 
 ## Money
-Owed = classes attended (present or late) at the class's price of that day, less 10% when another member of the family is in a class too, plus other
+Owed = classes attended (present or late) at the class's price of that day, the same for everyone (no family discount, owner 2026-12-28), plus other
 charges, less payments. Absent, excused and cancelled cost nothing. Computed on the server only: show `money.balanceCents` (above 0: owed; below 0: paid in
 advance) and `money.lines` (`class`, `charge`, `payment`). A class without a price counts nothing by itself.
 

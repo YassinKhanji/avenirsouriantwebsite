@@ -137,11 +137,11 @@ export const courses: CourseData[] = [
     address: "1325 Rue Cartier, Saint-Laurent, QC H4L 2N6",
     introHeadline: "Become fluent in reading and understanding Arabic independently!",
     registerSubtext: "Ready to start reading Arabic on your own? Register online or contact us directly by phone:",
-    enrollmentNotice: "Pay per session ($15/session) — you only pay for the sessions you attend! If absent, you don't pay. 10% sibling & family discount.",
+    enrollmentNotice: "Pay per session ($15/session) — you only pay for the sessions you attend! If absent, you don't pay.",
     longDescription: [
       "Have you always wanted to read and understand Arabic on your own without having to rely on someone else? Avenir Souriant's Arabic for Non-Speakers program is specifically designed to take adult and teen learners (ages 16+) from absolute zero to independently reading Arabic texts, Quranic verses, and publications with clarity and confidence.",
       "Led by experienced Arabic language instructors including Bashar Mashnouk — celebrated for a clear, structured, and accessible pedagogical style — this course eliminates ambiguity and breaks down Arabic phonetics, alphabet shapes, vowel markings (Harakat), and word structure into simple, actionable steps.",
-      "Classes are organized into dedicated cohorts: Sundays for Men and Thursdays for Women at our Saint-Laurent centre (1325 Rue Cartier, Montreal). Tuition is set at a flexible $15 per session (or $150 for 10 sessions), operating on a true pay-as-you-go model: you only pay for sessions you attend, with no charge for missed classes! 10% discount applies for family members."
+      "Classes are organized into dedicated cohorts: Sundays for Men and Thursdays for Women at our Saint-Laurent centre (1325 Rue Cartier, Montreal). Tuition is set at a flexible $15 per session (or $150 for 10 sessions), operating on a true pay-as-you-go model: you only pay for sessions you attend, with no charge for missed classes!"
     ],
     programDescription: [
       "Through systematic instruction, you will master letter shapes in isolated and connected forms, vowel markings (Fat-ha, Damma, Kasra, Sukoon, Shaddah, Tanween), phonetic transitions, and smooth word blending in Modern Standard Arabic and classical script.",
@@ -150,7 +150,6 @@ export const courses: CourseData[] = [
     programDetails: [
       { label: "Tuition", value: "$15 / session ($150 for 10 sessions)" },
       { label: "Payment Model", value: "Pay per session — only pay when attending (absent = no charge)" },
-      { label: "Family Discount", value: "10% OFF for family members" },
       { label: "Schedule (Men)", value: "Sundays @ 6:00 PM – 8:00 PM" },
       { label: "Schedule (Women)", value: "Thursdays @ 6:00 PM – 8:00 PM" },
       { label: "Audience", value: "Adults & Teens (Ages 16+) — Men & Women cohorts" },
@@ -169,7 +168,7 @@ export const courses: CourseData[] = [
       "Direct application to reading Quranic script and Arabic books",
       "Dedicated schedules: Sundays for Men, Thursdays for Women",
       "Pay-per-session flexibility ($15/session) — no charge if absent",
-      "10% family discount and 1-on-1 private instruction options available"
+      "1-on-1 private instruction options available"
     ],
     metaTitle: "Arabic for Non-Speakers (Ages 16+) Montreal | Avenir Souriant",
     metaDescription: "Learn to read Arabic independently. Classes for non-native adults & teens (16+): Sundays for Men, Thursdays for Women in Saint-Laurent, Montreal. $15/session pay-as-you-go."
@@ -200,7 +199,7 @@ export const courses: CourseData[] = [
     address: "1325 Rue Cartier, Saint-Laurent, QC H4L 2N6",
     introHeadline: "Transform Your Child's Learning with Interactive Arabic",
     registerSubtext: "Ready to reserve your child's spot or have questions about our flexible pay-per-session model? Contact us today:",
-    enrollmentNotice: "10% discount for siblings! Pay per session attended ($15/session) — absent sessions are never charged.",
+    enrollmentNotice: "Pay per session attended ($15/session) — absent sessions are never charged.",
     levelPrograms: [
       {
         level: "Ages 6–8",
@@ -226,7 +225,7 @@ export const courses: CourseData[] = [
     longDescription: [
       "Looking for an enriching, engaging, and joyful Arabic language program for your child in Montreal? Avenir Souriant is thrilled to offer our Arabic Language Courses for Non-Native Speakers at our modern centre located at 1325 Rue Cartier in Saint-Laurent.",
       "Our program is designed specifically to help young learners connect with the Arabic language in a motivating, welcoming, and pressure-free environment. Rather than dry rote memorization, our curriculum combines phonetics, interactive storytelling, hands-on activities, and dialogue to make Arabic your child's favorite subject.",
-      "We believe in total flexibility for families: tuition is just $15 per session (or $150 for a 10-session package). You can choose to pay per session, meaning you only pay for the days your child attends — if absent, you are never charged! Furthermore, we offer an additional 10% discount for siblings."
+      "We believe in total flexibility for families: tuition is just $15 per session (or $150 for a 10-session package). You can choose to pay per session, meaning you only pay for the days your child attends — if absent, you are never charged!"
     ],
     programDescription: [
       "Our program is divided into four targeted age and skill cohorts to ensure every student learns at the pace and depth that suits them best. Whether your child is discovering the alphabet for the very first time or looking to sharpen intermediate reading and speaking skills, our certified teachers provide dedicated, individualized support.",
@@ -235,7 +234,6 @@ export const courses: CourseData[] = [
     programDetails: [
       { label: "Tuition", value: "$15 / session ($150 for 10 sessions)" },
       { label: "Payment Model", value: "Pay per session — only pay when attending (absent = no charge)" },
-      { label: "Family Discount", value: "10% OFF for siblings (brothers & sisters)" },
       { label: "Age Groups", value: "Ages 6–8, 8–12, 8–14, and 12–14" },
       { label: "Schedule Options", value: "Mon–Fri 8:00 AM – 4:00 PM / Fridays 7:30 AM – 6:00 PM" },
       { label: "Location", value: "1325 Rue Cartier, Saint-Laurent, QC H4L 2N6" },
@@ -254,7 +252,6 @@ export const courses: CourseData[] = [
       "Child-friendly, game-based learning and creative storytelling",
       "Small group cohorts categorized by age (6–8, 8–12, 8–14, 12–14)",
       "Completely flexible pay-per-session pricing ($15/session) — no fee for absences",
-      "10% sibling discount for brothers and sisters"
     ],
     metaTitle: "Arabic Language & Skills Program for Kids & Youth (Ages 6–14) Montreal | Avenir Souriant",
     metaDescription: "Engaging Arabic classes for non-native children and youth (ages 6–14) in Saint-Laurent, Montreal. Beginner to advanced tracks. $15/session pay-as-you-go. Call (514) 581-5305."
