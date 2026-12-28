@@ -15,7 +15,7 @@ export interface FamilyView {
   announcements: { id: string; classId: string | null; texts: Texts; createdAt: string }[];
   attendance: { studentId: string; classId: string; date: string; mark: 'present' | 'late' | 'absent' | 'excused' }[];
   notes: { id: string; studentId: string; classId: string | null; body: string; teacher: string; createdAt: string }[];
-  /** `class`: a class attended, at the price of that day with the family discount. */
+  /** `class`: a class attended, at the price of that day. */
   money: { /** paying by card on this page is open */ online: boolean; balanceCents: number; lines: { id: string; studentId: string | null; classId: string | null; kind: 'class' | 'charge' | 'payment'; cents: number; date: string; method: 'cash' | 'e-transfer' | 'other' | 'card' | null; description: string }[] };
 }
 

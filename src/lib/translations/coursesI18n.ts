@@ -64,11 +64,11 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       targetAudience: 'Adultes et jeunes adultes (16+). Cohortes séparées : dimanches pour hommes et jeudis pour femmes. Possibilité de cours particuliers individuels sur demande.',
       introHeadline: "Devenez autonome dans la lecture et l'expression en langue arabe !",
       registerSubtext: "Prêt à apprendre l'arabe par vous-même ? Inscrivez-vous en ligne ou contactez-nous directement par téléphone :",
-      enrollmentNotice: "Paiement à la séance (15 $/séance) — vous ne payez que les cours suivis ! Aucune facturation en cas d'absence. Rabais familial de 10 %.",
+      enrollmentNotice: "Paiement à la séance (15 $/séance) — vous ne payez que les cours suivis ! Aucune facturation en cas d'absence.",
       longDescription: [
         "Avez-vous toujours voulu lire et comprendre l'arabe par vous-même sans dépendre de personne ? Le programme d'arabe pour non-arabophones de l'Académie de l'Avenir Souriant a été spécialement conçu pour amener les adultes et adolescents (16 ans et plus) de zéro à une lecture fluide et assurée des textes arabes, du Coran et des écrits classiques.",
         "Guidé par des enseignants chevronnés, dont Bashar Mashnouk — reconnu pour sa méthode pédagogique simple, vivante et structurée —, ce cours élimine toute ambiguïté et décompose la phonétique arabe, la calligraphie des lettres, les voyelles (Harakat) et la formation des mots en étapes progressives et accessibles.",
-        "Les séances sont organisées en groupes dédiés : les dimanches pour les hommes et les jeudis pour les femmes dans notre centre de Saint-Laurent (1325 Rue Cartier, Montréal). Les frais sont de seulement 15 $ par séance (ou 150 $ pour 10 séances) avec une formule flexible à la carte : vous ne payez que les séances auxquelles vous participez, sans aucuns frais en cas d'absence ! Un rabais de 10 % s'applique aux membres d'une même famille."
+        "Les séances sont organisées en groupes dédiés : les dimanches pour les hommes et les jeudis pour les femmes dans notre centre de Saint-Laurent (1325 Rue Cartier, Montréal). Les frais sont de seulement 15 $ par séance (ou 150 $ pour 10 séances) avec une formule flexible à la carte : vous ne payez que les séances auxquelles vous participez, sans aucuns frais en cas d'absence !"
       ],
       programDescription: [
         "Grâce à un enseignement méthodique, vous maîtriserez les formes des lettres (isolées et attachées), les voyelles brèves et longues (Fatha, Damma, Kasra, Soukoun, Chaddah, Tanween), les transitions phonétiques et la liaison fluide des mots en arabe standard moderne et en calligraphie classique.",
@@ -77,7 +77,6 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       programDetails: [
         { label: 'Tarif', value: '15 $/séance (150 $ pour 10 séances)' },
         { label: 'Mode de paiement', value: 'À la séance — payez uniquement si présent (aucune charge si absent)' },
-        { label: 'Rabais familial', value: '10 % de réduction pour les membres d’une même famille' },
         { label: 'Horaire (Hommes)', value: 'Dimanches de 18h00 à 20h00' },
         { label: 'Horaire (Femmes)', value: 'Jeudis de 18h00 à 20h00' },
         { label: 'Public cible', value: 'Adultes et adolescents (16+) — Groupes hommes et femmes séparés' },
@@ -96,7 +95,7 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
         'Acquisition des formules usuelles et du vocabulaire de la vie courante',
         'Groupes séparés : dimanches pour les hommes, jeudis pour les femmes',
         'Formule flexible à la séance (15 $/séance) — aucun frais en cas d’absence',
-        'Rabais familial de 10 % et cours particuliers sur demande'
+        'Cours particuliers sur demande'
       ]
     },
     ar: {
@@ -120,11 +119,11 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       targetAudience: 'الكبار والشباب (16 سنة فأكثر). مجموعات منفصلة: الأحد للرجال والخميس للنساء. تتوفر أيضاً دروس فردية خاصة.',
       introHeadline: 'انطلق في مسيرتك لإتقان القراءة والمحادثة بالعربية بكل ثقة!',
       registerSubtext: 'هل أنت مستعد لتعلم قراءة العربية بمفردك؟ سجل الآن عبر الموقع أو اتصل بنا مباشرة:',
-      enrollmentNotice: 'الدفع لكل جلسة (15 دولاراً للجلسة) — لا تدفع إلا عند الحضور، ولا تُحتسب أي رسوم عند الغياب! خصم 10% للإخوة والعائلات.',
+      enrollmentNotice: 'الدفع لكل جلسة (15 دولاراً للجلسة) — لا تدفع إلا عند الحضور، ولا تُحتسب أي رسوم عند الغياب!',
       longDescription: [
         'هل تمنيت دائماً أن تقرأ وتفهم اللغة العربية بمفردك دون الحاجة للاستعانة بأحد؟ صُمم برنامج "العربية لغير الناطقين بها" في أكاديمية المستقبل الباسم خصيصاً ليأخذ المتعلمين من الكبار واليافعين (16 سنة فما فوق) من نقطة الصفر وحتى قراءة النصوص العربية وآيات القرآن الكريم بوضوح وطلاقة وثقة تامة.',
         'بقيادة نخبة من أساتذة اللغة العربية المتمرسين وفي مقدمتهم الأستاذ بشار مشنوك — المشهود له بأسلوب تدريسي ميسر وممنهج وشديد الوضوح — تزول كل الصعوبات ويتم تبسيط مخارج الحروف، وأشكالها، والحركات الإعرابية، وتركيب الكلمات عبر خطوات عملية وتطبيقية سهلة.',
-        'تُنظم الفصول في مجموعات مستقلة: أيام الأحد للرجال وأيام الخميس للنساء في مركزنا بسان لوران (1325 Rue Cartier، مونتريال). الرسوم محددة بمرونة بـ 15 دولاراً للجلسة (أو 150 دولاراً لباقة 10 جلسات)، بنظام الدفع حسب الحضور الفعلي: تدفع فقط مقابل الجلسات التي تحضرها، ولا تُفرض أي رسوم عند الغياب! كما يتاح خصم 10% لأفراد العائلة.'
+        'تُنظم الفصول في مجموعات مستقلة: أيام الأحد للرجال وأيام الخميس للنساء في مركزنا بسان لوران (1325 Rue Cartier، مونتريال). الرسوم محددة بمرونة بـ 15 دولاراً للجلسة (أو 150 دولاراً لباقة 10 جلسات)، بنظام الدفع حسب الحضور الفعلي: تدفع فقط مقابل الجلسات التي تحضرها، ولا تُفرض أي رسوم عند الغياب!'
       ],
       programDescription: [
         'من خلال التدريب المنهجي المنظم، ستتقن أشكال الحروف منفصلة ومتصلة، والحركات (الفتحة، الضمة، الكسرة، السكون، الشدة، والتنوين)، والانتقالات الصوتية، ووصل الكلمات بسلاسة في اللغة العربية الفصحى والرسم العثماني.',
@@ -133,7 +132,6 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       programDetails: [
         { label: 'الرسوم', value: '15 دولاراً للجلسة (150$ لـ 10 جلسات)' },
         { label: 'نظام السداد', value: 'الدفع للجلسة فقط — لا تدفع في حال الغياب' },
-        { label: 'الخصم العائلي', value: 'خصم 10% لأفراد العائلة' },
         { label: 'مواعيد الرجال', value: 'الأحد: 6:00 مساءً – 8:00 مساءً' },
         { label: 'مواعيد النساء', value: 'الخميس: 6:00 مساءً – 8:00 مساءً' },
         { label: 'الفئة المستهدفة', value: 'الكبار واليافعون (16 سنة فما فوق) — فصول منفصلة' },
@@ -151,7 +149,7 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
         'اكتساب المفردات الأساسية والتراكيب اللغوية للمحادثة اليومية',
         'جلسات منفصلة: الأحد للرجال والخميس للنساء',
         'مرونة الدفع لكل جلسة (15 دولاراً للجلسة) — لا رسوم عند الغياب',
-        'خصم عائلي 10% وخيارات الدروس الخاصة المباشرة'
+        'خيارات الدروس الخاصة المباشرة'
       ]
     }
   },
@@ -181,11 +179,11 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       targetAudience: 'Conçu pour les jeunes apprenants répartis en 4 niveaux adaptés (Débutant, Intermédiaire, Perfectionnement des compétences).',
       introHeadline: "Transformez l'apprentissage de votre enfant grâce à un arabe vivant et interactif",
       registerSubtext: 'Prêt à réserver la place de votre enfant ou des questions sur notre formule à la séance ? Contactez-nous dès aujourd’hui :',
-      enrollmentNotice: "Rabais de 10 % pour les fratries ! Paiement à la séance (15 $/séance) — les absences ne sont jamais facturées.",
+      enrollmentNotice: "Paiement à la séance (15 $/séance) — les absences ne sont jamais facturées.",
       longDescription: [
         "Vous recherchez un programme d'arabe enrichissant, motivant et joyeux pour votre enfant à Montréal ? L'Académie de l'Avenir Souriant est ravie d'offrir ses cours d'arabe pour non-arabophones au sein de son centre moderne situé au 1325 Rue Cartier à Saint-Laurent.",
         "Notre programme est spécialement conçu pour connecter les jeunes avec la langue arabe dans un environnement chaleureux, bienveillant et sans pression. Loin de la mémorisation passive et répétitive, notre pédagogie combine phonétique interactive, contes illustrés, jeux ludo-éducatifs et dialogues de groupe pour faire de l'arabe la matière préférée de votre enfant.",
-        "Nous offrons une flexibilité totale aux familles : le tarif n'est que de 15 $ par séance (ou 150 $ pour un forfait de 10 séances). Vous payez à la séance, ce qui signifie que vous ne payez que pour les journées où votre enfant est présent — en cas d'absence, aucun frais n'est facturé ! De plus, nous offrons un rabais additionnel de 10 % pour les frères et sœurs."
+        "Nous offrons une flexibilité totale aux familles : le tarif n'est que de 15 $ par séance (ou 150 $ pour un forfait de 10 séances). Vous payez à la séance, ce qui signifie que vous ne payez que pour les journées où votre enfant est présent — en cas d'absence, aucun frais n'est facturé !"
       ],
       programDescription: [
         "Notre formation est structurée en quatre cohortes ciblées par âge et niveau afin que chaque élève progresse à son rythme. Que votre enfant découvre l'alphabet pour la toute première fois ou souhaite perfectionner sa lecture et son expression orale, nos enseignants certifiés offrent un accompagnement attentif et personnalisé.",
@@ -216,7 +214,6 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       programDetails: [
         { label: 'Tarif', value: '15 $/séance (150 $ pour 10 séances)' },
         { label: 'Mode de paiement', value: 'Paiement à la séance — payez uniquement si présent (aucune charge si absent)' },
-        { label: 'Rabais fratrie', value: '10 % de réduction pour les frères et sœurs' },
         { label: 'Groupes d’âge', value: '6–8 ans, 8–12 ans, 8–14 ans et 12–14 ans' },
         { label: 'Options d’horaire', value: 'Lun–Ven 8h00 – 16h00 / Vendredis 7h30 – 18h00' },
         { label: 'Lieu', value: '1325 Rue Cartier, Saint-Laurent, QC H4L 2N6' },
@@ -234,7 +231,6 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
         'Activités enrichissantes : robotique, motricité et projets créatifs',
         '4 cohortes par groupe d’âge et niveau de compétences',
         'Formule flexible à la séance (15 $/séance)',
-        'Rabais de 10 % pour les frères et sœurs'
       ]
     },
     ar: {
@@ -258,11 +254,11 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       targetAudience: 'برامج مصممة خصيصاً لمختلف المستويات، مقسمة إلى 4 فئات عمرية ومستويات مهارية دقيقة.',
       introHeadline: 'اجعل تعلم طفلك للغة العربية تجربة ممتعة ومحببة لقلبه!',
       registerSubtext: 'هل ترغب بحجز مقعد لطفلك أو لديك استفسار عن نظام الدفع بالحصص؟ تواصل معنا اليوم:',
-      enrollmentNotice: 'خصم 10% للإخوة! الدفع لكل جلسة (15 دولاراً للجلسة) — ولا تدفع أي رسوم عند الغياب.',
+      enrollmentNotice: 'الدفع لكل جلسة (15 دولاراً للجلسة) — ولا تدفع أي رسوم عند الغياب.',
       longDescription: [
         'هل تبحث عن برنامج لغة عربية محفز وممتع لطفلك في مونتريال؟ يسعد أكاديمية المستقبل الباسم أن تقدم دورات اللغة العربية لغير الناطقين بها في مركزها الحديث الكائن في 1325 Rue Cartier بسان لوران.',
         'صُمم برنامجنا خصيصاً لمساعدة الناشئة على التواصل مع اللغة العربية في بيئة دافئة ومشجعة وخالية تماماً من الضغوط. بدلاً من التلقين الجاف والحفظ الرتيب، يجمع منهاجنا بين التدريب الصوتي، والقصص التفاعلية، والأنشطة الإبداعية، والحوار المستمر ليجعل من اللغة العربية المادة المفضلة لطفلك.',
-        'نؤمن بالمرونة الكاملة للعائلات: تبلغ الرسوم 15 دولاراً فقط للجلسة (أو 150 دولاراً لباقة 10 جلسات). يمكنك السداد حسب الحضور الفعلي فقط — ولا تدفع أي رسوم عن الأيام التي يغيب فيها طفلك! إضافة إلى خصم خاص 10% للإخوة والأخوات.'
+        'نؤمن بالمرونة الكاملة للعائلات: تبلغ الرسوم 15 دولاراً فقط للجلسة (أو 150 دولاراً لباقة 10 جلسات). يمكنك السداد حسب الحضور الفعلي فقط — ولا تدفع أي رسوم عن الأيام التي يغيب فيها طفلك!'
       ],
       programDescription: [
         'ينقسم برنامجنا إلى أربعة مستويات مهارية وعمرية دقيقة لضمان تعلم كل طالب بالعمق والسرعة المناسبين له. وسواء كان طفلك يكتشف الحروف للمرة الأولى أو يطمح لصقل مهاراته في القراءة والخطابة، يقدم معلمونا المعتمدون دعماً فردياً متواصلاً.',
@@ -293,7 +289,6 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
       programDetails: [
         { label: 'الرسوم', value: '15 دولاراً للجلسة (150$ لـ 10 جلسات)' },
         { label: 'نظام الدفع', value: 'الدفع للجلسة فقط — لا تدفع في حال الغياب' },
-        { label: 'خصم الإخوة', value: 'خصم 10% للإخوة والأخوات' },
         { label: 'الفئات العمرية', value: '6–8، 8–12، 8–14، 12–14 سنة' },
         { label: 'خيارات المواعيد', value: 'الاثنين–الجمعة 8:00 ص – 4:00 ع / الجمعة 7:30 ص – 6:00 م' },
         { label: 'المقر', value: '1325 Rue Cartier, Saint-Laurent, QC H4L 2N6' },
@@ -311,7 +306,6 @@ const COURSES_OVERRIDES: Record<string, Record<'fr' | 'ar', LocalizedCourseOverr
         'أنشطة إثرائية مرافقة: روبوتات، رياضة، وأشغال يدوية هادفة',
         '4 مجموعات تناسب عمر كل طالب ومستواه المعرفي',
         'مرونة الدفع لكل جلسة (15 دولاراً للجلسة)',
-        'خصم خاص 10% للإخوة في نفس الأسرة'
       ]
     }
   },

@@ -391,7 +391,7 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
     assert.ok(!seen.text.includes('STAFF ONLY'));
     assert.equal((await site('/api/family/student/', { cookie, body: { id: placed.studentId, fullName: 'X', dateOfBirth: '2016-01-01', gender: 'female', isSelf: false } })).data.error, 'ask_centre');
 
-    // A brother joins: 10% less from the next class on. Absent or cancelled costs nothing, and a price change never touches the past.
+    // A brother joins: the price stays the same. Absent or cancelled costs nothing, and a price change never touches the past.
     const owes = async () => (await office.ok('families.get', { id: placed.accountId })).money.balanceCents;
     const brother = (await office.ok('students.save', { accountId: placed.accountId, fullName: 'Adam A' })).id;
     // added without a date of birth: his family completes it, and only then can a course be chosen
@@ -402,7 +402,7 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
     await office.ok('classes.save', { id: classId, priceCents: 2000 });
     assert.equal(await owes(), 14000);
     await teacher.ok('attendance.save', { sessionId: c.sessions[1].id, marks: [{ studentId: placed.studentId, mark: 'present' }] });
-    assert.equal(await owes(), 15800);
+    assert.equal(await owes(), 16000);
     await teacher.ok('sessions.update', { id: c.sessions[1].id, cancelled: true });
     assert.equal(await owes(), 14000);
     await teacher.ok('sessions.update', { id: c.sessions[1].id, cancelled: false });
