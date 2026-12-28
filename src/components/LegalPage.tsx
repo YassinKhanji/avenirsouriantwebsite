@@ -2,8 +2,8 @@
 
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
-import { useLanguage } from '@/contexts/LanguageContext';
-import { PRIVACY_DATE, PRIVACY_PAGE } from '@/lib/translations/privacyPage';
+import { type Language, useLanguage } from '@/contexts/LanguageContext';
+import type { PrivacyPage } from '@/lib/translations/privacyPage';
 
 const REACH = /(administration@avenirsouriant\.com|www\.cai\.gouv\.qc\.ca|\(?514\)? 581-5305|1325 Rue Cartier, Saint-Laurent, Quebec H4L 2N6)/;
 
@@ -17,10 +17,11 @@ function Line({ text }: { text: string }) {
   });
 }
 
-export default function Privacy() {
+/** The privacy page and the terms: the same page around two texts. */
+export default function LegalPage({ text, day }: { text: Record<Language, PrivacyPage>; day: string }) {
   const { language } = useLanguage();
-  const t = PRIVACY_PAGE[language];
-  const date = new Intl.DateTimeFormat({ en: 'en-CA', fr: 'fr-CA', ar: 'ar-u-nu-latn' }[language], { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(PRIVACY_DATE));
+  const t = text[language];
+  const date = new Intl.DateTimeFormat({ en: 'en-CA', fr: 'fr-CA', ar: 'ar-u-nu-latn' }[language], { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(day));
   return (
     <>
       <Header />
@@ -28,7 +29,7 @@ export default function Privacy() {
         <div className="wrap pb-24 pt-14 sm:pt-20">
           <h1 className="display">{t.title}</h1>
           <p className="mt-4 max-w-[44ch] text-lg text-body sm:text-xl">{t.lead}</p>
-          <p className="mt-3 text-muted">{t.updated} <time dateTime={PRIVACY_DATE}>{date}</time></p>
+          <p className="mt-3 text-muted">{t.updated} <time dateTime={day}>{date}</time></p>
           <div className="mt-12 border-t border-line">
             {t.parts.map((p) => (
               <section key={p.h} className="grid gap-x-16 gap-y-3 border-b border-line py-8 sm:py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">

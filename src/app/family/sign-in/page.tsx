@@ -12,6 +12,7 @@ import { FamilyError } from '@/lib/family/types';
 import { FAMILY_WORDS } from '@/lib/family/words';
 import { digits } from '@/lib/typed';
 import { PRIVACY_LINK } from '@/lib/translations/privacyPage';
+import { TERMS_PAGE } from '@/lib/translations/termsPage';
 
 /** Shown only once the centre's own Google keys are set (docs/BACKEND.md). */
 const GOOGLE = process.env.NEXT_PUBLIC_GOOGLE_SIGNIN === 'on';
@@ -60,7 +61,7 @@ export default function SignInPage() {
             <a href="/api/family/google/" className="btn fam-soft w-full gap-3"><GoogleMark />{d.google}</a>
             </>}
             <p className="mt-5 text-center"><small>{d.noPassword}</small></p>
-            <p className="mt-1 text-center"><Link href="/privacy/" className="fam-link">{PRIVACY_LINK[language]}</Link></p>
+            <p className="mt-1 text-center"><Link href="/privacy/" className="fam-link">{PRIVACY_LINK[language]}</Link>{' · '}<Link href="/terms/" className="fam-link">{TERMS_PAGE[language].title}</Link></p>
           </form> : <form noValidate onSubmit={(e) => { e.preventDefault(); void enter(numbers); }}>
             <h1>{d.codeTitle}</h1><p className="mt-2">{d.codeText(email.trim())}</p>
             <label htmlFor="code">{d.code}</label><input ref={box} id="code" className="fam-field fam-code" dir="ltr" inputMode="numeric" autoComplete="one-time-code" maxLength={7} aria-describedby={says ? 'says' : undefined} value={numbers} onChange={(e) => { const n = digits(e.target.value).slice(0, 6); setNumbers(n); setNote(null); if (n.length === 6) void enter(n); }} />{message}
