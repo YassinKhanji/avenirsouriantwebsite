@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { Icon } from '@/components/family/drawings';
-import { asked } from '@/components/staff/AddPanel';
+import { ask } from '@/components/staff/asked';
 import { Pick } from '@/components/staff/parts';
 import { useStaff } from '@/components/staff/StaffArea';
 import type { Language } from '@/contexts/LanguageContext';
@@ -27,7 +27,7 @@ export default function Forms() {
             </li>
           ))}
         </ul>
-        <p className="mt-7">{t.paperBack} <Link href="/sign-ups" onClick={() => { asked.add = true; }} className="fam-link">{t.addSignup}</Link></p>
+        <p className="mt-7">{t.paperBack} <Link href="/sign-ups" onClick={() => ask('signup')} className="fam-link">{t.addSignup}</Link></p>
       </div>
     </div>
   );

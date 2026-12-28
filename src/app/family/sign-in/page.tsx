@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
+import { Dawn } from '@/components/family/Dawn';
 import { LivingLogo } from '@/components/LivingLogo';
 import { GoogleMark } from '@/components/family/drawings';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -49,9 +50,10 @@ export default function SignInPage() {
   const message = says && <p id="says" role="alert" className={note?.good ? 'mt-3 font-medium text-primary' : 'field-error'}>{says}</p>;
   return (
     <div className="fam fam-door">
-      <header className="fam-top"><Link href="/" className="fam-brand"><LivingLogo /><span className="max-w-[6rem]">Avenir Souriant</span></Link><LanguageSwitcher /></header>
+      <header className="fam-top"><Link href="/" className="fam-brand"><LivingLogo /><span className="sr-only">Avenir Souriant</span></Link><LanguageSwitcher /></header>
       <main className="flex-1">
         <div className="fam-page fam-ask">
+          <Dawn day={sent ? 0.5 : 0} />
           {!sent ? <form noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); void ask(); }}>
             <h1>{d.title}</h1><p className="mt-2">{d.text}</p>
             <label htmlFor="email">{d.email}</label><input id="email" className="fam-field" type="email" dir="ltr" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} aria-describedby={says ? 'says' : undefined} value={email} onChange={(e) => setEmail(e.target.value)} />{message}

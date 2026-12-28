@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
-import { Icon, Picture, Sun } from '@/components/family/drawings';
+import { Icon, Sun } from '@/components/family/drawings';
 import { useFamily } from '@/components/family/FamilyArea';
 import { LearnerForm, type Learner } from '@/components/family/LearnerForm';
 import { Panel } from '@/components/family/Panel';
@@ -34,7 +34,7 @@ export default function ChildPage() {
   return (
     <div className="fam-page">
       <Link href="/family" className="fam-back"><Icon name="back" />{t.back}</Link>
-      <div className="fam-head"><div className="flex items-center gap-4"><Picture of={child.picture} large /><div className="min-w-0"><h1><bdi>{child.name}</bdi></h1>{child.age !== null && <small>{t.age(child.age)}</small>}</div></div>{!placed && <button type="button" className="btn fam-soft" onClick={() => setEdit({ id: child.id, me: child.me, name: child.name, born: child.born ?? '', gender: child.gender })}><Icon name="pen" />{t.edit}</button>}</div>
+      <div className="fam-head"><div className="flex items-center gap-4"><div className="min-w-0"><h1><bdi>{child.name}</bdi></h1>{child.age !== null && <small>{t.age(child.age)}</small>}</div></div>{!placed && <button type="button" className="btn fam-soft" onClick={() => setEdit({ id: child.id, me: child.me, name: child.name, born: child.born ?? '', gender: child.gender })}><Icon name="pen" />{t.edit}</button>}</div>
       <div className="fam-grid">
         {(placed || note || last.length > 0) && <div>
           <section className="fam-card">
@@ -43,7 +43,7 @@ export default function ChildPage() {
             {older.length > 0 && <details className="mt-1"><summary className="fam-link">{t.older}</summary>{older.map((n) => <div key={n.id} className="mt-3 border-t border-line pt-3"><p dir="auto">{n.text}</p><small>{own(n.teacher)}{comma}{plainDay(lang, n.day)}</small></div>)}</details>}
           </section>
           <section className="fam-card">
-            <header><h2>{t.attendance}</h2>{last.length > 0 && <strong className="text-ink">{t.attended(last.filter((a) => up(a.mark)).length, last.length)}</strong>}</header>
+            <header><h2>{t.attendance}</h2>{last.length > 0 && <strong className="text-ink">{t.attended(child.attendance.filter((a) => up(a.mark)).length, child.attendance.length)}</strong>}</header>
             {last.length ? <ul className="fam-suns">{last.map((a, i) => <li key={i} data-away={up(a.mark) ? undefined : ''}><Sun up={up(a.mark)} /><b>{t.here[a.mark]}</b>{shortDay(lang, a.day)}</li>)}</ul> : <p className="fam-empty">{t.noAttendance}</p>}
           </section>
         </div>}
@@ -60,7 +60,7 @@ export default function ChildPage() {
             </dl>
             {r.canWithdraw ? <button type="button" className="fam-link mt-2" onClick={() => { setLeaving(r); setSure(true); }}>{t.leave}</button> : r.status === 'placed' && <p className="mt-3 border-t border-line pt-3"><small>{t.askLeave}</small><br /><a href="tel:+15145815305" className="fam-link"><Icon name="phone" /><bdi dir="ltr">(514) 581-5305</bdi></a></p>}
           </section>)}
-          <Link href="/family/register" className={`btn ${courses.length ? 'bg-(--card) text-ink' : 'btn-ink'}`}><Icon name="plus" />{t.register}</Link>
+          <Link href="/family/register" className={`btn ${courses.length ? 'fam-soft' : 'btn-ink'}`}><Icon name="plus" />{t.register}</Link>
         </div>
       </div>
       <Panel open={sure} close={() => setSure(false)} title={leaving ? t.leaveAsk(child.me ? t.you : firstName(child.name), courseName(leaving.courseId, lang, leaving.title)) : ''}>

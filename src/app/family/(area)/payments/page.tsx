@@ -25,7 +25,7 @@ export default function PaymentsPage() {
         <div>
           <section className="fam-deep">
             {balance === 0 ? <h2 className="fam-sum fam-sum-word">{t.nothing}</h2> : <><small>{balance > 0 ? t.toPay : t.advance}</small><p className="fam-sum">{money(lang, Math.abs(balance))}</p></>}
-            <p className="mt-2 text-[#dcebe5]">{balance > 0 ? (online ? t.howOnline : t.how) : balance < 0 ? t.advanceText : counted.length ? t.nothingText : t.noCounted}</p>
+            <p className="mt-2">{balance > 0 ? (online ? t.howOnline : t.how) : balance < 0 ? t.advanceText : counted.length ? t.nothingText : t.noCounted}</p>
             {online && balance > 0 && <button type="button" className="btn btn-sun mt-4 w-full sm:w-auto" disabled={going} onClick={pay}>{going ? t.paying : t.payNow}</button>}
           </section>
         </div>

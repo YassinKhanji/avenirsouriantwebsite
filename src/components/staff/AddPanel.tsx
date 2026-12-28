@@ -14,8 +14,6 @@ const NAMES: [Language, string][] = [['fr', 'Français'], ['en', 'English'], ['a
 const OTHER = 'other', COURSES = FALL_2026_COURSES.filter((c) => c.isActive);
 const START = { self: 'child' as 'child' | 'self', contact: '', phone: '', email: '', language: 'fr' as Language, relation: '', relationOther: '', student: '', born: '', gender: null as 'female' | 'male' | null, grade: '', course: '', courseOther: '', pay: null as 'Cash' | 'e-Transfer' | 'other' | null, payOther: '' };
 
-/** The Forms page asks for this panel, then opens the list: it is asked for once, so going back does not open it again. */
-export const asked = { add: false };
 
 /** Types in a registration that came on paper: the same questions in the same order as the sheet. */
 export function AddPanel({ open, close, made }: { open: boolean; close: () => void; made: (id: string) => void }) {
