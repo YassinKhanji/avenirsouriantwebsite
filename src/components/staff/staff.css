@@ -50,3 +50,4 @@
 .staff-bars b { z-index: 1; align-self: end; padding-bottom: 0.2rem; font-size: 0.95rem; font-weight: 600; white-space: nowrap; color: var(--color-ink); opacity: 0; transition: opacity 0.15s; } .staff-bars li:is(:last-child, :hover, :focus-visible) b { opacity: 1; } .staff-bars li:not(:last-child):is(:hover, :focus-visible) i { background: var(--edge); } .staff-bars:has(li:not(:last-child):is(:hover, :focus-visible)) li:last-child b { opacity: 0; }
 .fam-filled .staff-fill { flex: 0 1 9rem; min-width: 5rem; }
 @media (min-width: 60rem) { .staff-classes:not(#_) { grid-template-columns: 1fr 1fr; column-gap: 4rem; border-top: 0; } .staff-classes a { border-top: 0; } }
+@media (hover: hover) { .staff-classes a:hover:not(#_) { background: var(--soft); box-shadow: -0.8rem 0 0 var(--soft), 0.8rem 0 0 var(--soft); } }
