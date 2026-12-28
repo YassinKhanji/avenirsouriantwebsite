@@ -614,7 +614,7 @@ test('browser rules: every public page works under them, and nothing can be sent
   const { cookie } = await family('rules@test.ca'), context = await browser.newContext(), seen = [];
   const [name, value] = cookie.split(/=(.*)/s);
   await context.addCookies([{ name, value: value.split(';')[0], url: process.env.SITE_URL }]);
-  const paths = ['/', '/register/', '/privacy/', '/learn-arabic/', '/family/', '/family/register/', '/family/schedule/', '/family/payments/', '/family/account/', '/family/sign-in/'];
+  const paths = ['/', '/register/', '/privacy/', '/terms/', '/learn-arabic/', '/family/', '/family/register/', '/family/schedule/', '/family/payments/', '/family/account/', '/family/sign-in/'];
   await Promise.all(paths.map(async (path) => seen.push(...(await refused(context, process.env.SITE_URL + path)))));
   assert.deepEqual(seen, []);
   const page = await context.newPage();

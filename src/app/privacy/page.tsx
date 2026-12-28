@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Privacy from './Privacy';
+import LegalPage from '@/components/LegalPage';
+import { PRIVACY_DATE, PRIVACY_PAGE } from '@/lib/translations/privacyPage';
 
 export const metadata: Metadata = {
   title: 'Privacy | Avenir Souriant',
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <Privacy />;
+  return <LegalPage text={PRIVACY_PAGE} day={PRIVACY_DATE} />;
 }
