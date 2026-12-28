@@ -2,85 +2,79 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { Icon, Sun } from '@/components/family/drawings';
-import { Panel } from '@/components/family/Panel';
-import { asked } from '@/components/staff/AddPanel';
-import { MoneyPanel } from '@/components/staff/FamilyPanels';
-import { MessagePanel } from '@/components/staff/MessagePanel';
-import { comma, Face, Find, fullDay, hour, moment, usePanel, Waiting } from '@/components/staff/parts';
+import { Icon } from '@/components/family/drawings';
+import { ask } from '@/components/staff/asked';
+import { Bars, comma, fullDay, hour, Waiting } from '@/components/staff/parts';
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { courseName } from '@/lib/family/courses';
 import { nowHere, todayHere } from '@/lib/family/view';
-import { capital, money, shortDay, weekday } from '@/lib/family/words';
+import { capital, money, monthName, shortDay, weekday } from '@/lib/family/words';
 
 const FEW = 4;
 
-/** What waits for an answer, by name; then the day in order. */
-export default function Today() {
-  const { t, lang, office } = useStaff(), d = useRead('overview'), today = todayHere(), now = nowHere(), c = comma(lang), router = useRouter();
-  const signups = useRead('registrations.list', {}, office), met = useRead('meetings.list', { from: new Date(Date.parse(today) - 14 * 864e5).toISOString().slice(0, 10), to: today }, office), classes = useRead('classes.list', {}, !office);
-  const panel = usePanel<{ what: 'message' } | { what: 'who' } | { what: 'pay'; id: string; name: string; owed: number }>(), last = panel.last, on = !!panel.now;
-  const head = <div className="fam-head"><h1>{fullDay(lang, today)}</h1></div>;
-  if (!d || (office && (!signups || !met))) return <div className="fam-page">{head}<Waiting /></div>;
+/** The centre on one page: its figures, who waits for an answer, what comes next. A new centre sees how to begin instead. */
+export default function Overview() {
+  const { t, lang, office, me } = useStaff(), d = useRead('overview'), today = todayHere(), now = nowHere(), c = comma(lang), router = useRouter();
+  const signups = useRead('registrations.list', {}, office), classes = useRead('classes.list');
+  const met = useRead('meetings.list', { from: new Date(Date.parse(today) - 14 * 864e5).toISOString().slice(0, 10), to: today }, office);
+  const head = <div className="fam-head"><h1>{t.overview}</h1><p>{fullDay(lang, today)}</p></div>;
+  if (!d || !classes || (office && (!signups || !met))) return <div className="fam-page">{head}<Waiting /></div>;
+
   const missing = [...d.sessionsToday.filter((s) => !s.cancelled && s.enrolled > 0 && !s.marked && `${today}T${s.starts}` <= now), ...d.attendanceMissing.filter((s) => !s.marked)];
-  const fresh = (signups ?? []).filter((r) => r.status === 'new'), gone = (met ?? []).filter((m) => m.status === 'booked' && `${m.date}T${m.time}` < now);
-  const later = d.meetings.filter((m) => m.date > today), link = (s: { id: string; classId: string }) => `/classes/${s.classId}?day=${s.id}`;
-  const plan = [...d.sessionsToday.map((s) => ({ at: s.starts, s, m: null })), ...d.meetings.filter((m) => m.date === today).map((m) => ({ at: m.time, s: null, m }))].sort((a, b) => a.at.localeCompare(b.at));
-  const rest = (n: number, href: string) => n > FEW && <li><Link href={href} className="staff-rest">{t.seeAll}{c}{n}</Link></li>;
+  const fresh = (signups ?? []).filter((r) => r.status === 'new'), gone = (met ?? []).filter((m) => m.status === 'booked' && `${m.date}T${m.time}` < now), waits = missing.length + fresh.length + gone.length;
+  const soon = new Date(Date.parse(today) + 864e5).toISOString().slice(0, 10), day = (x: string) => (x === today ? t.today : x === soon ? t.tomorrow : `${capital(weekday(lang, x, 'long'))} ${shortDay(lang, x)}`);
+  const next = [
+    ...d.next.filter((s) => `${s.date}T${s.ends}` > now).map((s) => ({ key: s.id, at: s.date + s.starts, to: `/classes/${s.classId}?day=${s.id}`, name: s.title, more: [day(s.date), hour(lang, s.starts), s.room && `${t.room} ${s.room}`] })),
+    ...d.meetings.filter((m) => `${m.date}T${m.time}` > now).map((m) => ({ key: m.id, at: m.date + m.time, to: `/meetings?day=${m.date}`, name: m.contactName, more: [t.meetShort, day(m.date), hour(lang, m.time)] })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
+  const open = classes.filter((k) => k.active), k = d.counts, month = t.inMonth(monthName(lang, today));
+  const rest = (n: number, to: string) => n > FEW && <li><Link href={to} className="staff-rest">{t.seeAll}{c}{n}</Link></li>;
+  const begin = (what: Parameters<typeof ask>[0], to: string) => { ask(what); router.push(to); };
+
   return (
     <div className="fam-page">
       {head}
-      {office && <div className="staff-add" role="group" aria-label={t.shortcuts}>
-        <button type="button" onClick={() => { asked.add = true; router.push('/sign-ups'); }}><Icon name="signups" />{t.signupShort}</button>
-        <button type="button" onClick={() => panel.show({ what: 'who' })}><Icon name="payments" />{t.payShort}</button>
-        <button type="button" onClick={() => router.push('/meetings')}><Icon name="schedule" />{t.meetShort}</button>
-        <button type="button" onClick={() => panel.show({ what: 'message' })}><Icon name="send" />{t.messageShort}</button>
-      </div>}
-      <div className="fam-grid">
+      {k && <dl className="fam-figures">
+        <Figure name={t.learners} to="/families" more={t.inClasses(k.classes)}>{k.students}</Figure>
+        <Figure name={t.tAttendance} to="/classes" more={k.marked ? month : t.notYet}>{k.marked ? `${Math.round((k.here / k.marked) * 100)}${lang === 'fr' ? "\u00a0" : ""}%` : '–'}</Figure>
+        <Figure name={t.received} to="/families" more={month}>{money(lang, (d.received.at(-1)?.cents ?? 0) / 100)}</Figure>
+        <Figure name={t.toCollect} to="/families?owes" more={t.fromFamilies(k.owing)}>{money(lang, k.owedCents / 100)}</Figure>
+      </dl>}
+      {office && !open.length && !waits ? <section className="fam-start">
+        <h2>{t.startTitle}</h2>
+        <ol>
+          <li><div><b>{t.step1}</b><small>{t.step1Text}</small></div><button type="button" className="btn btn-ink" onClick={() => begin('class', '/classes')}>{t.newClass}</button></li>
+          {me.role === 'owner' && <li><div><b>{t.step2}</b><small>{t.step2Text}</small></div><button type="button" className="btn fam-soft" onClick={() => begin('invite', '/more/team')}>{t.inviteDo}</button></li>}
+          <li><div><b>{t.step3}</b><small>{t.step3Text}</small></div><button type="button" className="btn fam-soft" onClick={() => begin('family', '/families')}>{t.newFamily}</button></li>
+        </ol>
+      </section> : <div className="fam-grid fam-over">
         <div>
           <section className="fam-card">
-            <header><h2>{t.toDo}</h2>{missing.length + fresh.length + gone.length > 0 && <i className="fam-count">{missing.length + fresh.length + gone.length}</i>}</header>
-            {missing.length + fresh.length + gone.length ? <ul className="fam-rows">
-              {missing.slice(0, FEW).map((s) => <li key={s.id}><Link href={link(s)}><span className="staff-mark" data-is="class"><Icon name="check" /></span><span><b><bdi>{s.title}</bdi></b><small>{t.toTake}{c}{s.date === today ? t.todayShort : `${weekday(lang, s.date)} ${shortDay(lang, s.date)}`}</small></span><Icon name="next" /></Link></li>)}{rest(missing.length, '/classes')}
-              {fresh.slice(0, FEW).map((r) => <li key={r.id}><Link href={`/sign-ups/${r.id}`}><Face id={r.studentId ?? r.id} /><span><b><bdi>{r.studentName ?? r.contactName}</bdi></b><small>{t.signupShort}{c}{courseName(r.courseId, lang, r.courseTitle)}</small><small>{moment(lang, r.createdAt)}</small></span><Icon name="next" /></Link></li>)}{rest(fresh.length, '/sign-ups')}
-              {gone.length > 0 && <li><Link href="/meetings"><span className="staff-mark"><Icon name="meetings" /></span><span><b>{t.cameAsk}</b><small><bdi>{gone.slice(0, 3).map((m) => m.contactName).join(c)}</bdi></small></span><Icon name="next" /></Link></li>}
-            </ul> : <p className="staff-calm"><Sun up />{t.allDone}</p>}
+            <header><h2>{t.waitsForYou}</h2>{waits > 0 && <i className="fam-count">{waits}</i>}</header>
+            {waits ? <ul className="fam-rows">
+              {missing.slice(0, FEW).map((s) => <li key={s.id}><Link href={`/classes/${s.classId}?day=${s.id}`}><span><b><bdi>{s.title}</bdi></b><small>{t.toTake}{c}{day(s.date)}</small></span><Icon name="next" /></Link></li>)}{rest(missing.length, '/classes')}
+              {fresh.slice(0, FEW).map((r) => <li key={r.id}><Link href={`/sign-ups/${r.id}`}><span><b><bdi>{r.studentName ?? r.contactName}</bdi></b><small>{t.signupShort}{c}{courseName(r.courseId, lang, r.courseTitle)}</small></span><Icon name="next" /></Link></li>)}{rest(fresh.length, '/sign-ups')}
+              {gone.length > 0 && <li><Link href="/meetings"><span><b>{t.cameAsk}</b><small><bdi>{gone.slice(0, 3).map((m) => m.contactName).join(c)}</bdi></small></span><Icon name="next" /></Link></li>}
+            </ul> : <p className="fam-empty">{t.allDone}</p>}
           </section>
           <section className="fam-card">
-            <header><h2>{t.today}</h2></header>
-            {plan.length ? <ol className="staff-plan">{plan.map(({ at, s, m }) => <li key={(s ?? m)!.id} data-past={(s ? s.ends : at) < now.slice(11) || undefined}><b>{hour(lang, at)}</b>{s
-              ? <Link href={link(s)}><span><strong data-off={s.cancelled || undefined}><bdi>{s.title}</bdi></strong><small>{[s.room && `${t.room} ${s.room}`, s.cancelled && s.note].filter(Boolean).join(c)}{s.teacher && <>{s.room && c}<bdi>{s.teacher}</bdi></>}</small></span>{s.cancelled ? <em className="fam-tag" data-is="declined">{t.cancelled}</em> : s.marked > 0 && <em className="fam-tag" data-is="placed"><Icon name="check" /><span className="sr-only">{t.done}</span></em>}</Link>
-              : <Link href="/meetings" data-meeting><span><strong><bdi>{m!.contactName}</bdi></strong><small>{t.meetShort}{c}{t.how3[m!.kind === 'in-person' ? 'centre' : m!.virtualOption === 'phone' ? 'phone' : 'video']}</small></span></Link>}</li>)}</ol> : <p className="fam-empty">{t.noClassToday}</p>}
+            <header><h2>{t.comesNext}</h2></header>
+            {next.length ? <ul className="fam-rows">{next.slice(0, 5).map((x) => <li key={x.key}><Link href={x.to}><span><b><bdi>{x.name}</bdi></b><small>{x.more.filter(Boolean).join(c)}</small></span></Link></li>)}</ul> : <p className="fam-empty">{t.nothingNext}</p>}
           </section>
         </div>
         <div>
-          {d.counts && <div className="fam-pair">
-            <Link href="/classes" className="fam-tile"><Icon name="families" /><small>{t.learners}</small><strong>{d.counts.students}</strong></Link>
-            <Link href="/families?owes" className="fam-tile"><Icon name="payments" /><small>{t.toCollect}</small><strong>{money(lang, d.counts.owedCents / 100)}</strong></Link>
-          </div>}
           {office && <section className="fam-card">
-            <header><h2>{t.comingMeetings}</h2><Link href="/meetings" className="fam-link">{t.seeAll}</Link></header>
-            {later.length ? <ul className="fam-rows">{later.slice(0, 5).map((m) => <li key={m.id}><Link href={`/meetings?day=${m.date}`}><span><b><bdi>{m.contactName}</bdi></b><small>{capital(weekday(lang, m.date))} {shortDay(lang, m.date)}{c}{hour(lang, m.time)}</small></span><Icon name="next" /></Link></li>)}</ul> : <p className="fam-empty">{t.noMeetings}</p>}
+            <header><h2>{t.moneyIn}</h2></header>
+            <Bars of={d.received.map((m) => ({ key: m.month, name: capital(monthName(lang, m.month)), short: capital(new Intl.DateTimeFormat(lang === 'ar' ? 'ar' : lang + '-CA', { month: lang === 'ar' ? 'long' : 'short', timeZone: 'UTC' }).format(new Date(m.month + '-15')).replace('.', '')), value: m.cents, says: money(lang, m.cents / 100) }))} label={t.moneyIn} />
           </section>}
-          {!office && !!classes?.length && <section className="fam-card"><header><h2>{t.classes}</h2></header><ul className="fam-rows">{classes.map((k) => <li key={k.id}><Link href={`/classes/${k.id}`}><span><b><bdi>{k.title}</bdi></b><small>{t.places(k.enrolled, k.capacity)}</small></span><Icon name="next" /></Link></li>)}</ul></section>}
+          {open.length > 0 && <section className="fam-card">
+            <header><h2>{office ? t.placesTaken : t.classes}</h2><Link href="/classes" className="fam-link">{t.seeAll}</Link></header>
+            <ul className="fam-rows">{open.slice(0, 5).map((x) => <li key={x.id}><Link href={`/classes/${x.id}`} className="fam-filled"><span><b><bdi>{x.title}</bdi></b><small>{t.places(x.enrolled, x.capacity)}</small></span>{x.capacity && <i className="staff-fill" aria-hidden><i style={{ width: `${Math.min(100, (x.enrolled / x.capacity) * 100)}%` }} /></i>}</Link></li>)}</ul>
+          </section>}
         </div>
-      </div>
-      {last?.what === 'message' && <MessagePanel key={panel.key} open={on} close={panel.hide} />}
-      {last?.what === 'who' && <WhoPays key={panel.key} open={on} close={panel.hide} pick={(f) => panel.show({ what: 'pay', ...f })} />}
-      {last?.what === 'pay' && <MoneyPanel key={panel.key} family={last.id} name={last.name} kind="payment" owed={last.owed} open={on} close={panel.hide} />}
+      </div>}
     </div>
   );
 }
 
-/** Those who owe come first; the next panel already holds the amount. */
-function WhoPays({ open, close, pick }: { open: boolean; close: () => void; pick: (f: { id: string; name: string; owed: number }) => void }) {
-  const { t, lang } = useStaff(), list = useRead('families.list', {}, open), [word, setWord] = useState(''), w = word.trim().toLowerCase();
-  const hits = (list ?? []).filter((f) => !w || [f.name, f.email, f.phone, ...f.students].join(' ').toLowerCase().includes(w)).sort((a, b) => b.balanceCents - a.balanceCents).slice(0, 8);
-  return (
-    <Panel open={open} close={close} title={t.payFrom}>
-      <Find label={t.findFamily} value={word} change={setWord} />
-      {!list ? <Waiting /> : hits.length ? <ul className="fam-rows mt-1">{hits.map((f) => <li key={f.id}><button type="button" onClick={() => pick({ id: f.id, name: f.name || f.email, owed: f.balanceCents / 100 })}><span><b><bdi>{f.name || f.email}</bdi></b><small><bdi>{f.students.join(', ')}</bdi></small></span>{f.balanceCents > 0 && <strong>{money(lang, f.balanceCents / 100)}</strong>}<Icon name="next" /></button></li>)}</ul> : <p className="fam-empty">{t.nobody}</p>}
-    </Panel>
-  );
-}
+const Figure = ({ name, to, more, children }: { name: string; to: string; more: string; children: React.ReactNode }) => <div><dt>{name}</dt><dd><Link href={to}>{children}</Link><small>{more}</small></dd></div>;

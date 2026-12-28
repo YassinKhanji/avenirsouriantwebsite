@@ -3,12 +3,14 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Icon } from '@/components/family/drawings';
+import { useAsked } from '@/components/staff/asked';
 import { ClassPanel } from '@/components/staff/ClassPanel';
 import { comma, usePanel, Waiting } from '@/components/staff/parts';
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 
 export default function Classes() {
   const { t, lang, office } = useStaff(), list = useRead('classes.list'), router = useRouter(), making = usePanel<true>(), c = comma(lang);
+  useAsked('class', () => making.show(true));
   return (
     <div className="fam-page">
       <div className="fam-head"><h1>{t.classes}</h1>{office && <button type="button" className="btn btn-ink" onClick={() => making.show(true)}><Icon name="plus" />{t.newClass}</button>}</div>

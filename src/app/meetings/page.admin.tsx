@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { Icon } from '@/components/family/drawings';
 import { Panel } from '@/components/family/Panel';
-import { comma, Days, Face, Find, FormPanel, fullDay, hour, Pick, Reach, useAct, usePanel, Waiting } from '@/components/staff/parts';
+import { comma, Days, Find, FormPanel, fullDay, hour, Pick, Reach, useAct, usePanel, Waiting } from '@/components/staff/parts';
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { admin } from '@/lib/adminClient';
 import { CAPACITY_PER_SLOT, generateBaseSlots } from '@/lib/appointmentSlots';
@@ -35,7 +35,7 @@ export default function Meetings() {
           <section className="fam-card">
             <Days label={t.whichDay} value={day} change={setChosen} days={days.map((d) => { const n = booked.filter((m) => m.date === d).length; return { key: d, day: d, todo: n > 0, more: n ? c + n : '' }; })} />
             <header className="staff-when"><h2>{fullDay(lang, day)}</h2></header>
-            {!moving && (coming.length ? <ul className="fam-rows" aria-label={t.bookedList}>{coming.map((m) => <li key={m.id}><button type="button" onClick={() => panel.show({ m })}><Face id={m.accountId} /><span><b><bdi>{m.contactName}</bdi></b><small>{t.how3[howOf(m)]}</small></span><strong>{hour(lang, m.time)}</strong><Icon name="next" /></button></li>)}</ul> : <p className="fam-empty">{t.nobodyBooked}</p>)}
+            {!moving && (coming.length ? <ul className="fam-rows" aria-label={t.bookedList}>{coming.map((m) => <li key={m.id}><button type="button" onClick={() => panel.show({ m })}><span><b><bdi>{m.contactName}</bdi></b><small>{t.how3[howOf(m)]}</small></span><strong>{hour(lang, m.time)}</strong><Icon name="next" /></button></li>)}</ul> : <p className="fam-empty">{t.nobodyBooked}</p>)}
           </section>
         </div>
         <section className="fam-card">

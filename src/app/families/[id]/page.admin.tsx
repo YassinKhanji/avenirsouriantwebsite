@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Icon } from '@/components/family/drawings';
 import { FamilyPanel, LearnerPanel, MoneyPanel, PutPanel } from '@/components/staff/FamilyPanels';
-import { comma, Face, moment, Reach, useAct, usePanel, Waiting } from '@/components/staff/parts';
+import { comma, moment, Reach, useAct, usePanel, Waiting } from '@/components/staff/parts';
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { admin } from '@/lib/adminClient';
 import { calculateAge } from '@/lib/coursesConfig';
@@ -32,7 +32,7 @@ export default function Family() {
           <section className="fam-card">
             <header><h2>{t.learners}</h2><button type="button" className="fam-link" onClick={() => panel.show({ what: 'add' })}><Icon name="plus" />{t.addLearner}</button></header>
             {f.students.length > 0 && <ul className="fam-rows">{f.students.map((s) => { const age = s.dateOfBirth ? calculateAge(s.dateOfBirth) : null, inside = f.classes.filter((k) => k.studentId === s.id); return (
-              <li key={s.id}><div><Face id={s.id} /><span><b><bdi>{s.fullName}</bdi></b><small>{[age !== null && t.age(age), inside.length ? inside.map((k) => `\u2068${k.title}\u2069`).join(c) : t.noClass].filter(Boolean).join(c).replace(/^./, (x) => x.toUpperCase())}</small><span className="staff-links"><button type="button" className="staff-more" onClick={() => panel.show({ what: 'put', id: s.id })}>{t.putInClass}</button><button type="button" className="staff-more" onClick={() => panel.show({ what: 'learner', id: s.id })}>{t.edit}</button></span></span></div></li>); })}</ul>}
+              <li key={s.id}><div><span><b><bdi>{s.fullName}</bdi></b><small>{[age !== null && t.age(age), inside.length ? inside.map((k) => `\u2068${k.title}\u2069`).join(c) : t.noClass].filter(Boolean).join(c).replace(/^./, (x) => x.toUpperCase())}</small><span className="staff-links"><button type="button" className="staff-more" onClick={() => panel.show({ what: 'put', id: s.id })}>{t.putInClass}</button><button type="button" className="staff-more" onClick={() => panel.show({ what: 'learner', id: s.id })}>{t.edit}</button></span></span></div></li>); })}</ul>}
           </section>
           {waiting.length > 0 && <section className="fam-card"><header><h2>{t.signups}</h2></header><ul className="fam-rows">{waiting.map((r) => <li key={r.id}><Link href={`/sign-ups/${r.id}`}><span><b>{courseName(r.courseId, lang, r.courseTitle)}</b><small><bdi>{r.studentName ?? r.contactName}</bdi></small></span><em className="fam-tag" data-is={r.status}>{t.tag[r.status]}</em><Icon name="next" /></Link></li>)}</ul></section>}
           {f.notes.length > 0 && <section className="fam-card"><header><h2>{t.notes}</h2></header><ul className="staff-notes">{f.notes.slice(0, 10).map((n) => <li key={n.id}><b><bdi>{n.studentName}</bdi></b><p dir="auto">{n.body}</p><small><bdi>{n.author}</bdi>{c}{moment(lang, n.createdAt)}{!n.shared && `${c}${t.teamOnly}`}</small></li>)}</ul></section>}

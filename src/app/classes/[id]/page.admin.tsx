@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Icon } from '@/components/family/drawings';
 import { Panel } from '@/components/family/Panel';
 import { ClassPanel } from '@/components/staff/ClassPanel';
-import { comma, Days, Face, Field, FormPanel, fullDay, hour, moment, Tabs, Tick, useAct, usePanel, Waiting, Writing } from '@/components/staff/parts';
+import { comma, Days, Field, FormPanel, fullDay, hour, moment, Tabs, Tick, useAct, usePanel, Waiting, Writing } from '@/components/staff/parts';
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { admin } from '@/lib/adminClient';
 import { nowHere, todayHere } from '@/lib/family/view';
@@ -43,7 +43,7 @@ export default function ClassPage() {
           {!learners.length ? <p className="fam-empty">{t.noLearners}</p> : s?.cancelled ? <><p className="mt-3"><em className="fam-tag" data-is="declined">{t.cancelled}</em> <bdi>{s.note}</bdi></p><button type="button" className="fam-link" disabled={busy} onClick={() => void back(s)}>{t.bringBack}</button></> : <>
             {s && !saved.size && <p className="staff-tip">{t.startHere}</p>}
             <ul className="fam-rows">{learners.map((x) => { const m = mark(x.id); return (
-              <li key={x.id}><div><Face id={x.id} /><span><b><bdi>{x.fullName}</bdi></b><button type="button" className="staff-more" onClick={() => panel.show({ what: 'learner', id: x.id })}>{m === 'late' || m === 'excused' ? t[m] : t.options}<span className="sr-only"> {x.fullName}</span></button></span>
+              <li key={x.id}><div><span><b><bdi>{x.fullName}</bdi></b><button type="button" className="staff-more" onClick={() => panel.show({ what: 'learner', id: x.id })}>{m === 'late' || m === 'excused' ? t[m] : t.options}<span className="sr-only"> {x.fullName}</span></button></span>
                 {s && <div className="staff-switch" role="group" aria-label={x.fullName}><button type="button" aria-pressed={up(m)} onClick={() => setChanged({ ...changed, [x.id]: 'present' })}>{t.here}</button><button type="button" aria-pressed={!!m && !up(m)} onClick={() => setChanged({ ...changed, [x.id]: 'absent' })}>{t.away}</button></div>}</div></li>); })}</ul>
             {s && <div className="staff-save"><button type="button" className="btn btn-ink" disabled={busy || !dirty} onClick={() => void save()}>{dirty ? t.saveAttendance : t.done}</button></div>}
             {s?.date === today && !saved.size && <button type="button" className="fam-link" onClick={() => panel.show({ what: 'cancel', s })}><Icon name="close" />{t.cancelToday}</button>}

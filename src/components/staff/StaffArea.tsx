@@ -12,6 +12,7 @@ import { STAFF_WORDS, type StaffWords } from '@/lib/staff/words';
 import type { AdminActions } from '@/server/admin/actions';
 import type { Role } from '@/server/admin/auth';
 import { Door, type Session } from './Door';
+import { QuickAdd } from './QuickAdd';
 import { Search } from './Search';
 
 interface Area { me: Session; office: boolean; t: StaffWords; lang: Language; say: (text: string, undo?: () => Promise<unknown>) => void; failed: (e: unknown) => void; lost: (e: unknown, blank: boolean) => void; leave: () => void }
@@ -38,8 +39,8 @@ export function useRead<A extends keyof AdminActions>(action: A, input: Record<s
 const readers = new Set<() => Promise<void>>();
 export const refresh = () => Promise.all([...readers].map((r) => r()));
 
-const PLACES = [['today', '/'], ['signups', '/sign-ups'], ['classes', '/classes'], ['meetings', '/meetings'], ['families', '/families']] as const;
-const FOR: Record<Role, readonly string[]> = { owner: ['today', 'signups', 'classes', 'meetings', 'families'], office: ['today', 'signups', 'classes', 'meetings', 'families'], teacher: ['today', 'classes'] };
+const PLACES = [['overview', '/'], ['signups', '/sign-ups'], ['classes', '/classes'], ['meetings', '/meetings'], ['families', '/families']] as const;
+const FOR: Record<Role, readonly string[]> = { owner: ['overview', 'signups', 'classes', 'meetings', 'families'], office: ['overview', 'signups', 'classes', 'meetings', 'families'], teacher: ['overview', 'classes'] };
 
 export function StaffArea({ children }: { children: ReactNode }) {
   const { language: lang } = useLanguage(), t = STAFF_WORDS[lang], router = useRouter();
@@ -82,28 +83,28 @@ export function StaffArea({ children }: { children: ReactNode }) {
 }
 
 function Frame({ children }: { children: ReactNode }) {
-  const { me, office, t } = useStaff(), path = usePathname().replace(/\/$/, '') || '/', [seeking, setSeeking] = useState(false);
+  const { me, office, t } = useStaff(), path = usePathname().replace(/\/$/, '') || '/', [seeking, setSeeking] = useState(false), [adding, setAdding] = useState(false);
   const fresh = useRead('overview')?.counts?.newRegistrations ?? 0;
-  const part = path === '/' ? 'today' : path.startsWith('/more') ? 'more' : PLACES.find(([, href]) => href !== '/' && path.startsWith(href))?.[0];
+  const part = path === '/' ? 'overview' : path.startsWith('/more') ? 'more' : PLACES.find(([, href]) => href !== '/' && path.startsWith(href))?.[0];
   // "/" or Ctrl K opens the search from any page
   useEffect(() => {
     const key = (e: KeyboardEvent) => { if (document.querySelector('dialog[open]')) return; if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !(e.target as HTMLElement).closest('input, textarea, select'))) { e.preventDefault(); setSeeking(true); } };
     addEventListener('keydown', key); return () => removeEventListener('keydown', key);
   }, []);
-  const links = PLACES.filter(([p]) => FOR[me.role].includes(p)).map(([p, href]) => ({ p, href, now: p === part ? ('page' as const) : undefined, icon: <Icon name={p === 'today' ? 'home' : p} />, count: p === 'signups' && office && fresh > 0 && <i className="fam-count">{fresh}</i> }));
-  const brand = <Link href="/" className="fam-brand"><LivingLogo /><span className="max-w-[6rem]">Avenir Souriant</span></Link>, on = part === 'more' ? ('page' as const) : undefined;
+  const links = PLACES.filter(([p]) => FOR[me.role].includes(p)).map(([p, href]) => ({ p, href, now: p === part ? ('page' as const) : undefined, icon: <Icon name={p === 'overview' ? 'home' : p} />, count: p === 'signups' && office && fresh > 0 && <i className="fam-count">{fresh}</i> }));
+  const brand = <Link href="/" className="fam-brand"><LivingLogo /><span className="sr-only">Avenir Souriant</span></Link>, on = part === 'more' ? ('page' as const) : undefined;
   return (
     <>
       <nav aria-label={t.menu} className="fam-side">{brand}
-        <button type="button" className="staff-seek" onClick={() => setSeeking(true)}><Icon name="search" />{t.search}<kbd>/</kbd></button>
-        {links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}>{l.icon}{t[l.p]}{l.count}</Link>)}
-        <div><Link href="/more" aria-current={on}><Icon name="account" /><span className="min-w-0"><bdi className="block truncate">{me.name}</bdi><small className="block">{t.more}</small></span></Link></div>
+        {links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}>{t[l.p]}{l.count}</Link>)}
+        <div><button type="button" className="fam-round" aria-label={t.search} title={`${t.search} ( / )`} onClick={() => setSeeking(true)}><Icon name="search" /></button><Link href="/more" className="fam-round" aria-label={`${t.more}, ${me.name}`} title={t.more} aria-current={on}><Icon name="account" /></Link>{office && <button type="button" className="btn btn-ink" onClick={() => setAdding(true)}>{t.add}</button>}</div>
       </nav>
-      <header className="fam-top">{brand}<button type="button" className="fam-round" aria-label={t.search} onClick={() => setSeeking(true)}><Icon name="search" /></button><Link href="/more" className="fam-round" aria-label={t.more} aria-current={on}><Icon name="account" /></Link></header>
+      <header className="fam-top">{brand}<button type="button" className="fam-round" aria-label={t.search} onClick={() => setSeeking(true)}><Icon name="search" /></button>{office && <button type="button" className="fam-round" aria-label={t.add} onClick={() => setAdding(true)}><Icon name="plus" /></button>}<Link href="/more" className="fam-round" aria-label={t.more} aria-current={on}><Icon name="account" /></Link></header>
       {/* a list and the line opened from it are one place: only its right side changes */}
       <main><ViewTransition key={path.startsWith('/sign-ups') ? 'sign-ups' : path} default="none" enter="fam-in-view" exit="fam-out-view"><div>{children}</div></ViewTransition></main>
       <nav aria-label={t.menu} className="fam-bar">{links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}><span>{l.icon}{l.count}</span>{t[l.p]}</Link>)}</nav>
       <Search open={seeking} close={() => setSeeking(false)} />
+      {office && <QuickAdd open={adding} close={() => setAdding(false)} />}
     </>
   );
 }

@@ -53,7 +53,7 @@ export default function AccountPage() {
               <li><div><Icon name="pin" /><span><b><bdi dir="ltr">1325 Rue Cartier</bdi></b><small>Saint-Laurent</small></span></div></li>
             </ul>
           </section>
-          <button type="button" className="btn bg-(--card) text-ink" onClick={() => void familyApi.signOut().then(() => router.replace('/family/sign-in'), failed)}><Icon name="out" />{t.signOut}</button>
+          <button type="button" className="btn fam-soft" onClick={() => void familyApi.signOut().then(() => router.replace('/family/sign-in'), failed)}><Icon name="out" />{t.signOut}</button>
         </div>
       </div>
     </div>
