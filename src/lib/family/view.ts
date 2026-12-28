@@ -4,7 +4,6 @@ import type { FamilyView } from '@/server/familyView';
 import type { FamilyData } from './types';
 
 export type Answer = FamilyView & { account: { email: string; name: string; phone: string; language: Language } };
-const THINGS = ['kite', 'boat', 'pear', 'fish', 'moon', 'bell'];
 const toronto = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', ...o });
 const dayOf = (moment: string | Date) => toronto({ year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(moment));
 export const todayHere = () => dayOf(new Date());
@@ -15,7 +14,7 @@ export const firstName = (name: string) => name.trim().split(/\s+/)[0];
 export function toView(a: Answer): FamilyData {
   const today = todayHere();
   const born = (s: string) => calculateAge(s, new Date(today + 'T12:00:00'));
-  const children: FamilyData['children'] = a.students.map((s, i) => {
+  const children: FamilyData['children'] = a.students.map((s) => {
     const classes = a.classes.filter((c) => c.studentId === s.id);
     const klass = (id: string, room: string, teacher: string | null) => {
       const next = a.sessions.filter((x) => x.classId === id && x.date >= today && !x.cancelled);
@@ -29,7 +28,7 @@ export function toView(a: Answer): FamilyData {
     // a class the centre chose itself, without a request
     const given = classes.filter((c) => !asked.some((r) => r.klass && r.courseId === c.courseId)).map((c) => ({ id: c.classId, courseId: c.courseId, title: c.title, status: 'placed' as const, canWithdraw: false, klass: klass(c.classId, c.room, c.teacher) }));
     return {
-      id: s.id, name: s.fullName, age: s.dateOfBirth ? born(s.dateOfBirth) : null, born: s.dateOfBirth, gender: s.gender, me: s.isSelf, picture: THINGS[i % THINGS.length],
+      id: s.id, name: s.fullName, age: s.dateOfBirth ? born(s.dateOfBirth) : null, born: s.dateOfBirth, gender: s.gender, me: s.isSelf,
       courses: [...asked, ...given].sort((x, y) => Number(y.status === 'placed') - Number(x.status === 'placed')),
       attendance: a.attendance.filter((x) => x.studentId === s.id).map((x) => ({ day: x.date, mark: x.mark })).sort((x, y) => x.day.localeCompare(y.day)),
       notes: a.notes.filter((n) => n.studentId === s.id).map((n) => ({ id: n.id, day: dayOf(n.createdAt), teacher: n.teacher, text: n.body })),

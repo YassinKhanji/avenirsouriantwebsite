@@ -1,6 +1,4 @@
 import { LivingLogo } from '@/components/LivingLogo';
 
-/** The logo as a scene beside the questions: its sun rises, and the sky warms, with every answer (0 to 1). */
-export function Dawn({ day }: { day: number }) {
-  return <div className="fam-dawn" aria-hidden data-sky={Math.round(day * 3)} style={{ '--day': 0.25 + day * 0.75 } as React.CSSProperties}><LivingLogo /></div>;
-}
+/** Beside the questions on a computer: the logo, whose sun rises with every answer (0 to 1). */
+export const Dawn = ({ day }: { day: number }) => <div className="fam-dawn" aria-hidden style={{ '--day': 0.2 + day * 0.8 } as React.CSSProperties}><LivingLogo /></div>;

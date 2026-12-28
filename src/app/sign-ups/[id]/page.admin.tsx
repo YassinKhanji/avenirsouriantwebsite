@@ -5,7 +5,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { Icon } from '@/components/family/drawings';
 import { Panel } from '@/components/family/Panel';
-import { birthday, Face, Field, FormPanel, moment, useAct, usePanel, Reach, Waiting, Writing } from '@/components/staff/parts';
+import { birthday, Field, FormPanel, moment, useAct, usePanel, Reach, Waiting, Writing } from '@/components/staff/parts';
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { admin } from '@/lib/adminClient';
 import { calculateAge } from '@/lib/coursesConfig';
@@ -33,7 +33,7 @@ export default function SignUp() {
     <>
       <Link href="/sign-ups" scroll={false} className="fam-back staff-phone"><Icon name="back" />{t.signups}</Link>
       <section className="fam-card">
-      <div className="flex items-center gap-3.5"><Face id={r.studentId ?? r.id} large /><div className="min-w-0 flex-1"><h2><bdi>{r.studentName ?? r.contactName}</bdi></h2>{age !== null && <small>{t.age(age)}</small>}</div><em className="fam-tag" data-is={r.status}>{t.tag[r.status]}</em></div>
+      <div className="flex items-center gap-3.5"><div className="min-w-0 flex-1"><h2><bdi>{r.studentName ?? r.contactName}</bdi></h2>{age !== null && <small>{t.age(age)}</small>}</div><em className="fam-tag" data-is={r.status}>{t.tag[r.status]}</em></div>
       <Reach phone={r.contactPhone} email={r.contactEmail}><a href={`/api/admin/paper/?kind=registration&lang=${lang}&id=${id}`} target="_blank" rel="noopener"><Icon name="print" />{t.printIt}</a></Reach>
       <dl className="fam-facts">
         <dt>{t.course}</dt><dd>{courseName(r.courseId, lang, r.courseTitle)}{when && <><br />{when}</>}</dd>

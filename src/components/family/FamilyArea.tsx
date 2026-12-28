@@ -59,10 +59,10 @@ export function FamilyArea({ children }: { children: ReactNode }) {
   const here = PLACES.find((p) => p !== 'home' && path.startsWith('/family/' + p)) ?? 'home';
   const links = PLACES.map((p) => ({ p, href: p === 'home' ? '/family' : '/family/' + p, now: p === here ? ('page' as const) : undefined }));
   const area: Area | null = data && (!newcomer || asking) ? { data, t, lang, reload, say: setToast, failed, openMeeting: () => { setToast(null); setChoosing(true); } } : null;
-  const brand = <Link href="/" className="fam-brand"><LivingLogo /><span className="max-w-[6rem]">Avenir Souriant</span></Link>;
+  const brand = <Link href="/" className="fam-brand"><LivingLogo /><span className="sr-only">Avenir Souriant</span></Link>;
   return (
     <div className="fam" data-asking={asking || undefined}>
-      <nav aria-label={t.nav.label} className="fam-side">{brand}{links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}><Icon name={l.p} />{t.nav[l.p]}</Link>)}</nav>
+      <nav aria-label={t.nav.label} className="fam-side">{brand}{links.map((l) => <Link key={l.p} href={l.href} aria-current={l.now}>{t.nav[l.p]}</Link>)}<div><Link href="/family/register" className="btn btn-ink">{t.register}</Link></div></nav>
       <header className="fam-top">{brand}</header>
       <main className="min-w-0 flex-1">
         {trouble ? (

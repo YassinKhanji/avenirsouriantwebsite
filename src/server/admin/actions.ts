@@ -93,7 +93,7 @@ export const actions = {
   // ---- Home ----
   overview: read(ALL, async (staff) => {
     const office = staff.role !== 'teacher';
-    const [sessionsToday, attendanceMissing, meetings, [counts]] = await Promise.all([
+    const [sessionsToday, attendanceMissing, meetings, [counts], next, received] = await Promise.all([
       rows<ClassSession>(`${SESSIONS} where c.active and s.on_date = ${TODAY} and ($1::bigint is null or c.teacher_id = $1) order by s.starts`, [mine(staff)]),
       // Classes of the last 30 days with students still not marked
       rows<ClassSession>(
@@ -101,13 +101,24 @@ export const actions = {
          where q.marked < q.enrolled order by q.date desc`, [mine(staff)]),
       office ? rows<Meeting>(`${MEETINGS} where p.status = 'booked' and p.on_date between ${TODAY} and ${TODAY} + 7 order by p.on_date, p.at_time`) : [],
       office
-        ? rows<{ newRegistrations: number; students: number; owedCents: number }>(
+        ? rows<{ newRegistrations: number; students: number; owedCents: number; owing: number; classes: number; here: number; marked: number }>(
             `select (select count(*) from centre.registrations where status = 'new') as "newRegistrations",
                (select count(distinct student_id) from centre.enrolments e join centre.classes c on c.id = e.class_id where e.active and c.active) as students,
-               (select coalesce(sum(b), 0)::bigint from (select ${BALANCE} as b from centre.accounts a) q where b > 0) as "owedCents"`)
+               (select coalesce(sum(b), 0)::bigint from (select ${BALANCE} as b from centre.accounts a) q where b > 0) as "owedCents",
+               (select count(*) from (select ${BALANCE} as b from centre.accounts a) q where b > 0) as owing,
+               (select count(*) from centre.classes where active) as classes, m.here, m.marked
+             from (select count(*) filter (where a.mark in ('present', 'late')) as here, count(*) as marked from centre.attendance a join centre.sessions s on s.id = a.session_id
+               where not s.cancelled and s.on_date between date_trunc('month', ${TODAY})::date and ${TODAY}) m`)
         : [null],
+      rows<ClassSession>(`${SESSIONS} where c.active and not s.cancelled and s.on_date between ${TODAY} and ${TODAY} + 7 and ($1::bigint is null or c.teacher_id = $1) order by s.on_date, s.starts`, [mine(staff)]),
+      // What families paid in each of the last six months, this one included
+      office
+        ? rows<{ month: string; cents: number }>(
+            `select to_char(d, 'YYYY-MM') as month, coalesce((select sum(m.cents) from centre.money m where m.kind = 'payment' and not m.voided and m.on_date >= d and m.on_date < d + interval '1 month'), 0)::int as cents
+             from generate_series(date_trunc('month', ${TODAY}) - interval '5 months', date_trunc('month', ${TODAY}), interval '1 month') d order by d`)
+        : [],
     ]);
-    return { sessionsToday, attendanceMissing, meetings, counts };
+    return { sessionsToday, attendanceMissing, meetings, counts, next, received };
   }),
 
   // ---- Registrations ----

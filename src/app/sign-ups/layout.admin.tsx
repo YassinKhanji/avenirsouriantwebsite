@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Icon } from '@/components/family/drawings';
-import { AddPanel, asked } from '@/components/staff/AddPanel';
-import { Chips, Face, Find, moment, usePanel, Waiting } from '@/components/staff/parts';
+import { AddPanel } from '@/components/staff/AddPanel';
+import { useAsked } from '@/components/staff/asked';
+import { Chips, Find, moment, usePanel, Waiting } from '@/components/staff/parts';
 import { useRead, useStaff } from '@/components/staff/StaffArea';
 import { courseName } from '@/lib/family/courses';
 
@@ -14,8 +15,7 @@ const GROUPS = { new: ['new', 'contacted'], waitlist: ['waitlist'], placed: ['pl
 /** The list stays while its lines are opened: beside it on a computer, in its place on a phone. */
 export default function SignUps({ children }: { children: ReactNode }) {
   const { t, lang } = useStaff(), { id } = useParams<{ id?: string }>(), list = useRead('registrations.list'), router = useRouter(), adding = usePanel<true>(), { show } = adding;
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the list opens
-  useEffect(() => { if (asked.add) { asked.add = false; show(true); } }, []);
+  useAsked('signup', () => show(true));
   const [group, setGroup] = useState<keyof typeof GROUPS>('new'), [word, setWord] = useState('');
   const inside = (g: keyof typeof GROUPS) => (list ?? []).filter((r) => !GROUPS[g] || GROUPS[g].includes(r.status));
   const name = (r: { courseId: string; courseTitle: string }) => courseName(r.courseId, lang, r.courseTitle), w = word.trim().toLowerCase();
@@ -27,7 +27,7 @@ export default function SignUps({ children }: { children: ReactNode }) {
         <Find label={t.find} value={word} change={setWord} />
         {!w && <Chips value={group} change={setGroup} options={(['new', 'waitlist', 'placed', 'all'] as const).map((g) => [g, `${{ new: t.sNew, waitlist: t.sWait, placed: t.sPlaced, all: t.all }[g]}${list ? (lang === 'ar' ? '، ' : ', ') + inside(g).length : ''}`])} />}
         {!list ? <Waiting /> : hits.length ? <ul className="fam-rows fam-card !py-1">{hits.map((r) => (
-          <li key={r.id}><Link href={`/sign-ups/${r.id}`} scroll={false} aria-current={r.id === id || undefined}><Face id={r.studentId ?? r.id} /><span><b><bdi>{r.studentName ?? r.contactName}</bdi></b><small>{name(r)}</small><small>{moment(lang, r.createdAt)}</small></span>{(w || group === 'all' || r.status === 'contacted') && <em className="fam-tag" data-is={r.status}>{t.tag[r.status]}</em>}<Icon name="next" /></Link></li>
+          <li key={r.id}><Link href={`/sign-ups/${r.id}`} scroll={false} aria-current={r.id === id || undefined}><span><b><bdi>{r.studentName ?? r.contactName}</bdi></b><small>{name(r)}</small><small>{moment(lang, r.createdAt)}</small></span>{(w || group === 'all' || r.status === 'contacted') && <em className="fam-tag" data-is={r.status}>{t.tag[r.status]}</em>}<Icon name="next" /></Link></li>
         ))}</ul> : <p className="fam-card">{w ? t.nobody : t.noSignups}</p>}
         {!!list?.length && <a className="fam-link mt-2" href={`/api/admin/paper/?kind=list&lang=${lang}`} download>{t.excel}</a>}
       </section>

@@ -4,7 +4,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Dawn } from '@/components/family/Dawn';
-import { Icon, Picture, Sun } from '@/components/family/drawings';
+import { Icon } from '@/components/family/drawings';
+import { LivingLogo } from '@/components/LivingLogo';
 import { useFamily } from '@/components/family/FamilyArea';
 import { LearnerForm, type Learner } from '@/components/family/LearnerForm';
 import { calculateAge } from '@/lib/coursesConfig';
@@ -77,10 +78,11 @@ export default function RegisterPage() {
 
   return (
     <div className="fam-page fam-ask">
-      <Dawn day={step === 'sent' ? 1 : at / 3} />
-      {step !== 'sent' && <div className="flex min-h-11 items-center justify-between">
+      <Dawn day={step === 'sent' ? 1 : at / steps.length} />
+      {step !== 'sent' && <div className="fam-progress"><div>
         {later ? <button type="button" className="fam-back mb-0" onClick={() => history.back()}><Icon name="back" />{f.back}</button> : first ? <span /> : <Link href="/family" className="fam-back mb-0">{f.cancel}</Link>}
-        <p className="fam-steps"><span className="sr-only">{f.step(at + 1, steps.length)}</span>{steps.map((s, i) => <span key={s} aria-hidden data-on={i <= at || undefined} />)}</p>
+        <small>{f.step(at + 1, steps.length)}</small></div>
+        <i aria-hidden><i style={{ width: `${((at + 1) / steps.length) * 100}%` }} /></i>
       </div>}
       {step === 'you' && <form noValidate onSubmit={(e) => void saveYou(e)}>
         <h1 ref={title} tabIndex={-1}>{f.about}</h1><p className="mt-2">{f.aboutText}</p>
@@ -90,9 +92,9 @@ export default function RegisterPage() {
       </form>}
       {step === 'who' && <>
         <h1 ref={title} tabIndex={-1}>{f.who}</h1>
-        {data.children.length > 0 && <ul className="fam-rows fam-card mt-4 !py-1">{data.children.map((c) => <li key={c.id}><button type="button" onClick={() => choose(c)}><Picture of={c.picture} /><span><b><bdi>{c.me ? t.you : c.name}</bdi></b><small>{c.age === null ? '' : t.age(c.age)}</small></span><Icon name="next" /></button></li>)}</ul>}
+        {data.children.length > 0 && <ul className="fam-rows fam-card mt-4 !py-1">{data.children.map((c) => <li key={c.id}><button type="button" onClick={() => choose(c)}><span><b><bdi>{c.me ? t.you : c.name}</bdi></b><small>{c.age === null ? '' : t.age(c.age)}</small></span><Icon name="next" /></button></li>)}</ul>}
         {data.children.length > 0 && <h2 className="mt-6">{f.someone}</h2>}
-        <div className="fam-pick fam-pick-2" role="group" aria-label={f.who}>{([[false, f.child], [true, f.me]] as const).filter(([me]) => !me || !data.children.some((c) => c.me)).map(([me, n]) => <button key={n} type="button" aria-pressed={!fresh.id && fresh.me === me} onClick={() => { setKnown(null); setCourse(''); setWrong({}); setFresh({ ...fresh, id: undefined, me, name: me ? data.person.name || you.name : fresh.me || fresh.id ? '' : fresh.name, gender: null }); }}>{n}</button>)}</div>
+        <div className="fam-radio" role="group" aria-label={f.who}>{([[false, f.child], [true, f.me]] as const).filter(([me]) => !me || !data.children.some((c) => c.me)).map(([me, n]) => <button key={n} type="button" aria-pressed={!fresh.id && fresh.me === me} onClick={() => { setKnown(null); setCourse(''); setWrong({}); setFresh({ ...fresh, id: undefined, me, name: me ? data.person.name || you.name : fresh.me || fresh.id ? '' : fresh.name, gender: null }); }}>{n}</button>)}</div>
         {fresh.me !== null && !fresh.id && <LearnerForm key={String(fresh.me)} value={fresh} change={(v) => { setKnown(null); setCourse(''); setFresh(v); }} done={() => go('course')} action={f.next} />}
         {first && <p className="mt-4 text-center"><Link href="/family" className="fam-link">{f.skip}</Link></p>}
       </>}
@@ -107,7 +109,7 @@ export default function RegisterPage() {
         <button type="button" className="btn btn-ink mt-6 w-full" disabled={busy} onClick={() => void send()}>{f.send}</button><p className="mt-3"><small>{f.free}</small></p>
       </>}
       {step === 'sent' && <div className="fam-sent" role="status">
-        <Sun up /><h1 ref={title} tabIndex={-1}>{f.sent}</h1><p className="mt-2">{f.sentText}</p>
+        <LivingLogo /><h1 ref={title} tabIndex={-1}>{f.sent}</h1><p className="mt-2">{f.sentText}</p>
         <div className="mt-7 grid gap-3">{!data.meeting && <button type="button" className="btn btn-ink" onClick={() => { router.push('/family'); openMeeting(); }}>{f.meet}</button>}<Link href="/family" className={`btn ${!data.meeting ? 'fam-soft' : 'btn-ink'}`}>{f.home}</Link></div>
       </div>}
     </div>

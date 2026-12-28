@@ -18,7 +18,7 @@ export default function More() {
     <div className="fam-page">
       <div className="fam-head"><h1>{t.more}</h1></div>
       <div className="fam-grid">
-        {links.length > 0 && <section className="fam-card !py-1"><ul className="fam-rows">{links.map(([p, n, x]) => <li key={p}><Link href={`/more/${p}`}><span className="staff-mark"><Icon name={({ messages: 'send', forms: 'paper', team: 'team', log: 'log' } as const)[p as 'log']} /></span><span><b>{n}</b><small>{x}</small></span><Icon name="next" /></Link></li>)}</ul></section>}
+        {links.length > 0 && <section className="fam-card !py-1"><ul className="fam-rows">{links.map(([p, n, x]) => <li key={p}><Link href={`/more/${p}`}><Icon name={({ messages: 'send', forms: 'paper', team: 'team', log: 'log' } as const)[p as 'log']} /><span><b>{n}</b><small>{x}</small></span><Icon name="next" /></Link></li>)}</ul></section>}
         <div>
           <section className="fam-card">
             <header><h2>{t.account}</h2></header>
@@ -26,7 +26,7 @@ export default function More() {
             <Pick label={t.language} value={lang} change={setLanguage} options={NAMES.map(([l, n]) => [l, <span key={l} lang={l}>{n}</span>])} />
             <div className="staff-field"><b>{THEME_WORDS[lang].label}</b><ThemeSwitch className="fam-pick" /></div>
           </section>
-          <button type="button" className="btn bg-(--card) text-ink" onClick={() => void post('/api/admin/sign-out/').then(leave, failed)}><Icon name="out" />{t.signOut}</button>
+          <button type="button" className="btn fam-soft" onClick={() => void post('/api/admin/sign-out/').then(leave, failed)}><Icon name="out" />{t.signOut}</button>
         </div>
       </div>
     </div>

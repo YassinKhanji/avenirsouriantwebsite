@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode } from 'react';
-import { Icon, Picture } from '@/components/family/drawings';
+import { Icon } from '@/components/family/drawings';
 import { Panel } from '@/components/family/Panel';
 import { todayHere } from '@/lib/family/view';
 import { capital, clock, longDay, weekday } from '@/lib/family/words';
@@ -14,10 +14,6 @@ export const fullDay = (l: Language, day: string) => capital(longDay(l, day));
 export const birthday = (l: Language, day: string) => new Intl.DateTimeFormat(l === 'ar' ? 'ar-u-nu-latn' : l + '-CA', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(day));
 /** The moment something was written, on the centre's clock. */
 export const moment = (l: Language, iso: string) => new Intl.DateTimeFormat(l === 'ar' ? 'ar-u-nu-latn' : l + '-CA', { timeZone: 'America/Toronto', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(iso)).replace('a.m.', 'AM').replace('p.m.', 'PM');
-
-const THINGS = ['kite', 'boat', 'pear', 'fish', 'moon', 'bell'];
-/** The same small drawing for the same person, everywhere. */
-export const Face = ({ id, large }: { id: string; large?: boolean }) => <Picture of={THINGS[[...id].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % THINGS.length]} large={large} />;
 
 export function Field({ label, hint, bad, ...input }: { label: string; hint?: string; bad?: boolean } & InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
@@ -56,6 +52,11 @@ export function Days({ label, value, change, days }: { label: string; value?: st
   useEffect(() => { const on = row.current?.querySelector<HTMLElement>('[aria-pressed="true"]'); if (on) row.current!.scrollTo({ left: on.offsetLeft - (row.current!.clientWidth - on.offsetWidth) / 2 }); }, [value]);
   return <div ref={row} className="fam-days staff-days" role="group" aria-label={label}>{days.map((d) => <button key={d.key} type="button" aria-pressed={d.key === value} aria-label={fullDay(lang, d.day) + (d.more ?? '')} data-todo={d.todo || undefined} onClick={() => change(d.key)}>{d.day === today ? t.todayShort : weekday(lang, d.day)}<b>{Number(d.day.slice(8))}</b></button>)}</div>;
 }
+
+/** One bar for each month; only the last one is lit, and says its amount. The others say theirs when pointed at. */
+export const Bars = ({ of, label }: { of: { key: string; name: string; short: string; value: number; says: string }[]; label: string }) => { const top = Math.max(1, ...of.map((b) => b.value)); return (
+  <ol className="staff-bars" aria-label={label}>{of.map((b) => <li key={b.key} tabIndex={0} aria-label={`${b.name}: ${b.says}`}><b aria-hidden>{b.says}</b><i aria-hidden style={{ height: `${(b.value / top) * 100}%` }} /><span aria-hidden>{b.short}</span></li>)}</ol>
+); };
 
 /** Runs one change, reads the screen again, says so. Answers true when it was saved. */
 export function useAct() {
