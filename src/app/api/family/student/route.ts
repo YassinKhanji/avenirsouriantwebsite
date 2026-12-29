@@ -14,7 +14,7 @@ export const POST = route(async (req, input) => {
   if (isSelf && age < 18) throw new Refusal(400, 'needs_parent');
   if (input.id === undefined) {
     return { id: await tx(async (db) => {
-      const [n] = await rows<{ all: number; self: number }>('select count(*) as all, count(*) filter (where is_self) as self from centre.students where account_id = $1', [account.id], db);
+      const [n] = await rows<{ all: number; self: number }>('select count(*) as all, count(*) filter (where is_self) as self from centre.students where account_id = $1 and deleted_at is null', [account.id], db);
       if (n.all >= 15) throw new Refusal(409, 'too_many');
       if (isSelf && n.self) throw new Refusal(409, 'already_added');
       return studentFor(db, account.id, name, born, gender, isSelf);
@@ -22,7 +22,7 @@ export const POST = route(async (req, input) => {
   }
   const key = id(input);
   const [found] = await rows<{ placed: boolean }>(
-    'select exists (select 1 from centre.enrolments e where e.student_id = s.id) as placed from centre.students s where id = $1 and account_id = $2', [key, account.id]);
+    'select exists (select 1 from centre.enrolments e where e.student_id = s.id) as placed from centre.students s where id = $1 and account_id = $2 and deleted_at is null', [key, account.id]);
   if (!found) throw new Refusal(404, 'not_found');
   if (found.placed) throw new Refusal(409, 'ask_centre');
   await rows('update centre.students set full_name = $3, date_of_birth = $4, gender = $5, is_self = $6 where id = $1 and account_id = $2', [key, account.id, name, born, gender, isSelf]);

@@ -47,7 +47,7 @@ export default function Family() {
           </section>
         </div>
       </div>
-      {last?.what === 'edit' && <FamilyPanel key={panel.key} was={f.family} open={on} close={panel.hide} />}
+      {last?.what === 'edit' && <FamilyPanel key={panel.key} was={f.family} owed={owed} open={on} close={panel.hide} />}
       {last?.what === 'add' && <LearnerPanel key={panel.key} family={id} open={on} close={panel.hide} />}
       {last?.what === 'learner' && one && <LearnerPanel key={panel.key} family={id} was={one} open={on} close={panel.hide} />}
       {last?.what === 'put' && one && <PutPanel key={panel.key} who={one} already={f.classes.filter((k) => k.studentId === one.id).map((k) => k.classId)} open={on} close={panel.hide} />}

@@ -19,7 +19,7 @@ export const POST = route(async (req, input) => {
   const course = getCourseById(text(input, 'courseId', 80));
   if (!course?.isActive) throw new Refusal(404, 'not_found');
   const [s] = await rows<{ id: string; name: string; born: string | null; gender: string | null; self: boolean }>(
-    'select id, full_name as name, date_of_birth as born, gender, is_self as self from centre.students where id = $1 and account_id = $2', [id(input, 'studentId'), account.id]);
+    'select id, full_name as name, date_of_birth as born, gender, is_self as self from centre.students where id = $1 and account_id = $2 and deleted_at is null', [id(input, 'studentId'), account.id]);
   if (!s) throw new Refusal(404, 'not_found');
   if (!s.born || !s.gender) throw new Refusal(409, 'profile_incomplete');
   const pathway = s.self ? 'adult' : 'parent';

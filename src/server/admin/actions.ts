@@ -82,6 +82,7 @@ const mine = (staff: Staff) => (staff.role === 'teacher' ? staff.id : null);
 async function enrol(db: Db, classId: string, studentId: string, since: string | null = null) {
   const [c] = await rows<{ capacity: number | null; active: boolean }>('select capacity, active from centre.classes where id = $1 for update', [classId], db);
   if (!c || !c.active) throw new Refusal(404, 'not_found');
+  mustExist(await rows('select 1 from centre.students where id = $1 and deleted_at is null', [studentId], db));
   const [others] = await rows<{ n: number }>('select count(*) as n from centre.enrolments where class_id = $1 and active and student_id <> $2', [classId, studentId], db);
   if (c.capacity !== null && others.n >= c.capacity) throw new Refusal(409, 'class_full');
   await rows(
@@ -104,8 +105,8 @@ export const actions = {
         ? rows<{ newRegistrations: number; students: number; owedCents: number; owing: number; classes: number; here: number; marked: number }>(
             `select (select count(*) from centre.registrations where status = 'new') as "newRegistrations",
                (select count(distinct student_id) from centre.enrolments e join centre.classes c on c.id = e.class_id where e.active and c.active) as students,
-               (select coalesce(sum(b), 0)::bigint from (select ${BALANCE} as b from centre.accounts a) q where b > 0) as "owedCents",
-               (select count(*) from (select ${BALANCE} as b from centre.accounts a) q where b > 0) as owing,
+               (select coalesce(sum(b), 0)::bigint from (select ${BALANCE} as b from centre.accounts a where a.deleted_at is null) q where b > 0) as "owedCents",
+               (select count(*) from (select ${BALANCE} as b from centre.accounts a where a.deleted_at is null) q where b > 0) as owing,
                (select count(*) from centre.classes where active) as classes, m.here, m.marked
              from (select count(*) filter (where a.mark in ('present', 'late')) as here, count(*) as marked from centre.attendance a join centre.sessions s on s.id = a.session_id
                where not s.cancelled and s.on_date between date_trunc('month', ${TODAY})::date and ${TODAY}) m`)
@@ -177,7 +178,7 @@ export const actions = {
   }),
   /** Books for a family. Two emails go out, as when the family books. */
   'meetings.book': write(OFFICE, async (_s, i) => {
-    const [family] = await rows<Account>('select id, email, name, phone, language from centre.accounts where id = $1', [id(i, 'accountId')]);
+    const [family] = await rows<Account>('select id, email, name, phone, language from centre.accounts where id = $1 and deleted_at is null', [id(i, 'accountId')]);
     if (!family) throw new Refusal(404, 'not_found');
     return bookMeeting(family, i);
   }),
@@ -192,15 +193,15 @@ export const actions = {
   'families.list': read(OFFICE, (_s, i) =>
     rows<{ id: string; name: string; email: string; phone: string; language: string; disabled: boolean; students: string[]; balanceCents: number }>(
       `select a.id, a.name, a.email, a.phone, a.language, a.disabled, ${BALANCE} as "balanceCents",
-         coalesce((select array_agg(full_name order by created_at) from centre.students s where s.account_id = a.id), '{}') as students
+         coalesce((select array_agg(full_name order by created_at) from centre.students s where s.account_id = a.id and s.deleted_at is null), '{}') as students
        from centre.accounts a
-       where $1 = '' or strpos(lower(a.name || ' ' || a.email || ' ' || a.phone), lower($1)) > 0
-         or exists (select 1 from centre.students s where s.account_id = a.id and strpos(lower(s.full_name), lower($1)) > 0)
+       where a.deleted_at is null and ($1 = '' or strpos(lower(a.name || ' ' || a.email || ' ' || a.phone), lower($1)) > 0
+         or exists (select 1 from centre.students s where s.account_id = a.id and strpos(lower(s.full_name), lower($1)) > 0))
        order by a.name, a.email limit 500`, [text(i, 'search', 120, true)])),
   'families.get': read(OFFICE, async (_s, i) => {
     const key = id(i);
     const [family] = await rows<{ id: string; name: string; email: string; phone: string; language: string; disabled: boolean; lastSignInAt: string | null }>(
-      'select id, name, email, phone, language, disabled, last_sign_in_at as "lastSignInAt" from centre.accounts where id = $1', [key]);
+      'select id, name, email, phone, language, disabled, last_sign_in_at as "lastSignInAt" from centre.accounts where id = $1 and deleted_at is null', [key]);
     if (!family) throw new Refusal(404, 'not_found');
     const [view, registrations, notes] = await Promise.all([
       familyView(key),
@@ -220,8 +221,9 @@ export const actions = {
     const address = maybe(i, 'email', () => email(i));
     const disabled = maybe(i, 'disabled', () => flag(i, 'disabled'));
     if (address && (await rows('select 1 from centre.accounts where email = $1 and id <> $2', [address, key])).length) throw new Refusal(409, 'email_taken');
-    const [before] = await rows<{ email: string }>('select email from centre.accounts where id = $1', [key]);
-    const moved = address !== undefined && address !== before?.email;
+    const [before] = await rows<{ email: string }>('select email from centre.accounts where id = $1 and deleted_at is null', [key]);
+    if (!before) throw new Refusal(404, 'not_found');
+    const moved = address !== undefined && address !== before.email;
     await patch('accounts', key, {
       email: address,
       name: maybe(i, 'name', () => text(i, 'name', 120)),
@@ -234,11 +236,28 @@ export const actions = {
     if (moved || disabled) await rows('delete from centre.account_sessions where account_id = $1', [key]);
     return { id: key };
   }),
+  /** For good. A meeting still to come is cancelled first, and the family told, as when anyone cancels it. Amounts stay, without a name. */
+  'families.delete': write(OFFICE, async (_s, i) => {
+    const key = id(i);
+    for (const m of await rows<{ id: string }>("select id from centre.appointments where account_id = $1 and status = 'booked' and on_date + at_time > now() at time zone 'America/Toronto'", [key])) {
+      const was = await changeAppointment(m.id, 'cancel');
+      if (was.calendarEventId) await changeGoogleCalendarAppointment(was.calendarEventId, 'cancel');
+      await tellMeetingChanged(was, 'cancel');
+    }
+    const [r] = await rows<{ done: boolean }>('select centre.delete_family($1) as done', [key]);
+    if (!r.done) throw new Refusal(404, 'not_found');
+  }),
+  'students.delete': write(OFFICE, async (_s, i) => {
+    const [r] = await rows<{ done: boolean }>('select centre.delete_student($1) as done', [id(i)]);
+    if (!r.done) throw new Refusal(404, 'not_found');
+  }),
   'students.save': write(OFFICE, async (_s, i) => {
     if (i.id === undefined) {
       const accountId = id(i, 'accountId');
+      mustExist(await rows('select 1 from centre.accounts where id = $1 and deleted_at is null', [accountId]));
       return { id: await tx((db) => studentFor(db, accountId, text(i, 'fullName', 120), i.dateOfBirth ? born(i) : null)) };
     }
+    mustExist(await rows('select 1 from centre.students where id = $1 and deleted_at is null', [id(i)]));
     await patch('students', id(i), {
       full_name: maybe(i, 'fullName', () => text(i, 'fullName', 120)),
       date_of_birth: maybe(i, 'dateOfBirth', () => (i.dateOfBirth ? born(i) : null)),

@@ -21,6 +21,7 @@ create or replace view centre.shared_notes as
 grant select on centre.shared_notes to avenir_site;
 
 grant select, insert, update on all tables in schema centre to avenir_admin;
+grant execute on function centre.delete_student(uuid), centre.delete_family(uuid) to avenir_admin; -- the only way it deletes a person
 grant delete on centre.staff_totp, centre.staff_sessions, centre.account_sessions to avenir_admin;
 revoke all on centre.email_codes from avenir_admin; -- the families' codes open nothing on the staff side
 revoke update on centre.audit_log from avenir_admin; -- append only

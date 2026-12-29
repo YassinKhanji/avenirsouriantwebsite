@@ -500,6 +500,82 @@ test('admin: nothing without Google, the authenticator and the role', async (t) 
     await context.close();
   });
 
+  await t.test('deleting a learner or a family: they are gone, only bare amounts stay', async () => {
+    const names = await office.ok('staff.names'), today = soon(0);
+    const classId = (await office.ok('classes.save', { title: 'Leavers', courseId: '', teacherId: names.find((n) => n.name === 'Teacher').id, room: '1', capacity: null, priceCents: 1500 })).id;
+    await office.ok('sessions.add', { classId, from: today, to: today, weekdays: [0, 1, 2, 3, 4, 5, 6], starts: '00:01', ends: '00:02' });
+    const [day] = (await office.ok('classes.get', { id: classId })).sessions;
+    const make = async (name, email) => (await office.ok('families.save', { name, email, phone: '514 555 0177', language: 'en' })).id;
+    const child = async (accountId, fullName) => (await office.ok('students.save', { accountId, fullName, dateOfBirth: '2017-05-06' })).id;
+    const left = async (id) => (await db.query('select email, name, phone, disabled from centre.accounts where id = $1', [id])).rows;
+    const before = await office.ok('overview');
+
+    // no money ever counted: no trace, and the meeting to come is cancelled with a word to them
+    const gone = await family('gone@test.ca'), goneId = (await office.ok('families.list', { search: 'gone@test.ca' }))[0].id;
+    await office.ok('families.save', { id: goneId, name: 'Gone Family', phone: '514 555 0178' });
+    const kid = await child(goneId, 'Kid Gone');
+    await office.ok('registrations.add', { contactName: 'Gone Family', email: 'gone@test.ca', contactPhone: '514 555 0178', language: 'en', studentName: 'Kid Gone', dateOfBirth: '2017-05-06', gender: 'male', courseId: 'chess', courseTitle: 'Chess' });
+    await office.ok('meetings.book', { accountId: goneId, date: soon(18), time: slot(soon(18)), kind: 'in-person' });
+    const letters = () => lettersTo('gone@test.ca').length, had = letters();
+    assert.equal((await teacher.act('families.delete', { id: goneId })).error, 'not_allowed');
+    assert.equal((await teacher.act('students.delete', { id: kid })).error, 'not_allowed');
+    await office.ok('families.delete', { id: goneId });
+    for (let n = 0; n < 40 && letters() === had; n++) await new Promise((r) => setTimeout(r, 50));
+    assert.equal(letters(), had + 1, 'told that the meeting is cancelled');
+    for (const table of ['students', 'registrations', 'appointments', 'account_sessions', 'money']) assert.equal((await db.query(`select 1 from centre.${table} where account_id = $1`, [goneId])).rowCount, 0, table);
+    assert.deepEqual(await left(goneId), []);
+    assert.equal((await site('/api/family/dashboard/', { cookie: gone.cookie })).status, 401, 'signed out at once');
+    assert.equal((await office.act('families.delete', { id: goneId })).error, 'not_found', 'a second press');
+    const again = await family('gone@test.ca');
+    assert.ok(again.cookie, 'the address can start anew');
+
+    // one learner leaves: the class counted stays on the account, without the name
+    const stays = await make('Stay Family', 'stay@test.ca'), one = await child(stays, 'First Child'), two = await child(stays, 'Second Child');
+    for (const studentId of [one, two]) await office.ok('enrolments.set', { classId, studentId, active: true, since: today });
+    await office.ok('attendance.save', { sessionId: day.id, marks: [{ studentId: one, mark: 'present' }, { studentId: two, mark: 'excused' }] });
+    await office.ok('notes.add', { classId, studentId: one, body: 'About the first.', shared: true });
+    await office.ok('students.delete', { id: one }); await office.ok('students.delete', { id: two });
+    const now = await office.ok('families.get', { id: stays });
+    assert.deepEqual([now.students, now.notes, now.classes, now.money.balanceCents], [[], [], [], 1500]);
+    assert.deepEqual((await db.query('select full_name, date_of_birth, gender from centre.students where account_id = $1', [stays])).rows, [{ full_name: '', date_of_birth: null, gender: null }], 'the one never charged leaves nothing');
+    assert.equal((await office.ok('classes.get', { id: classId })).students.length, 0);
+    assert.equal((await office.act('students.save', { id: one, fullName: 'Back' })).error, 'not_found');
+    assert.equal((await office.act('enrolments.set', { classId, studentId: one, active: true })).error, 'not_found');
+
+    // the family, from the page itself on a phone: asked once more, then the list without them; what was paid still counts
+    await office.ok('money.add', { accountId: stays, kind: 'payment', cents: 500, date: today, method: 'cash' });
+    const context = await browser.newContext({ storageState: await office.context.storageState(), viewport: { width: 390, height: 844 } }), page = await context.newPage(), shot = (n) => process.env.SHOTS && page.screenshot({ path: `${process.env.SHOTS}/${n}.png` });
+    page.setDefaultTimeout(8000);
+    const learner = await child(stays, 'Third Child');
+    await page.goto(`${ADMIN_URL}/families/${stays}/`);
+    await page.locator('.fam-rows').getByText('Third Child').waitFor();
+    const french = await page.getByRole('button', { name: 'Modifier', exact: true }).count(), w = french ? ['Modifier', 'Supprimer l’élève', 'Supprimer la famille', 'Garder'] : ['Edit', 'Delete the learner', 'Delete the family', 'Keep'];
+    await page.locator('.staff-links').getByRole('button', { name: w[0], exact: true }).click();
+    await page.getByRole('button', { name: w[1] }).click(); await page.waitForTimeout(500); await shot('learner');
+    await page.locator('.staff-delete').click();
+    await page.locator('.fam-rows').getByText('Third Child').waitFor({ state: 'detached' });
+    assert.equal((await db.query('select 1 from centre.students where id = $1', [learner])).rowCount, 0);
+    await page.waitForTimeout(500);
+    await page.getByRole('button', { name: w[0], exact: true }).first().click();
+    await page.getByRole('button', { name: w[2] }).scrollIntoViewIfNeeded(); await page.waitForTimeout(500); await shot('edit');
+    await page.getByRole('button', { name: w[2] }).click(); await page.waitForTimeout(400); await shot('family');
+    await page.getByRole('button', { name: w[3], exact: true }).click(); await page.locator('input[type=email]').waitFor();
+    await page.getByRole('button', { name: w[2] }).click(); await page.locator('.staff-delete').click();
+    await page.waitForURL('**/families/'); await page.waitForTimeout(700); await shot('after');
+    assert.equal(await page.getByText('Stay Family').count(), 0);
+    await context.close();
+    assert.deepEqual(await left(stays), [{ email: `deleted-${stays}@deleted.invalid`, name: '', phone: '', disabled: true }]);
+    assert.equal((await office.act('families.get', { id: stays })).error, 'not_found');
+    assert.deepEqual(await office.ok('families.list', { search: 'deleted' }), []);
+    const after = await office.ok('overview');
+    assert.equal(after.counts.owedCents, before.counts.owedCents, 'they are not asked for money any more');
+    assert.equal(after.received.at(-1).cents, before.received.at(-1).cents + 500, 'what came in still counts');
+    const direct = new pg.Client({ connectionString: TEST_DB.replace('postgres@', 'avenir_admin@') }); await direct.connect();
+    for (const q of ['delete from centre.accounts', 'delete from centre.students', 'delete from centre.money']) await assert.rejects(direct.query(q), /permission denied/);
+    await direct.end();
+    await office.ok('classes.save', { id: classId, active: false });
+  });
+
   await t.test('the staff pages are refused nothing by the browser rules, and a paper keeps its stricter ones', async () => {
     const context = await browser.newContext({ storageState: await owner.context.storageState() }), seen = [];
     const paths = ['/', '/sign-ups/', '/classes/', '/families/', '/meetings/', '/more/', '/more/team/'];
