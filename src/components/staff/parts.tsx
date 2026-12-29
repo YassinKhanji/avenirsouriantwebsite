@@ -81,6 +81,20 @@ export function FormPanel({ open, close, title, action, run, busy, children }: {
   );
 }
 
+export const DeleteLink = ({ onClick, children }: { onClick: () => void; children: ReactNode }) => <button type="button" className="fam-link staff-red mt-4" onClick={onClick}>{children}</button>;
+/** Asks once more before a person is deleted, in the panel they were opened in. */
+export function DeletePanel({ open, close, back, title, name, text, more, action, run, busy }: { open: boolean; close: () => void; back: () => void; title: string; name: string; text: string; more?: string; action: string; run: () => void; busy: boolean }) {
+  const { t } = useStaff();
+  return (
+    <Panel open={open} close={close} title={title}>
+      <p className="mt-2 font-semibold"><bdi>{name}</bdi></p>
+      <p className="mt-3">{text}</p>
+      {more && <p className="mt-3 font-semibold">{more}</p>}
+      <div className="fam-panel-end staff-sure"><button type="button" className="btn" disabled={busy} onClick={back}>{t.keepIt}</button><button type="button" className="btn staff-delete" disabled={busy} onClick={run}>{action}</button></div>
+    </Panel>
+  );
+}
+
 /** One of the page's panels. What it shows stays while it slides away, and it is made new each time it opens. */
 export function usePanel<T>() {
   const [s, set] = useState<{ now: T | null; last: T | null; key: number }>({ now: null, last: null, key: 0 });

@@ -253,6 +253,46 @@ create table if not exists centre.audit_log (
   detail   jsonb not null default '{}' -- ids and the names of the changed fields, never their contents
 );
 
+-- Deleting a learner or a family (owner 2026-12-29). Everything about them goes. Only when money was counted do the bare amounts stay, for the
+-- centre's books, on a row without a name, a birth date, an email or a phone. The staff login may delete nothing by itself: only these two.
+alter table centre.accounts add column if not exists deleted_at timestamptz;
+alter table centre.students add column if not exists deleted_at timestamptz;
+create or replace function centre.delete_student(who uuid) returns boolean
+language plpgsql security definer set search_path = pg_catalog as $$
+begin
+  perform 1 from centre.students where id = who and deleted_at is null for update;
+  if not found then return false; end if;
+  delete from centre.notes where student_id = who;
+  delete from centre.registrations where student_id = who;
+  delete from centre.enrolments where student_id = who;
+  delete from centre.attendance where student_id = who and cents = 0;
+  if exists (select 1 from centre.attendance where student_id = who) or exists (select 1 from centre.money where student_id = who) then
+    update centre.students set full_name = '', date_of_birth = null, gender = null, is_self = false, deleted_at = now() where id = who;
+  else
+    delete from centre.students where id = who;
+  end if;
+  return true;
+end $$;
+create or replace function centre.delete_family(family uuid) returns boolean
+language plpgsql security definer set search_path = pg_catalog as $$
+declare address text; s record;
+begin
+  select email into address from centre.accounts where id = family and deleted_at is null for update;
+  if not found then return false; end if;
+  delete from centre.account_sessions where account_id = family;
+  delete from centre.email_codes where email = address;
+  delete from centre.appointments where account_id = family;
+  for s in select id from centre.students where account_id = family and deleted_at is null loop perform centre.delete_student(s.id); end loop;
+  delete from centre.registrations where account_id = family or (account_id is null and lower(contact_email) = address);
+  if exists (select 1 from centre.students where account_id = family) or exists (select 1 from centre.money where account_id = family) then
+    update centre.accounts set email = 'deleted-' || id || '@deleted.invalid', name = '', phone = '', google_sub = null, disabled = true, last_sign_in_at = null, deleted_at = now() where id = family;
+  else
+    delete from centre.accounts where id = family;
+  end if;
+  return true;
+end $$;
+revoke all on function centre.delete_student(uuid), centre.delete_family(uuid) from public;
+
 -- What the public website may know about a class: the teacher's name, not the staff table.
 create or replace view centre.class_info as
   select c.id, c.course_id, c.title, c.room, c.active, s.name as teacher

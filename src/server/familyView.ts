@@ -25,7 +25,7 @@ export async function familyView(account: string): Promise<FamilyView> {
   const myClasses = `select class_id from centre.enrolments where active and student_id in (${mine})`;
   const v = [account];
   const [students, registrations, appointments, classes, sessions, announcements, attendance, notes, lines] = await Promise.all([
-    rows(`select id, full_name as "fullName", date_of_birth as "dateOfBirth", gender, is_self as "isSelf" from centre.students where account_id = $1 order by created_at`, v),
+    rows(`select id, full_name as "fullName", date_of_birth as "dateOfBirth", gender, is_self as "isSelf" from centre.students where account_id = $1 and deleted_at is null order by created_at`, v),
     rows(`select id, student_id as "studentId", course_id as "courseId", course_title as "courseTitle",
             case when status in ('new', 'contacted') then 'received' else status end as status, status in ('new', 'contacted', 'waitlist') as "canWithdraw", created_at as "createdAt"
           from centre.registrations where account_id = $1 order by created_at desc`, v),

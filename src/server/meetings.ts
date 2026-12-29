@@ -28,7 +28,7 @@ export async function bookMeeting(account: Account, input: Input) {
   const open = await rows(
     "select 1 from centre.appointments where account_id = $1 and status = 'booked' and on_date + at_time > now() at time zone 'America/Toronto'", [account.id]);
   if (open.length) throw new Refusal(409, 'meeting_exists'); // one at a time: move it instead
-  const students = (await rows<{ n: string }>('select full_name as n from centre.students where account_id = $1 order by created_at', [account.id])).map((s) => s.n).join(', ');
+  const students = (await rows<{ n: string }>('select full_name as n from centre.students where account_id = $1 and deleted_at is null order by created_at', [account.id])).map((s) => s.n).join(', ');
   const booking = await bookSlot({ account: account.id, date: day, time: at, kind, virtualOption, name: account.name, phone: account.phone, students });
   const details = { date: day, time: at, registrantName: account.name, registrantEmail: account.email, registrantPhone: account.phone, studentDetails: students, type: kind, virtualOption };
   let meetingLink: string | undefined;
