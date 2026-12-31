@@ -89,7 +89,7 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
     return `
     <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 16px; border: 1px solid #d5dfd8; background-color: #ffffff;">
       <tbody>
-        <tr style="background-color: #eef5ee;">
+        <tr>
           <td colspan="2" style="padding: 10px 14px; font-weight: 600; color: #0b3a31; border-bottom: 1px solid #d5dfd8; font-size: 15px;">
             Student ${index + 1}: ${student.fullName}
           </td>
@@ -137,7 +137,7 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
               Thank you for registering with <strong>Avenir Souriant</strong>. We have received your registration information. Our team will contact you with confirmation and payment details.
             </p>
 
-            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 20px; background-color: #fff0cf; border-left: 4px solid #ffab1f;">
+            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 20px; border-left: 4px solid #ffab1f;">
               <tbody>
                 <tr>
                   <td style="padding: 12px 16px;">
@@ -184,7 +184,7 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
             <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 24px;">
               <tbody>
                 <tr>
-                  <td style="background-color: #fff5eb; border-left: 4px solid #ff9f43; padding: 18px 20px;">
+                  <td style="border-left: 4px solid #ff9f43; padding: 18px 20px;">
                     <p style="font-size: 16px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 700; color: #0b3a31; margin: 0 0 10px;">
                       📅 Your Fit Assessment Appointment
                     </p>
@@ -212,7 +212,7 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
                       </p>
                     </div>
                     ` : `
-                    <div style="margin: 12px 0 8px; background-color: #eef5ee; border-left: 3px solid #ff9f43; padding: 10px 14px; border-radius: 4px;">
+                    <div style="margin: 12px 0 8px; border-left: 3px solid #ff9f43; padding: 10px 14px; border-radius: 4px;">
                       <p style="font-size: 13px; line-height: 20px; color: #2f4f48; margin: 0;">
                         📹 <strong>Google Meet Call:</strong> A video call link will be provided in your calendar invite and emailed prior to your scheduled session.
                       </p>
@@ -231,7 +231,7 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
             <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 24px;">
               <tbody>
                 <tr>
-                  <td style="background-color: #eef5ee; border-left: 4px solid #0b3a31; padding: 16px 20px;">
+                  <td style="border-left: 4px solid #0b3a31; padding: 16px 20px;">
                     <p style="font-size: 15px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; color: #0b3a31; margin: 0;">
                       Our administrative team is currently reviewing your registration details. <strong>You should hear from us within the next 24 hours</strong> to finalize your schedule, confirm class placement, and complete enrollment.
                     </p>
@@ -314,7 +314,7 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
               </tbody>
             </table>
 
-`, `<strong>Avenir Souriant</strong><br>Empowering Youth &amp; Building Futures<br><a target="_blank" style="color:#ffffff" href="https://avenirsouriant.com">www.avenirsouriant.com</a><br><br><span style="font-size:12px;line-height:18px;color:#cfe3da">This is an automated confirmation of your course registration sent to ${body.email}.<br>Have questions? Contact us at <a style="color:#ffffff" href="mailto:administration@avenirsouriant.com">administration@avenirsouriant.com</a></span>`);
+`, `<strong>Avenir Souriant</strong><br>Empowering Youth &amp; Building Futures<br><a target="_blank" style="color:#0b4a3e" href="https://avenirsouriant.com">www.avenirsouriant.com</a><br><br><span style="font-size:12px;line-height:18px;color:#5f7a73">This is an automated confirmation of your course registration sent to ${body.email}.<br>Have questions? Contact us at <a style="color:#0b4a3e" href="mailto:administration@avenirsouriant.com">administration@avenirsouriant.com</a></span>`);
 }
 
 /**
@@ -353,7 +353,7 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
     return `
     <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 16px; border: 1px solid #d5dfd8; background-color: #ffffff;">
       <tbody>
-        <tr style="background-color: #eef5ee;">
+        <tr>
           <td colspan="2" style="padding: 10px 14px; font-weight: 600; color: #0b3a31; border-bottom: 1px solid #d5dfd8; font-size: 15px;">
             Student ${index + 1}: ${student.fullName}
           </td>
@@ -394,7 +394,7 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
   return frame('New Course Registration', `
 
             <!-- PROMINENT AT-A-GLANCE SUMMARY -->
-            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 20px; background-color: #eef5ee; border: 1px solid #e2e8f0; border-radius: 6px;">
+            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 20px; border: 1px solid #e2e8f0; border-radius: 6px;">
               <tbody>
                 <tr>
                   <td style="padding: 14px 16px;">
@@ -466,7 +466,7 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
             <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 24px;">
               <tbody>
                 <tr>
-                  <td style="background-color: #fff5eb; border-left: 4px solid #ff9f43; padding: 18px 20px;">
+                  <td style="border-left: 4px solid #ff9f43; padding: 18px 20px;">
                     <p style="font-size: 16px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 700; color: #0b3a31; margin: 0 0 8px;">
                       📅 Fit Assessment Appointment Booked
                     </p>
