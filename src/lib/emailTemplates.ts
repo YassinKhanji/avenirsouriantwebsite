@@ -1,3 +1,5 @@
+import { frame } from './mailFrame';
+
 export interface StudentData {
   fullName: string;
   dateOfBirth: string;
@@ -53,7 +55,6 @@ function safe<T>(value: T): T {
 
 /**
  * 1. Confirmation Email sent to the Registrant
- * Designed strictly following free-html-email-template
  */
 export function generateConfirmationEmail(body: RegistrationBody): string {
   body = safe(body);
@@ -86,39 +87,39 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
       : student.currentGrade || '';
 
     return `
-    <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 16px; border: 1px solid #e5e5e5; background-color: #ffffff;">
+    <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 16px; border: 1px solid #d5dfd8; background-color: #ffffff;">
       <tbody>
-        <tr style="background-color: #f8f9fa;">
-          <td colspan="2" style="padding: 10px 14px; font-weight: 600; color: #000000; border-bottom: 1px solid #e5e5e5; font-size: 15px;">
+        <tr style="background-color: #eef5ee;">
+          <td colspan="2" style="padding: 10px 14px; font-weight: 600; color: #0b3a31; border-bottom: 1px solid #d5dfd8; font-size: 15px;">
             Student ${index + 1}: ${student.fullName}
           </td>
         </tr>
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px; border-bottom: 1px solid #eeeeee;">Full Name</td>
-          <td style="padding: 10px 14px; font-weight: 700; color: #000000; border-bottom: 1px solid #eeeeee;">${student.fullName}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Full Name</td>
+          <td style="padding: 10px 14px; font-weight: 700; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${student.fullName}</td>
         </tr>
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px; border-bottom: 1px solid #eeeeee;">Selected Course</td>
-          <td style="padding: 10px 14px; font-weight: 600; color: #000000; border-bottom: 1px solid #eeeeee;">${coursesDisplay}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Selected Course</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${coursesDisplay}</td>
         </tr>
         ${student.assignedSession ? `
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px; border-bottom: 1px solid #eeeeee;">Assigned Session</td>
-          <td style="padding: 10px 14px; color: #1e40af; font-weight: 700; border-bottom: 1px solid #eeeeee;">${student.assignedSession}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Assigned Session</td>
+          <td style="padding: 10px 14px; color: #0b4a3e; font-weight: 700; border-bottom: 1px solid #e6ece7;">${student.assignedSession}</td>
         </tr>
         ` : ''}
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px; border-bottom: 1px solid #eeeeee;">Date of Birth</td>
-          <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${formattedDob}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Date of Birth</td>
+          <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${formattedDob}</td>
         </tr>
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px; border-bottom: 1px solid #eeeeee;">Gender</td>
-          <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${student.gender}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Gender</td>
+          <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${student.gender}</td>
         </tr>
         ${educationDisplay ? `
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px;">${educationLabel}</td>
-          <td style="padding: 10px 14px; color: #000000;">${educationDisplay}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%;">${educationLabel}</td>
+          <td style="padding: 10px 14px; color: #0b3a31;">${educationDisplay}</td>
         </tr>
         ` : ''}
       </tbody>
@@ -126,102 +127,21 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
   `;
   }).join('');
 
-  return `<!-- Free to use, HTML email template designed & built by FullSphere. Learn more about us at www.fullsphere.co.uk -->
+  return frame('Registration Confirmation', `
 
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional //EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-
-<head>
-
-  <!--[if gte mso 9]>
-  <xml>
-    <o:OfficeDocumentSettings>
-      <o:AllowPNG/>
-      <o:PixelsPerInch>96</o:PixelsPerInch>
-    </o:OfficeDocumentSettings>
-  </xml>
-  <![endif]-->
-
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="x-apple-disable-message-reformatting">
-  <!--[if !mso]><!--><meta http-equiv="X-UA-Compatible" content="IE=edge"><!--<![endif]-->
-
-  <title>Course Registration Confirmation — Avenir Souriant</title>
-
-  <!-- Start stylesheet -->
-  <style type="text/css">
-    a,a[href],a:hover, a:link, a:visited {
-      text-decoration: none!important;
-      color: #0000EE;
-    }
-    .link {
-      text-decoration: underline!important;
-    }
-    p, p:visited {
-      font-size:15px;
-      line-height:24px;
-      font-family:'Helvetica', Arial, sans-serif;
-      font-weight:300;
-      text-decoration:none;
-      color: #000000;
-    }
-    h1 {
-      font-size:22px;
-      line-height:28px;
-      font-family:'Helvetica', Arial, sans-serif;
-      font-weight:normal;
-      text-decoration:none;
-      color: #000000;
-    }
-    .ExternalClass p, .ExternalClass span, .ExternalClass font, .ExternalClass td {line-height: 100%;}
-    .ExternalClass {width: 100%;}
-  </style>
-  <!-- End stylesheet -->
-
-</head>
-
-  <body style="text-align: center; margin: 0; padding-top: 10px; padding-bottom: 10px; padding-left: 0; padding-right: 0; -webkit-text-size-adjust: 100%;background-color: #f2f4f6; color: #000000" align="center">
-  
-  <div style="text-align: center;">
-
-    <!-- Start container for logo -->
-    <table align="center" style="text-align: center; vertical-align: top; width: 600px; max-width: 600px; background-color: #ffffff;" width="600">
-      <tbody>
-        <tr>
-          <td style="width: 596px; vertical-align: top; padding-left: 0; padding-right: 0; padding-top: 25px; padding-bottom: 20px;" width="596">
-            <a href="https://avenirsouriant.com" target="_blank" style="text-decoration: none;">
-              <img style="width: 180px; max-width: 180px; height: auto; text-align: center;" alt="Avenir Souriant" src="cid:as-logo" align="center" width="180">
-            </a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <!-- End container for logo -->
-
-    <!-- Start single column section -->
-    <table align="center" style="text-align: center; vertical-align: top; width: 600px; max-width: 600px; background-color: #ffffff;" width="600">
-      <tbody>
-        <tr>
-          <td style="width: 596px; vertical-align: top; padding-left: 30px; padding-right: 30px; padding-top: 10px; padding-bottom: 40px;" width="596">
-
-            <h1 style="font-size: 22px; line-height: 28px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #000000; margin: 0 0 16px; text-align: left;">
-              Registration Confirmation
-            </h1>
-
-            <p style="font-size: 15px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; text-decoration: none; color: #000000; text-align: left; margin: 0 0 12px;">
+            <p style="font-size: 15px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; text-decoration: none; color: #0b3a31; text-align: left; margin: 0 0 12px;">
               Dear ${recipientGreetingName},
             </p>
 
-            <p style="font-size: 15px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; text-decoration: none; color: #555555; text-align: left; margin: 0 0 16px;">
+            <p style="font-size: 15px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; text-decoration: none; color: #2f4f48; text-align: left; margin: 0 0 16px;">
               Thank you for registering with <strong>Avenir Souriant</strong>. We have received your registration information. Our team will contact you with confirmation and payment details.
             </p>
 
-            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; margin: 0 0 20px; background-color: #eff6ff; border-left: 4px solid #3b82f6;">
+            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 20px; background-color: #fff0cf; border-left: 4px solid #ffab1f;">
               <tbody>
                 <tr>
                   <td style="padding: 12px 16px;">
-                    <p style="font-size: 13px; line-height: 20px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 500; color: #1e40af; margin: 0;">
+                    <p style="font-size: 13px; line-height: 20px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 500; color: #0b4a3e; margin: 0;">
                       ℹ️ <strong>Please note:</strong> Submitting this form does not guarantee a place in the selected course. Registration is confirmed once you receive confirmation from Avenir Souriant.
                     </p>
                   </td>
@@ -261,14 +181,14 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
 
               return `
             <!-- APPOINTMENT BOX -->
-            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; margin: 0 0 24px;">
+            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 24px;">
               <tbody>
                 <tr>
                   <td style="background-color: #fff5eb; border-left: 4px solid #ff9f43; padding: 18px 20px;">
-                    <p style="font-size: 16px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 700; color: #000000; margin: 0 0 10px;">
+                    <p style="font-size: 16px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 700; color: #0b3a31; margin: 0 0 10px;">
                       📅 Your Fit Assessment Appointment
                     </p>
-                    <p style="font-size: 14px; line-height: 22px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; color: #000000; margin: 0 0 10px;">
+                    <p style="font-size: 14px; line-height: 22px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; color: #0b3a31; margin: 0 0 10px;">
                       <strong>Date:</strong> ${dayName}, ${monthName} ${ad}, ${ay}<br />
                       <strong>Time:</strong> ${displayTime} — ${displayEndTime} (15 minutes — Eastern Time)<br />
                       <strong>Booked For:</strong> ${recipientGreetingName}<br />
@@ -292,8 +212,8 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
                       </p>
                     </div>
                     ` : `
-                    <div style="margin: 12px 0 8px; background-color: #f8f9fa; border-left: 3px solid #ff9f43; padding: 10px 14px; border-radius: 4px;">
-                      <p style="font-size: 13px; line-height: 20px; color: #555555; margin: 0;">
+                    <div style="margin: 12px 0 8px; background-color: #eef5ee; border-left: 3px solid #ff9f43; padding: 10px 14px; border-radius: 4px;">
+                      <p style="font-size: 13px; line-height: 20px; color: #2f4f48; margin: 0;">
                         📹 <strong>Google Meet Call:</strong> A video call link will be provided in your calendar invite and emailed prior to your scheduled session.
                       </p>
                     </div>
@@ -308,11 +228,11 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
             </table>`;
             })() : `
             <!-- 24-HOUR NOTICE BOX -->
-            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; margin: 0 0 24px;">
+            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 24px;">
               <tbody>
                 <tr>
-                  <td style="background-color: #f8f9fa; border-left: 4px solid #000000; padding: 16px 20px;">
-                    <p style="font-size: 15px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; color: #000000; margin: 0;">
+                  <td style="background-color: #eef5ee; border-left: 4px solid #0b3a31; padding: 16px 20px;">
+                    <p style="font-size: 15px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; color: #0b3a31; margin: 0;">
                       Our administrative team is currently reviewing your registration details. <strong>You should hear from us within the next 24 hours</strong> to finalize your schedule, confirm class placement, and complete enrollment.
                     </p>
                   </td>
@@ -321,55 +241,55 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
             </table>`}
 
             <!-- Student(s) Heading -->
-            <h2 style="font-size: 17px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #000000; text-align: left; margin: 24px 0 12px; border-bottom: 1px solid #e5e5e5; padding-bottom: 8px;">
+            <h2 style="font-size: 17px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #0b3a31; text-align: left; margin: 24px 0 12px; border-bottom: 1px solid #d5dfd8; padding-bottom: 8px;">
               Student Information (${body.students.length})
             </h2>
 
             ${studentsHtml}
 
             <!-- Guardian / Registrant Details Heading -->
-            <h2 style="font-size: 17px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #000000; text-align: left; margin: 28px 0 12px; border-bottom: 1px solid #e5e5e5; padding-bottom: 8px;">
+            <h2 style="font-size: 17px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #0b3a31; text-align: left; margin: 28px 0 12px; border-bottom: 1px solid #d5dfd8; padding-bottom: 8px;">
               ${isAdultSelf ? 'Registrant Information' : 'Guardian Information'}
             </h2>
 
-            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 24px; border: 1px solid #e5e5e5; background-color: #ffffff;">
+            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 24px; border: 1px solid #d5dfd8; background-color: #ffffff;">
               <tbody>
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Registration Type</td>
-                  <td style="padding: 10px 14px; color: #000000; font-weight: 700; border-bottom: 1px solid #eeeeee;">${pathwayLabel}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Registration Type</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; font-weight: 700; border-bottom: 1px solid #e6ece7;">${pathwayLabel}</td>
                 </tr>
                 ${!isAdultSelf ? `
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Full Name</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${body.guardianName || ''}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Full Name</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${body.guardianName || ''}</td>
                 </tr>
                 ` : ''}
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Email</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">
-                    <a href="mailto:${body.email}" style="color: #0000EE; text-decoration: underline;">${body.email}</a>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Email</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">
+                    <a href="mailto:${body.email}" style="color: #0b4a3e; text-decoration: underline;">${body.email}</a>
                   </td>
                 </tr>
                 ${body.phone ? `
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Phone</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${body.phone}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Phone</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${body.phone}</td>
                 </tr>
                 ` : ''}
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Relationship</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${relationshipDisplay}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Relationship</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${relationshipDisplay}</td>
                 </tr>
                 ${body.preferredLanguage ? `
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Preferred Language</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${body.preferredLanguage}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Preferred Language</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${body.preferredLanguage}</td>
                 </tr>
                 ` : ''}
                 ${body.paymentMethod ? `
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px;">Payment Method</td>
-                  <td style="padding: 10px 14px; color: #000000;">${body.paymentMethod}${body.paymentMethodOther ? ` (${body.paymentMethodOther})` : ''}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%;">Payment Method</td>
+                  <td style="padding: 10px 14px; color: #0b3a31;">${body.paymentMethod}${body.paymentMethodOther ? ` (${body.paymentMethodOther})` : ''}</td>
                 </tr>
                 ` : ''}
               </tbody>
@@ -380,7 +300,7 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
               <tbody>
                 <tr>
                   <td align="center">
-                    <a href="https://avenirsouriant.com" target="_blank" style="background-color: #000000; font-size: 15px; line-height: 22px; font-family: 'Helvetica', Arial, sans-serif; font-weight: normal; text-decoration: none; padding: 12px 25px; color: #ffffff; border-radius: 4px; display: inline-block; mso-padding-alt: 0;">
+                    <a href="https://avenirsouriant.com" target="_blank" style="background-color: #0b4a3e; font-size: 15px; line-height: 22px; font-family: 'Helvetica', Arial, sans-serif; font-weight: normal; text-decoration: none; padding: 12px 25px; color: #ffffff; border-radius: 24px; display: inline-block; mso-padding-alt: 0;">
                       <!--[if mso]>
                       <i style="letter-spacing: 25px; mso-font-width: -100%; mso-text-raise: 30pt;">&nbsp;</i>
                       <![endif]-->
@@ -394,63 +314,11 @@ export function generateConfirmationEmail(body: RegistrationBody): string {
               </tbody>
             </table>
 
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <!-- End single column section -->
-
-    <!-- Start footer -->
-    <table align="center" style="text-align: center; vertical-align: top; width: 600px; max-width: 600px; background-color: #000000;" width="600">
-      <tbody>
-        <tr>
-          <td style="width: 596px; vertical-align: top; padding-left: 30px; padding-right: 30px; padding-top: 30px; padding-bottom: 30px;" width="596">
-
-            <p style="font-size: 15px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #ffffff; margin: 0 0 6px;">
-              Avenir Souriant
-            </p>
-
-            <p style="font-size: 13px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; text-decoration: none; color: #cccccc; margin: 0 0 6px;">
-              Empowering Youth & Building Futures
-            </p>
-
-            <p style="margin-bottom: 0; font-size: 13px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; text-decoration: none; color: #ffffff;">
-              <a target="_blank" style="text-decoration: underline; color: #ffffff;" href="https://avenirsouriant.com">
-                www.avenirsouriant.com
-              </a>
-            </p>
-
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <!-- End footer -->
-
-    <!-- Start sub-footer section -->
-    <table align="center" style="text-align: center; vertical-align: top; width: 600px; max-width: 600px;" width="600">
-      <tbody>
-        <tr>
-          <td style="width: 596px; vertical-align: top; padding-left: 30px; padding-right: 30px; padding-top: 20px; padding-bottom: 30px;" width="596">
-            <p style="font-size: 12px; line-height: 18px; font-family: 'Helvetica', Arial, sans-serif; font-weight: normal; text-decoration: none; color: #919293; margin: 0;">
-              This is an automated confirmation of your course registration sent to ${body.email}.<br />
-              Have questions? Contact us at <a style="text-decoration: underline; color: #000000;" href="mailto:administration@avenirsouriant.com"><u>administration@avenirsouriant.com</u></a>
-            </p>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <!-- End sub-footer section -->
-
-  </div>
-
-  </body>
-</html>
-  `;
+`, `<strong>Avenir Souriant</strong><br>Empowering Youth &amp; Building Futures<br><a target="_blank" style="color:#ffffff" href="https://avenirsouriant.com">www.avenirsouriant.com</a><br><br><span style="font-size:12px;line-height:18px;color:#cfe3da">This is an automated confirmation of your course registration sent to ${body.email}.<br>Have questions? Contact us at <a style="color:#ffffff" href="mailto:administration@avenirsouriant.com">administration@avenirsouriant.com</a></span>`);
 }
 
 /**
  * 2. Notification Email sent to Administration
- * Designed strictly following free-html-email-template
  */
 export function generateAdminRegistrationEmail(body: RegistrationBody): string {
   body = safe(body);
@@ -483,39 +351,39 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
       : student.currentGrade || '';
 
     return `
-    <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 16px; border: 1px solid #e5e5e5; background-color: #ffffff;">
+    <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 16px; border: 1px solid #d5dfd8; background-color: #ffffff;">
       <tbody>
-        <tr style="background-color: #f8f9fa;">
-          <td colspan="2" style="padding: 10px 14px; font-weight: 600; color: #000000; border-bottom: 1px solid #e5e5e5; font-size: 15px;">
+        <tr style="background-color: #eef5ee;">
+          <td colspan="2" style="padding: 10px 14px; font-weight: 600; color: #0b3a31; border-bottom: 1px solid #d5dfd8; font-size: 15px;">
             Student ${index + 1}: ${student.fullName}
           </td>
         </tr>
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px; border-bottom: 1px solid #eeeeee;">Full Name</td>
-          <td style="padding: 10px 14px; font-weight: 700; color: #000000; border-bottom: 1px solid #eeeeee;">${student.fullName}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Full Name</td>
+          <td style="padding: 10px 14px; font-weight: 700; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${student.fullName}</td>
         </tr>
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px; border-bottom: 1px solid #eeeeee;">Course</td>
-          <td style="padding: 10px 14px; font-weight: 600; color: #000000; border-bottom: 1px solid #eeeeee;">${coursesDisplay}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Course</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${coursesDisplay}</td>
         </tr>
         ${student.assignedSession ? `
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px; border-bottom: 1px solid #eeeeee;">Assigned Session</td>
-          <td style="padding: 10px 14px; color: #1e40af; font-weight: 700; border-bottom: 1px solid #eeeeee;">${student.assignedSession}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Assigned Session</td>
+          <td style="padding: 10px 14px; color: #0b4a3e; font-weight: 700; border-bottom: 1px solid #e6ece7;">${student.assignedSession}</td>
         </tr>
         ` : ''}
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px; border-bottom: 1px solid #eeeeee;">Date of Birth</td>
-          <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${formattedDob}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Date of Birth</td>
+          <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${formattedDob}</td>
         </tr>
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px; border-bottom: 1px solid #eeeeee;">Gender</td>
-          <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${student.gender}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Gender</td>
+          <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${student.gender}</td>
         </tr>
         ${educationDisplay ? `
         <tr>
-          <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 140px;">${educationLabel}</td>
-          <td style="padding: 10px 14px; color: #000000;">${educationDisplay}</td>
+          <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%;">${educationLabel}</td>
+          <td style="padding: 10px 14px; color: #0b3a31;">${educationDisplay}</td>
         </tr>
         ` : ''}
       </tbody>
@@ -523,91 +391,10 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
   `;
   }).join('');
 
-  return `<!-- Free to use, HTML email template designed & built by FullSphere. Learn more about us at www.fullsphere.co.uk -->
-
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional //EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-
-<head>
-
-  <!--[if gte mso 9]>
-  <xml>
-    <o:OfficeDocumentSettings>
-      <o:AllowPNG/>
-      <o:PixelsPerInch>96</o:PixelsPerInch>
-    </o:OfficeDocumentSettings>
-  </xml>
-  <![endif]-->
-
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="x-apple-disable-message-reformatting">
-  <!--[if !mso]><!--><meta http-equiv="X-UA-Compatible" content="IE=edge"><!--<![endif]-->
-
-  <title>New Course Registration — ${subjectName}</title>
-
-  <!-- Start stylesheet -->
-  <style type="text/css">
-    a,a[href],a:hover, a:link, a:visited {
-      text-decoration: none!important;
-      color: #0000EE;
-    }
-    .link {
-      text-decoration: underline!important;
-    }
-    p, p:visited {
-      font-size:15px;
-      line-height:24px;
-      font-family:'Helvetica', Arial, sans-serif;
-      font-weight:300;
-      text-decoration:none;
-      color: #000000;
-    }
-    h1 {
-      font-size:22px;
-      line-height:28px;
-      font-family:'Helvetica', Arial, sans-serif;
-      font-weight:normal;
-      text-decoration:none;
-      color: #000000;
-    }
-    .ExternalClass p, .ExternalClass span, .ExternalClass font, .ExternalClass td {line-height: 100%;}
-    .ExternalClass {width: 100%;}
-  </style>
-  <!-- End stylesheet -->
-
-</head>
-
-  <body style="text-align: center; margin: 0; padding-top: 10px; padding-bottom: 10px; padding-left: 0; padding-right: 0; -webkit-text-size-adjust: 100%;background-color: #f2f4f6; color: #000000" align="center">
-  
-  <div style="text-align: center;">
-
-    <!-- Start container for logo -->
-    <table align="center" style="text-align: center; vertical-align: top; width: 600px; max-width: 600px; background-color: #ffffff;" width="600">
-      <tbody>
-        <tr>
-          <td style="width: 596px; vertical-align: top; padding-left: 0; padding-right: 0; padding-top: 25px; padding-bottom: 20px;" width="596">
-            <a href="https://avenirsouriant.com" target="_blank" style="text-decoration: none;">
-              <img style="width: 180px; max-width: 180px; height: auto; text-align: center;" alt="Avenir Souriant" src="cid:as-logo" align="center" width="180">
-            </a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <!-- End container for logo -->
-
-    <!-- Start single column section -->
-    <table align="center" style="text-align: center; vertical-align: top; width: 600px; max-width: 600px; background-color: #ffffff;" width="600">
-      <tbody>
-        <tr>
-          <td style="width: 596px; vertical-align: top; padding-left: 30px; padding-right: 30px; padding-top: 10px; padding-bottom: 40px;" width="596">
-
-            <h1 style="font-size: 22px; line-height: 28px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #000000; margin: 0 0 16px; text-align: left;">
-              New Course Registration
-            </h1>
+  return frame('New Course Registration', `
 
             <!-- PROMINENT AT-A-GLANCE SUMMARY -->
-            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; margin: 0 0 20px; background-color: #f8f9fa; border: 1px solid #e2e8f0; border-radius: 6px;">
+            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 20px; background-color: #eef5ee; border: 1px solid #e2e8f0; border-radius: 6px;">
               <tbody>
                 <tr>
                   <td style="padding: 14px 16px;">
@@ -615,7 +402,7 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
                       📋 Registration Overview
                     </p>
                     <p style="font-size: 14px; line-height: 20px; font-family: 'Helvetica', Arial, sans-serif; color: #334155; margin: 0 0 6px;">
-                      <strong>Pathway:</strong> <span style="background-color: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 4px; font-weight: 700;">${pathwayLabel}</span>
+                      <strong>Pathway:</strong> <span style="background-color: #dff1e8; color: #0b4a3e; padding: 2px 8px; border-radius: 4px; font-weight: 700;">${pathwayLabel}</span>
                     </p>
                     <p style="font-size: 14px; line-height: 20px; font-family: 'Helvetica', Arial, sans-serif; color: #334155; margin: 0 0 6px;">
                       <strong>Registrant / Contact:</strong> ${subjectName} (${body.email}${body.phone ? ` • ${body.phone}` : ''})
@@ -676,14 +463,14 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
 
               return `
             <!-- APPOINTMENT SECTION -->
-            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; margin: 0 0 24px;">
+            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; margin: 0 0 24px;">
               <tbody>
                 <tr>
                   <td style="background-color: #fff5eb; border-left: 4px solid #ff9f43; padding: 18px 20px;">
-                    <p style="font-size: 16px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 700; color: #000000; margin: 0 0 8px;">
+                    <p style="font-size: 16px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 700; color: #0b3a31; margin: 0 0 8px;">
                       📅 Fit Assessment Appointment Booked
                     </p>
-                    <p style="font-size: 14px; line-height: 22px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; color: #000000; margin: 0 0 6px;">
+                    <p style="font-size: 14px; line-height: 22px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; color: #0b3a31; margin: 0 0 6px;">
                       <strong>Date:</strong> ${dayName}, ${monthName} ${ad}, ${ay}<br />
                       <strong>Time:</strong> ${displayTime} — ${displayEndTime} (15 minutes — Eastern Time)<br />
                       <strong>Contact Person:</strong> ${subjectName}<br />
@@ -715,59 +502,59 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
             })() : ''}
 
             <!-- Registrant Details Heading -->
-            <h2 style="font-size: 17px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #000000; text-align: left; margin: 0 0 12px; border-bottom: 1px solid #e5e5e5; padding-bottom: 8px;">
+            <h2 style="font-size: 17px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #0b3a31; text-align: left; margin: 0 0 12px; border-bottom: 1px solid #d5dfd8; padding-bottom: 8px;">
               ${isAdultSelf ? 'Registrant Details' : 'Guardian Details'}
             </h2>
 
-            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 24px; border: 1px solid #e5e5e5; background-color: #ffffff;">
+            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 24px; border: 1px solid #d5dfd8; background-color: #ffffff;">
               <tbody>
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Registration Type</td>
-                  <td style="padding: 10px 14px; color: #000000; font-weight: 700; border-bottom: 1px solid #eeeeee;">${pathwayLabel}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Registration Type</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; font-weight: 700; border-bottom: 1px solid #e6ece7;">${pathwayLabel}</td>
                 </tr>
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Full Name</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${subjectName}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Full Name</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${subjectName}</td>
                 </tr>
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Email</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">
-                    <a href="mailto:${body.email}" style="color: #0000EE; text-decoration: underline;">${body.email}</a>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Email</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">
+                    <a href="mailto:${body.email}" style="color: #0b4a3e; text-decoration: underline;">${body.email}</a>
                   </td>
                 </tr>
                 ${body.phone ? `
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Phone</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">
-                    <a href="tel:${body.phone}" style="color: #000000; text-decoration: none;">${body.phone}</a>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Phone</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">
+                    <a href="tel:${body.phone}" style="color: #0b3a31; text-decoration: none;">${body.phone}</a>
                   </td>
                 </tr>
                 ` : ''}
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Relationship</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${relationshipDisplay}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Relationship</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${relationshipDisplay}</td>
                 </tr>
                 ${body.preferredLanguage ? `
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Preferred Language</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${body.preferredLanguage}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Preferred Language</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${body.preferredLanguage}</td>
                 </tr>
                 ` : ''}
                 ${body.paymentMethod ? `
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px; border-bottom: 1px solid #eeeeee;">Payment Method</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${body.paymentMethod}${body.paymentMethodOther ? ` (${body.paymentMethodOther})` : ''}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Payment Method</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${body.paymentMethod}${body.paymentMethodOther ? ` (${body.paymentMethodOther})` : ''}</td>
                 </tr>
                 ` : ''}
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 150px;">Authorization Agreed</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%;">Authorization Agreed</td>
                   <td style="padding: 10px 14px; color: #059669; font-weight: 700;">${body.confirmationAgreed ? '✅ Confirmed by registrant' : 'Not recorded'}</td>
                 </tr>
               </tbody>
             </table>
 
             <!-- Student(s) Heading -->
-            <h2 style="font-size: 17px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #000000; text-align: left; margin: 28px 0 12px; border-bottom: 1px solid #e5e5e5; padding-bottom: 8px;">
+            <h2 style="font-size: 17px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #0b3a31; text-align: left; margin: 28px 0 12px; border-bottom: 1px solid #d5dfd8; padding-bottom: 8px;">
               Registered Student(s) — ${body.students.length}
             </h2>
 
@@ -778,7 +565,7 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
               <tbody>
                 <tr>
                   <td align="center">
-                    <a href="mailto:${body.email}?subject=Regarding%20your%20Avenir%20Souriant%20Course%20Registration" target="_blank" style="background-color: #000000; font-size: 15px; line-height: 22px; font-family: 'Helvetica', Arial, sans-serif; font-weight: normal; text-decoration: none; padding: 12px 25px; color: #ffffff; border-radius: 4px; display: inline-block; mso-padding-alt: 0;">
+                    <a href="mailto:${body.email}?subject=Regarding%20your%20Avenir%20Souriant%20Course%20Registration" target="_blank" style="background-color: #0b4a3e; font-size: 15px; line-height: 22px; font-family: 'Helvetica', Arial, sans-serif; font-weight: normal; text-decoration: none; padding: 12px 25px; color: #ffffff; border-radius: 24px; display: inline-block; mso-padding-alt: 0;">
                       <!--[if mso]>
                       <i style="letter-spacing: 25px; mso-font-width: -100%; mso-text-raise: 30pt;">&nbsp;</i>
                       <![endif]-->
@@ -792,147 +579,41 @@ export function generateAdminRegistrationEmail(body: RegistrationBody): string {
               </tbody>
             </table>
 
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <!-- End single column section -->
-
-    <!-- Start footer -->
-    <table align="center" style="text-align: center; vertical-align: top; width: 600px; max-width: 600px; background-color: #000000;" width="600">
-      <tbody>
-        <tr>
-          <td style="width: 596px; vertical-align: top; padding-left: 30px; padding-right: 30px; padding-top: 25px; padding-bottom: 25px;" width="596">
-            <p style="font-size: 13px; line-height: 20px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; text-decoration: none; color: #ffffff; margin: 0;">
-              Avenir Souriant Website Administration System
-            </p>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <!-- End footer -->
-
-  </div>
-
-  </body>
-</html>
-  `;
+`, 'Avenir Souriant Website Administration System');
 }
 
 /**
  * 3. Notification Email for General Contact Form Submissions
- * Designed strictly following free-html-email-template
  */
 export function generateAdminContactEmail(body: ContactBody): string {
   body = safe(body);
-  return `<!-- Free to use, HTML email template designed & built by FullSphere. Learn more about us at www.fullsphere.co.uk -->
+  return frame('New Contact Message', `
 
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD XHTML 1.0 Transitional //EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
-
-<head>
-
-  <!--[if gte mso 9]>
-  <xml>
-    <o:OfficeDocumentSettings>
-      <o:AllowPNG/>
-      <o:PixelsPerInch>96</o:PixelsPerInch>
-    </o:OfficeDocumentSettings>
-  </xml>
-  <![endif]-->
-
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="x-apple-disable-message-reformatting">
-  <!--[if !mso]><!--><meta http-equiv="X-UA-Compatible" content="IE=edge"><!--<![endif]-->
-
-  <title>New Contact Message — ${body.name}</title>
-
-  <!-- Start stylesheet -->
-  <style type="text/css">
-    a,a[href],a:hover, a:link, a:visited {
-      text-decoration: none!important;
-      color: #0000EE;
-    }
-    .link {
-      text-decoration: underline!important;
-    }
-    p, p:visited {
-      font-size:15px;
-      line-height:24px;
-      font-family:'Helvetica', Arial, sans-serif;
-      font-weight:300;
-      text-decoration:none;
-      color: #000000;
-    }
-    h1 {
-      font-size:22px;
-      line-height:28px;
-      font-family:'Helvetica', Arial, sans-serif;
-      font-weight:normal;
-      text-decoration:none;
-      color: #000000;
-    }
-    .ExternalClass p, .ExternalClass span, .ExternalClass font, .ExternalClass td {line-height: 100%;}
-    .ExternalClass {width: 100%;}
-  </style>
-  <!-- End stylesheet -->
-
-</head>
-
-  <body style="text-align: center; margin: 0; padding-top: 10px; padding-bottom: 10px; padding-left: 0; padding-right: 0; -webkit-text-size-adjust: 100%;background-color: #f2f4f6; color: #000000" align="center">
-  
-  <div style="text-align: center;">
-
-    <!-- Start container for logo -->
-    <table align="center" style="text-align: center; vertical-align: top; width: 600px; max-width: 600px; background-color: #ffffff;" width="600">
-      <tbody>
-        <tr>
-          <td style="width: 596px; vertical-align: top; padding-left: 0; padding-right: 0; padding-top: 25px; padding-bottom: 20px;" width="596">
-            <a href="https://avenirsouriant.com" target="_blank" style="text-decoration: none;">
-              <img style="width: 180px; max-width: 180px; height: auto; text-align: center;" alt="Avenir Souriant" src="cid:as-logo" align="center" width="180">
-            </a>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <!-- End container for logo -->
-
-    <!-- Start single column section -->
-    <table align="center" style="text-align: center; vertical-align: top; width: 600px; max-width: 600px; background-color: #ffffff;" width="600">
-      <tbody>
-        <tr>
-          <td style="width: 596px; vertical-align: top; padding-left: 30px; padding-right: 30px; padding-top: 10px; padding-bottom: 40px;" width="596">
-
-            <h1 style="font-size: 22px; line-height: 28px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 600; text-decoration: none; color: #000000; margin: 0 0 16px; text-align: left;">
-              New Contact Message
-            </h1>
-
-            <p style="font-size: 15px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; text-decoration: none; color: #555555; text-align: left; margin: 0 0 24px;">
+            <p style="font-size: 15px; line-height: 24px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; text-decoration: none; color: #2f4f48; text-align: left; margin: 0 0 24px;">
               You have received a new contact inquiry through the website.
             </p>
 
-            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 24px; border: 1px solid #e5e5e5; background-color: #ffffff;">
+            <table align="center" style="width: 100%; border-collapse: collapse; text-align: left; table-layout: fixed; word-break: break-word; font-family: 'Helvetica', Arial, sans-serif; font-size: 14px; margin-bottom: 24px; border: 1px solid #d5dfd8; background-color: #ffffff;">
               <tbody>
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 130px; border-bottom: 1px solid #eeeeee;">Name</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">${body.name}</td>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Name</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">${body.name}</td>
                 </tr>
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 130px; border-bottom: 1px solid #eeeeee;">Email</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">
-                    <a href="mailto:${body.email}" style="color: #0000EE; text-decoration: underline;">${body.email}</a>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Email</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">
+                    <a href="mailto:${body.email}" style="color: #0b4a3e; text-decoration: underline;">${body.email}</a>
                   </td>
                 </tr>
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 130px; border-bottom: 1px solid #eeeeee;">Phone</td>
-                  <td style="padding: 10px 14px; color: #000000; border-bottom: 1px solid #eeeeee;">
-                    <a href="tel:${body.phone}" style="color: #000000; text-decoration: none;">${body.phone}</a>
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; border-bottom: 1px solid #e6ece7;">Phone</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; border-bottom: 1px solid #e6ece7;">
+                    <a href="tel:${body.phone}" style="color: #0b3a31; text-decoration: none;">${body.phone}</a>
                   </td>
                 </tr>
                 <tr>
-                  <td style="padding: 10px 14px; font-weight: 600; color: #495057; width: 130px; vertical-align: top;">Comment</td>
-                  <td style="padding: 10px 14px; color: #000000; line-height: 22px;">
+                  <td style="padding: 10px 14px; font-weight: 600; color: #52706a; width: 36%; vertical-align: top;">Comment</td>
+                  <td style="padding: 10px 14px; color: #0b3a31; line-height: 22px;">
                     ${body.comment ? body.comment.replace(/\n/g, '<br />') : '<em style="color: #999999;">No comment provided</em>'}
                   </td>
                 </tr>
@@ -944,7 +625,7 @@ export function generateAdminContactEmail(body: ContactBody): string {
               <tbody>
                 <tr>
                   <td align="center">
-                    <a href="mailto:${body.email}?subject=Regarding%20your%20inquiry%20to%20Avenir%20Souriant" target="_blank" style="background-color: #000000; font-size: 15px; line-height: 22px; font-family: 'Helvetica', Arial, sans-serif; font-weight: normal; text-decoration: none; padding: 12px 25px; color: #ffffff; border-radius: 4px; display: inline-block; mso-padding-alt: 0;">
+                    <a href="mailto:${body.email}?subject=Regarding%20your%20inquiry%20to%20Avenir%20Souriant" target="_blank" style="background-color: #0b4a3e; font-size: 15px; line-height: 22px; font-family: 'Helvetica', Arial, sans-serif; font-weight: normal; text-decoration: none; padding: 12px 25px; color: #ffffff; border-radius: 24px; display: inline-block; mso-padding-alt: 0;">
                       <!--[if mso]>
                       <i style="letter-spacing: 25px; mso-font-width: -100%; mso-text-raise: 30pt;">&nbsp;</i>
                       <![endif]-->
@@ -958,29 +639,5 @@ export function generateAdminContactEmail(body: ContactBody): string {
               </tbody>
             </table>
 
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <!-- End single column section -->
-
-    <!-- Start footer -->
-    <table align="center" style="text-align: center; vertical-align: top; width: 600px; max-width: 600px; background-color: #000000;" width="600">
-      <tbody>
-        <tr>
-          <td style="width: 596px; vertical-align: top; padding-left: 30px; padding-right: 30px; padding-top: 25px; padding-bottom: 25px;" width="596">
-            <p style="font-size: 13px; line-height: 20px; font-family: 'Helvetica', Arial, sans-serif; font-weight: 400; text-decoration: none; color: #ffffff; margin: 0;">
-              Avenir Souriant Website Administration System
-            </p>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-    <!-- End footer -->
-
-  </div>
-
-  </body>
-</html>
-  `;
+`, 'Avenir Souriant Website Administration System');
 }

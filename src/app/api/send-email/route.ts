@@ -1,30 +1,12 @@
-import path from 'path';
-import fs from 'fs';
 import {
   generateAdminContactEmail,
   type ContactBody,
 } from '@/lib/emailTemplates';
-import { getRecipients, getTransporter } from '@/lib/mailer';
-
-function getLogoAttachments() {
-  const logoPath = path.join(process.cwd(), 'public', 'images', 'logo.png');
-  if (fs.existsSync(logoPath)) {
-    return [
-      {
-        filename: 'logo.png',
-        path: logoPath,
-        cid: 'as-logo',
-      },
-    ];
-  }
-  return [];
-}
+import { getRecipients, post } from '@/lib/mailer';
 
 export async function POST(request: Request) {
   try {
-    const transporter = getTransporter();
     const body: ContactBody = await request.json();
-    const attachments = getLogoAttachments();
 
     if (body.type === 'contact') {
       // Validate required fields
@@ -38,14 +20,13 @@ export async function POST(request: Request) {
       const htmlContent = generateAdminContactEmail(body);
       const { to: recipient, cc: ccRecipient } = getRecipients();
 
-      await transporter.sendMail({
+      await post({
         from: `"Avenir Souriant Website" <${process.env.SMTP_USER || 'avenirsouriant313@gmail.com'}>`,
         to: recipient,
         cc: ccRecipient,
         replyTo: body.email,
         subject: `New Contact Message — ${body.name}`,
         html: htmlContent,
-        attachments,
       });
 
       return Response.json({ success: true, message: 'Message sent successfully!' });

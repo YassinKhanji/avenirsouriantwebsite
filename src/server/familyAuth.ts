@@ -1,6 +1,6 @@
 import 'server-only';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
-import { getTransporter } from '@/lib/mailer';
+import { post } from '@/lib/mailer';
 import { rows, tx } from './db';
 import { Refusal, cookie, readCookie } from './http';
 import { hash, newCode, newToken, same } from './secrets';
@@ -41,12 +41,11 @@ export async function sendCode(email: string, language: 'en' | 'fr' | 'ar', req:
     await db.query('insert into centre.email_codes (email, ip_hash, code_hash) values ($1, $2, $3)', [email, ip, hash(`${email}:${code}`)]);
   });
   const t = MAIL[language];
-  await getTransporter().sendMail({
+  await post({
     from: `"Avenir Souriant" <${process.env.SMTP_USER}>`,
     to: email,
     subject: t.subject,
     text: `${t.line} ${code}\n\n${t.end}`,
-    html: `<div dir="${language === 'ar' ? 'rtl' : 'ltr'}" style="font-family:Helvetica,Arial,sans-serif;color:#0b3a31;font-size:16px;line-height:26px;max-width:480px;margin:0 auto;padding:28px"><p style="margin:0 0 8px">${t.line}</p><p dir="ltr" style="margin:0 0 20px;font-size:34px;line-height:42px;font-weight:700;letter-spacing:8px">${code}</p><p style="margin:0;color:#4a5f5a">${t.end}</p></div>`,
   });
 }
 

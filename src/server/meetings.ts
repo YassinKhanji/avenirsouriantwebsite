@@ -1,7 +1,7 @@
 import 'server-only';
 import { bookSlot, resolveAppointmentMeetingLink, saveMeetingLink, type ChangedAppointment } from '@/lib/appointments';
 import { generateICS } from '@/lib/icsGenerator';
-import { getRecipients, getTransporter } from '@/lib/mailer';
+import { getRecipients, post } from '@/lib/mailer';
 import { rows } from './db';
 import type { Account } from './familyAuth';
 import { Refusal, fault, type Input } from './http';
@@ -11,7 +11,7 @@ import { date, oneOf, time } from './input';
 export async function meetingMail(message: { to: string; cc?: string; replyTo: string; subject: string; text: string; ics?: string }) {
   const { ics, ...rest } = message;
   try {
-    await getTransporter().sendMail({
+    await post({
       from: `"Avenir Souriant" <${process.env.SMTP_USER}>`, ...rest,
       attachments: ics ? [{ filename: 'appointment.ics', content: ics, contentType: 'text/calendar; method=REQUEST' }] : undefined,
     });

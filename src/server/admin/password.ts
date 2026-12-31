@@ -2,7 +2,7 @@ import 'server-only';
 import { randomBytes, scrypt as run, timingSafeEqual } from 'crypto';
 import { after } from 'next/server';
 import { promisify } from 'util';
-import { getTransporter } from '@/lib/mailer';
+import { post } from '@/lib/mailer';
 import { rows, tx } from '../db';
 import { Refusal, fault } from '../http';
 import { hash, newCode, same } from '../secrets';
@@ -56,7 +56,7 @@ export async function choosePassword(req: Request, email: string, password: stri
      where p.sent < 5 or p.sent_from <= now() - interval '1 hour' returning staff_id`, [s.id, next, hash(`staff:${s.id}:${code}`)]);
   if (!sent) return; // five an hour: silent, since only a colleague's address could be told so
   const t = MAIL[language], colon = language === 'fr' ? '\u00a0: ' : ': ';
-  after(() => getTransporter().sendMail({ from: `"Avenir Souriant" <${process.env.SMTP_USER}>`, to: email, subject: t.subject, text: `${t.line}${colon}${code}\n\n${t.end}` })
+  after(() => post({ from: `"Avenir Souriant" <${process.env.SMTP_USER}>`, to: email, subject: t.subject, text: `${t.line}${colon}${code}\n\n${t.end}` })
     .catch((e) => console.error('Staff code not sent:', fault(e))));
 }
 
