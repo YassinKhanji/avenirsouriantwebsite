@@ -71,18 +71,20 @@ async function call(base, path, { body, cookie, headers = {}, origin = base } = 
   return { status: res.status, data, text, cookie: res.headers.getSetCookie().map((c) => c.split(';')[0]).join('; '), setCookie: res.headers.getSetCookie().join('\n') };
 }
 const site = (path, o) => call(SITE_URL, path, o);
-const codeFor = (email) => {
-  const m = mails.findLast((x) => x.includes(`To: ${email}`));
-  // The code is on a line of its own part; an encoded French or Arabic text part is decoded first
-  const parts = [m, ...(m.match(/(?:^[A-Za-z0-9+/=]{20,}\r\n)+/gm) ?? []).map((p) => Buffer.from(p, 'base64').toString())];
-  return parts.join('\n').match(/(?:is|est|هو) (\d{6})/)?.[1];
-};
-/** The emails to one address, decoded: subject and text. */
 const decode = (s) => s.replace(/=\r\n/g, '').replace(/((?:=[0-9A-F]{2})+)/g, (x) => Buffer.from(x.replaceAll('=', ''), 'hex').toString());
-const lettersTo = (email) => mails.filter((m) => m.includes(`To: ${email}`)).map((m) => {
-  const [head, ...rest] = m.split('\r\n\r\n'); const body = rest.join('\n');
-  return `${decode(head.replace(/\?=\r\n =\?UTF-8\?Q\?/gi, '').replaceAll('_', ' '))}\n${/base64/i.test(head) ? Buffer.from(body, 'base64').toString() : decode(body)}`;
-});
+/** An email as a person reads it: its headers, its text and its HTML, decoded. Every one carries the picture of the centre. */
+const read = (m) => {
+  const cut = m.indexOf('\r\n\r\n'), out = { head: decode(m.slice(0, cut).replace(/\?=\r\n =\?UTF-8\?Q\?/gi, '').replaceAll('_', ' ')), text: '', html: '' };
+  assert.match(m, /Content-Id: <as-head>/i, 'the picture is attached');
+  for (const part of m.split(/\r\n--[^\r\n]+/)) {
+    const at = part.indexOf('\r\n\r\n'), head = part.slice(0, at), body = part.slice(at + 4), kind = /Content-Type: text\/(plain|html)/i.exec(head)?.[1];
+    if (kind) out[kind === 'html' ? 'html' : 'text'] = /base64/i.test(head) ? Buffer.from(body, 'base64').toString() : decode(body);
+  }
+  return out;
+};
+const codeFor = (email) => read(mails.findLast((x) => x.includes(`To: ${email}`))).text.match(/(?:is|est|هو) (\d{6})/)?.[1];
+/** The emails to one address: subject and text. */
+const lettersTo = (email) => mails.filter((m) => m.includes(`To: ${email}`)).map(read).map((m) => `${m.head}\n${m.text || m.html}`);
 async function family(email) {
   assert.equal((await site('/api/family/code/', { body: { email, language: 'en' } })).status, 200);
   const r = await site('/api/family/verify/', { body: { email, code: codeFor(email), language: 'en' } });
@@ -110,8 +112,7 @@ test('family: account, learner, course, meeting', async (t) => {
   r = await reg('arabic-language-8-12');
   assert.equal(r.status, 200, r.text);
   assert.equal(mails.length, before + 2, 'the centre and the family are told');
-  const [head, ...rest] = mails.findLast((m) => /^To: centre@test.ca/m.test(m)).split('\r\n\r\n'), coded = rest.join('\r\n\r\n');
-  const html = /base64/i.test(head) ? Buffer.from(coded, 'base64').toString() : coded.replace(/=\r\n/g, '').replace(/=3D/g, '=');
+  const { html } = read(mails.findLast((m) => /^To: centre@test.ca/m.test(m)));
   assert.ok(html.includes('Mother &lt;b&gt;') && !html.includes('Mother <b>'), 'typed HTML stays text');
   assert.equal((await reg('arabic-language-8-12')).data.error, 'already_registered');
   assert.equal((await reg('reading-skills-boys-12-14')).data.error, 'not_eligible');

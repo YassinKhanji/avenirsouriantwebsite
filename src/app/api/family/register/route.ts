@@ -1,7 +1,7 @@
 import { calculateAge, checkCourseEligibility, getAssignedSession, getCourseById } from '@/lib/coursesConfig';
 import { generateAdminRegistrationEmail, generateConfirmationEmail, type RegistrationBody } from '@/lib/emailTemplates';
 import { courseName } from '@/lib/family/courses';
-import { getRecipients, getTransporter } from '@/lib/mailer';
+import { getRecipients, post } from '@/lib/mailer';
 import { rows, tx } from '@/server/db';
 import { requireFamily } from '@/server/familyAuth';
 import { Refusal, fault, route } from '@/server/http';
@@ -46,10 +46,10 @@ export const POST = route(async (req, input) => {
   const { to, cc } = getRecipients();
   const from = `"Avenir Souriant" <${process.env.SMTP_USER}>`;
   const sent = await Promise.allSettled([
-    (async () => getTransporter().sendMail({ from, to, cc, replyTo: account.email, subject: `New Registration — ${account.name} [Student: ${s.name}]`, html: generateAdminRegistrationEmail(body) }))(),
-    (async () => getTransporter().sendMail({ from, to: account.email, replyTo: to, ...(account.language === 'en'
+    post({ from, to, cc, replyTo: account.email, subject: `New Registration — ${account.name} [Student: ${s.name}]`, html: generateAdminRegistrationEmail(body) }),
+    post({ from, to: account.email, replyTo: to, ...(account.language === 'en'
       ? { subject: 'Confirmation of Registration Receipt — Avenir Souriant', html: generateConfirmationEmail(body) }
-      : RECEIVED[account.language](s.name, courseName(course.id, account.language, course.name))) }))(),
+      : RECEIVED[account.language](s.name, courseName(course.id, account.language, course.name))) }),
   ]);
   for (const r of sent) if (r.status === 'rejected') console.error('Registration email not sent:', fault(r.reason));
   return registration;

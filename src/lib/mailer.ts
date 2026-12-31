@@ -1,4 +1,5 @@
-import nodemailer from 'nodemailer';
+import nodemailer, { type SendMailOptions } from 'nodemailer';
+import { MAIL_HEAD, fromText } from './mailFrame';
 
 /** The site's own mailbox, shared by every form. */
 export function getTransporter() {
@@ -21,6 +22,12 @@ export function getTransporter() {
     auth: { user, pass },
     connectionTimeout: 10000,
   });
+}
+
+/** Every email leaves through here, in the centre's look. A text without its own HTML gets one with the same words. */
+export async function post(mail: SendMailOptions & { subject: string }) {
+  const html = mail.html ?? fromText(mail.subject, String(mail.text ?? ''));
+  return getTransporter().sendMail({ ...mail, html, attachments: [MAIL_HEAD, ...(mail.attachments ?? [])] });
 }
 
 /** Where form emails go, with a copy to the sending mailbox when it is a different one. */
